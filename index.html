@@ -108,6 +108,41 @@ input[type=range]::-moz-range-thumb {width:4px;height:10px;border:0;background:v
 .status-msg.err {color:#ff8a7e}
 
 /* ---- special modes: the mission page with a second row for the map or the opponent */
+.west-streets:not([hidden]) {display:flex;gap:3px;margin:5px 0}
+.west-streets button {flex:1;min-width:0;font:16px/13px var(--display);padding:5px 2px}
+.west-streets button.active {color:#ffcf89;background:#402928}
+.west-pocket,.west-buy {display:flex;align-items:center;justify-content:space-between;gap:5px}
+.west-pocket {margin:5px 0}
+.west-pocket span,.west-gold {color:#eab878}
+.west-pocket .btn {flex:none;width:auto;padding:4px 10px;min-height:21px;background:#493329;color:#ffe1aa}
+.fun:has(.west-pocket) .op-list.fun-modes :is(img,canvas,small) {display:none}
+.fun:has(.west-pocket) .fun-modes b,.fun .op-list.west-maps b {text-align:center;margin:5px 2px}
+.fun .op-list.west-maps img {height:36px;image-rendering:pixelated}
+.west-tip {color:var(--muted);margin:5px 0;line-height:14px}
+.fun:has(.west-pocket) .op-list.foes canvas {width:28px;height:32px;margin-top:3px}
+.fun:has(.west-pocket) .op-list.foes b {margin:2px 1px 4px}
+.west-pocket ~ details summary {color:var(--muted);cursor:pointer;margin-top:5px}
+.west-plate {display:grid;grid-template-columns:34% 66%;background:#352728;border-block:1px solid #75513a;box-shadow:inset 0 -15px #281d21}
+.west-plate figure {margin:0;text-align:center;padding:6px 0;color:#f1cc92;font:16px/15px var(--display)}
+.west-plate figure+figure {border-left:1px solid #573a31}
+.west-plate canvas {height:84px;max-width:100%;object-fit:contain;image-rendering:pixelated}
+.west-plate #west-fit {height:80px;margin:2px 0}
+.fun .op-list.west-tabs {grid-template-columns:1fr 1fr;margin:6px 0}
+.fun .op-list.west-tabs button {text-align:center;height:24px}
+.fun .op-list.west-rack button {flex-direction:row;align-items:center;justify-content:flex-start;gap:3px;padding:3px}
+.fun .west-rack canvas {width:28px;height:32px;image-rendering:pixelated;flex:none}
+.fun .west-rack [data-trial] :is(b,small) {margin:0;overflow-wrap:anywhere}
+.west-buy span {flex:1;color:#efc18c}
+.west-buy .btn {width:auto}
+.west-inspect .west-tip {font:16px/13px var(--body)}
+.narrow .fun .op-list.west-rack {grid-template-columns:1fr 1fr}
+.short .west-plate canvas,.short .west-plate #west-fit {height:64px}
+.short .fun .op-list.west-maps img {height:22px}
+#op-dialog.fun:has(.west-pocket,.west-plate) {--panel:#241d1c;--raise:#392a24;--accent:#de8144;--muted:#c1a88b;--bright:#ffebc6;background:#151111;color:#ddc7aa}
+#op-dialog.fun:has(.west-pocket,.west-plate) .op-list button.active {background:#42271f}
+#op-dialog.fun:has(.west-pocket,.west-plate) .op-foot button:enabled {background:#322624;color:#f1d6b0}
+#op-dialog.fun:has(.west-pocket,.west-plate) .op-foot button.primary:enabled {background:#edc38a;color:#241615}
+#op-dialog.fun:has(.west-pocket,.west-plate) .op-foot button:enabled:hover {background:#894326;color:#fff0d9}
 #op-dialog.fun > section {container:none;overflow:hidden auto}
 .fun .op-list.fun-modes,.fun .op-list.fun-picks {flex:none;grid-auto-rows:max-content;grid-template-columns:repeat(3,minmax(0,1fr))}
 .fun .op-list.fun-modes {grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1149,7 +1184,6 @@ body:has(#hud-settings-menu.open) #near-hint.warmup {display:none}
     <summary data-en="Touch controls" data-vi="Điều khiển cảm ứng">Touch controls</summary>
     <label class="hs-option"><span data-en="Camera" data-vi="Camera">Camera</span>
       <select id="pad-zoom">
-        <option value="3" data-en="Far" data-vi="Xa">Far</option>
         <option value="4" data-en="Close" data-vi="Gần">Close</option>
         <option value="5" data-en="Closest" data-vi="Rất gần">Closest</option>
       </select>
@@ -1211,6 +1245,7 @@ body:has(#hud-settings-menu.open) #near-hint.warmup {display:none}
     <button class="sai-close" id="btn-sai-close" title="Close Menu">X</button>
   </div>
   <div id="sai-west">
+    <div id="practice-streets" class="west-streets"></div>
     <div class="sai-sec-label"></div>
     <div class="sai-row"><button class="sai-btn" data-west="on:0"></button><button class="sai-btn" data-west="on:1"></button></div>
     <div id="sai-west-free">
@@ -1394,6 +1429,7 @@ body:has(#hud-settings-menu.open) #near-hint.warmup {display:none}
         <button class="mode-tab" data-rule="tactical">Tactical 2v2</button>
         <button class="mode-tab" data-rule="showdown" data-en="Showdown" data-vi="Đọ súng">Showdown</button>
       </div>
+      <div id="lobby-streets" class="west-streets" hidden></div>
       <div id="rules-note" style="font-size:16px;color:#ffdb8d;text-align:center" role="status"></div>
     </div>
     <div class="bot-bar" id="lobby-win-bar" style="margin-bottom:10px">
@@ -2148,7 +2184,7 @@ const I18N = {
       };
       case 'round_rival':      return { title: p.name, sub: opText('You both start with a ','Cả hai cùng cầm ')+p.weapon };
       case 'round_fight':      return { title: this.t('bnFightTitle'), sub: p.map ? this.t('bnFightSub', { map: p.map }) : '' };
-      case 'sudden': return {title:'SUDDEN DEATH',sub:opText('Hold the center for 5s · Enemies reset the count','Giữ khu giữa 5 giây · Địch bước vào là đếm lại')};
+      case 'sudden': if(inWest())return {title:opText('LAST BELL','HỒI CHUÔNG CUỐI'),sub:opText('Hold the center alone for five seconds','Giữ khu giữa 5 giây. Đối thủ vào là đếm lại.')};return {title:'SUDDEN DEATH',sub:opText('Hold the center for 5s · Enemies reset the count','Giữ khu giữa 5 giây · Địch bước vào là đếm lại')};
       case 'round_draw':       return inWest() && !p.timeout ? { title: 'TRADE', sub: opText('Both men down', 'Hai người cùng gục') } : { title: this.t('bnDrawTitle'), sub: this.t(p.timeout ? 'botsTimedOut' : p.m === '2v2' ? 'bnDraw2v2Sub' : 'bnDrawFfaSub') };
       case 'round_win_red':    return { title: this.t('bnRedWinTitle'), sub: this.t('bnTeamScoreSub', { r: p.r, b: p.b }) };
       case 'round_win_blue':   return { title: this.t('bnBlueWinTitle'), sub: this.t('bnTeamScoreSub', { r: p.r, b: p.b }) };
@@ -2784,7 +2820,30 @@ function bossGearKit(c,d,at,move,flash){
 // The last shell takes his cap. What is left under it is an old man.
 const CAPTAIN_BARE='............../............../....CCCCCC..../...CCCCCCCC.../..CCCCCLLLLL../..CCCsLLLLLL../..CCsLLLGLLG../..CCsLLLLLLLs./..CCcCCCCCCC../...CCcCcCcC.../....CCCCCC....'.split('/');
 function bossLostCap(k){return State.op&&k.slot===SKIN_COUNT+4&&!State.players.some(p=>!p.isBot&&p.slot===k.slot)}
-function drawBossWear(part,c,pal,at,d,move,flash){const f=BOSS_WEAR[pal.hat]?.[part];if(f)f(bossGearKit(c,d,at,move,flash))}
+function drawBossWear(part,c,pal,at,d,move,flash){
+ const f=BOSS_WEAR[pal.hat]?.[part];
+ if(!f)return;
+ // Fabric moves at 12 Hz. Reuse the layer while its anchors are unchanged.
+ if(!move.layers || part==='shoulder')return f(bossGearKit(c,d,at,move,flash));
+ let layer=move.layers[part];
+ if(!layer){
+  const cv=document.createElement('canvas');
+  cv.width=80;cv.height=64;
+  const g=cv.getContext('2d');g.translate(40,48);
+  layer=move.layers[part]={cv,g};
+ }
+ const tick=Math.floor(move.clock*(vfxTier===4?6:12));
+ if(layer.tick!==tick || layer.dir!==d || layer.fn!==f || layer.flash!==flash ||
+    layer.x!==at.sx || layer.y!==at.sy || layer.hx!==at.hx || layer.hy!==at.hy ||
+    layer.bx!==at.bx || layer.by!==at.by){
+  layer.g.clearRect(-40,-48,80,64);
+  f(bossGearKit(layer.g,d,at,move,flash));
+  layer.tick=tick;layer.dir=d;layer.fn=f;layer.flash=flash;
+  layer.x=at.sx;layer.y=at.sy;layer.hx=at.hx;layer.hy=at.hy;
+  layer.bx=at.bx;layer.by=at.by;
+ }
+ c.drawImage(layer.cv,-40,-48);
+}
 // SHOWDOWN gunslingers. Appended after the foes so no slot index moves. Never in the wardrobe (no contract, no mission).
 // Masks: B/b hat, F feather, H/h hair, S/s/L skin, M moustache. No eyes anywhere: the brim shades the face.
 const WEST_SLOT=SLOTS.length;
@@ -2814,6 +2873,23 @@ function westBareMask(m){
 }
 // Names and score marks need to read against a dark street, the coats do not.
 const WEST_TINT={STRANGER:'#d2ab66','GREY RIDER':'#c3c6d2','DUSTY PETE':'#a9c0d0',MAGPIE:'#a3a6ba','THE PREACHER':'#b4b8c6','WIDOWMAKER ROSE':'#d4657d','MARSHAL GRAVES':'#e0d8c2'};
+// Five earnable silhouettes. All use the same neck anchor and hurt boxes as Stranger.
+const WEST_STYLES=[
+ ['SHERIFF','#dcae50','#563525','#281924','#386070','#91b6ba','#1a3140','#eaba59',
+  '.........../....BBBBB../...BBBBBBB./...bbFbFbb./BBBBBBBBBBB/bbbbbbbbbbb/..sssssss../..SSSSSSS../..SSSSSSS../...HTTTH.../....sss....'],
+ ['BANDIDO','#f46b4a','#97392c','#451c21','#9b3428','#da6034','#591927','#f3a940',
+  '.........../.....BBB.../....BBBBB../B..bbFFFbbB/BBBBBBBBBBB/bbbbbbbbbbb/..sssssss../..SSSSSSS../..TTTTTTT../...TTTTT.../....TTT....'],
+ ['GAMBLER','#d696bd','#423049','#271830','#69355b','#a86383','#381d38','#edc6a1',
+  '.......FFF./...BBBBBFF./...BBBBBBF./...BBBBBBF./..bFFFFFbb./BBBBBBBBBBB/..sssssss../..SSSSSSS../..SSSSSSS../...SSSSS.../....sss....'],
+ ['NIGHT RIDER','#87cbc2','#273645','#131825','#1d3f43','#3d7974','#14232b','#64bbb1',
+  '.F........./.FF.BBBBB../..FBBBBBB../..bBBBBBb../bBBBBBBBBBB/.bbbbbbbbbb/..sssssss../..SSSSSSS../..TTTTTTT../...TTTTT.../....TTT....'],
+ ['UNDERTAKER','#d8d6cd','#2b2634','#110f18','#302d40','#575368','#191928','#bbb6ab',
+  '...BBBBBB../...BBBBBB../...BBBBBB../...BBBBBB../...FFFFFF../bBBBBBBBBBb/..sssssss../..SSSSSSS../..SSSSSSS../...hSSHh.../....hHH....']
+];
+for(const [name,tint,B,b,mid,lit,dark,F,mask] of WEST_STYLES){
+  WEST_TINT[name]=tint;
+  WEST_LOOKS.push([name,[1,3],mask,{B,b,F,H:'#2e2122',h:'#705044',T:dark},[lit,mid,dark],[dark,'#151622'],['#16131b','#51312b'],[B,b]]);
+}
 for(const [name,at,mask,ink,coat,legs,boots,hat] of WEST_LOOKS){
  const rows=mask.split('/'),width=Math.max(...rows.map(r=>r.length)),m=rows.map(r=>r.padEnd(width,'.'));
  SLOTS.push({...SLOTS[1],name,hat:name,west:true,mask:m,headAt:at,
@@ -2857,6 +2933,35 @@ Object.assign(BOSS_WEAR,{
   front(k){k.cloth(k.bx,k.by,8,5,6,k.swing(.1,.5),.04,WEST_CLOTH.cream,{hem:'#5d5646'});westBelt(k)}}
 });
 // The hat alone, for one that has been shot off. Any angle; the sprite is baked from the look's own mask.
+for(const [i,[name,tint,B,b,mid,lit,dark,trim]] of WEST_STYLES.entries()){
+  const cloth=[lit,mid,dark];
+  BOSS_WEAR[name]={
+    w:[10,12,12,11,11,10,10,10,10],
+    row(put,{x,y,cx,r,w}){
+      if(i===1){
+        if(r%4===2)put(trim,x,y,w);
+        put(dark,cx+3-r,y,2);
+      }else{
+        if(i!==3&&r<6)put('#dfd3bb',cx-1,y,3);
+        if(r===2)put(i===0?'#932f2b':dark,cx-2,y,5);
+        if(i===3)put(trim,x+r,y,2);
+        if(i===2&&r>4)put(trim,cx+2,y,1);
+      }
+    },
+    behind(k){
+      if(i===0)return;
+      const length=[0,13,10,19,21][i];
+      k.cloth(k.bx-k.d*2,k.by-3,length,i===1?9:6,11,k.swing(.28,.8),.07+.17*k.pace,cloth,{hem:i===1?trim:dark});
+    },
+    shoulder(k){
+      if(i===1||i===3){
+        k.fill(mid,k.sx-k.d*3,k.sy-3,7,3);k.fill(trim,k.sx-k.d*2,k.sy-2,6,1);
+      }
+      if(i===0){k.fill(trim,k.sx+k.d*2,k.sy-2,3,1);k.fill(trim,k.sx+k.d*3,k.sy-3,1,3)}
+    },
+    front(k){westBelt(k);if(i===4)k.fill(trim,k.bx+k.d*2,k.by-5,1,3)}
+  };
+}
 const WEST_HAT_SPRITES=Object.create(null);
 function drawWestHat(g,look,x,y,spin=0){
  const s=WEST_HAT_SPRITES[look.name]||(WEST_HAT_SPRITES[look.name]=(()=>{
@@ -2904,6 +3009,27 @@ const ITEM_POOL = ['medkit', 'vest'];
 // 6 Iconic Scrolling Arenas — each with unique geometry, 3-plane Metal Slug depth & traversal mechanics!
 // The acid map was called 'sewers' until 25/12/2026. Old links and rooms may still send that id.
 const mapIdOf = id => id === 'sewers' ? 'crypt' : id;
+const WEST_MAPS = ['frontier','ironhorse','ghosttown'];
+// Keep the opening sightline, bank lesson and last-bell circle common to all three streets.
+function westArena(rail) {
+  const spans = rail ? [[0,294,334],[432,302,156],[686,294,334]]
+    : [[0,232,208],[0,314,326],[444,258,132],[694,314,326],[812,232,208]];
+  const plates = rail ? spans : [[236,314,90],spans[2],[694,314,90]];
+  const deck = ([x,y,w]) => ({x,y,w,h:8,kind:'metal'});
+  return {
+    id:rail?'ironhorse':'ghosttown', name:rail?'IRONHORSE EXPRESS':'GHOST TOWN', w:1020,h:450,
+    solids:[{x:-28,y:0,w:28,h:450,kind:'wall_l',noWalk:true},{x:1020,y:0,w:28,h:450,kind:'wall_r',noWalk:true},
+      {x:0,y:396,w:1020,h:58,kind:'street'}],
+    iron:plates.map(deck), oneways:spans.map(s=>({...deck(s),kind:'gantry'})),
+    ladders:(rail?[[92,294],[322,294],[510,302],[698,294],[928,294]]:[[144,232],[510,258],[876,232]]).map(([x,y1])=>({x,y1,y2:396})),
+    stairs:rail?[]:[{x1:210,y1:314,x2:292,y2:396},{x1:728,y1:396,x2:810,y2:314}],
+    ziplines:[],elevators:[],vents:[],
+    spawns:[{x:386,y:388,dir:1},{x:634,y:388,dir:-1},{x:140,y:286,dir:1},{x:880,y:286,dir:-1}],
+    metalCrates:[],woodCrates:[[356,396],[664,396],[154,396],[866,396],...(rail?[[204,294],[816,294]]:[[72,232],[948,232]])],
+    barrels:rail?[]:[[104,314],[916,314]], rig:rail?{kind:'barrel',xs:[282,738],top:294}:{kind:'crate',xs:[309,711],top:314},
+    pvpPickups:[],pvpItems:[],soloWeapons:[],soloItems:[],soloDummies:[]
+  };
+}
 const MAP_ORDER = ['rooftop', 'warehouse', 'subway', 'dockyard', 'alley', 'crypt'];
 const MAPS = {
   rooftop: {
@@ -3282,6 +3408,8 @@ const MAPS = {
   },
   // Showdown only. One long bare street for the standoff, cover behind each mark, two mirrored storefronts
   // to climb and a water tower whose catwalk looks down on all of it. Omitted from MAP_ORDER.
+  ironhorse: westArena(true),
+  ghosttown: westArena(false),
   frontier: {
     id: 'frontier', name: 'DEADWATER',
     w: 1020, h: 450,
@@ -3891,6 +4019,9 @@ const AudioEngine = (() => {
 
   // --- CINEMATIC AIRY PER-MAP STEREO ROOM IRs (0.52-0.68s @ 24kHz, 7.6-9.4kHz -> Wide Film Depth, Light FFT CPU!) ---
   const MAP_IR_CONFIGS = {
+    frontier:{dur:.45,lpHz:7100,decayRate:5.6,tailGain:.26,wet:.26,taps:[{t:.064,w:.015,g:.32,stereoOff:.009},{t:.16,w:.032,g:.15,stereoOff:-.011}]},
+    ironhorse:{dur:.38,lpHz:8700,decayRate:5.1,tailGain:.26,wet:.28,taps:[{t:.021,w:.009,g:.38,stereoOff:.005},{t:.07,w:.014,g:.25,stereoOff:-.008}]},
+    ghosttown:{dur:.88,lpHz:6100,decayRate:4.6,tailGain:.39,wet:.39,taps:[{t:.094,w:.026,g:.43,stereoOff:.012},{t:.226,w:.032,g:.25,stereoOff:-.016},{t:.34,w:.039,g:.13,stereoOff:.015}]},
     rooftop: {
       dur: 0.52, lpHz: 8800, decayRate: 5.0, tailGain: 0.37, wet: 0.34,
       taps: [
@@ -4439,9 +4570,50 @@ const AudioEngine = (() => {
   // Recorded sound of each place: a looping bed and the few things heard now and then (see MAP_MOMENTS).
   // Only the map in play is kept decoded.
   let worldMap = '', worldPools = Object.create(null), worldBed = null;
+  // Prairie air, a hinge under load or bogies striking the joints. An integer
+  // number of wheel pairs per loop, with a short overlap for the wind alone.
+  function westBed(id){
+    const train=id==='ironhorse',night=id==='ghosttown',sr=16000,n=sr*8;
+    const buf=ctx.createBuffer(1,n,sr),a=buf.getChannelData(0),r=makeRng(train?732:night?196:298);
+    const tail=sr>>1;
+    let low=0,hi=0,bass=0;
+    for(let j=0;j<n+tail;j++){
+      const t=j/sr,z=r();
+      low+=.078*(z-low);hi+=.28*(z-hi);bass+=.023*(z-bass);
+      const gust=.46+.19*Math.cos(t*1.57)+.22*Math.sin(t*2.356)+.08*Math.sin(t*4.71);
+      const wind=(low-bass)*.51+(hi-low)*.073;
+      const sample=wind*gust+(train?bass*.55:0);
+      const i=j%n;
+      a[i]=i<tail?(j<n?sample*i/tail:a[i]+sample*(1-i/tail)):sample;
+    }
+    if(train){
+      for(let k=0;k<10;k++)for(const lag of [0,.145]){
+        const t0=k*.8+.03+lag;
+        addNoise(a,sr,r,{t0,dur:.12,f0:480,f1:120,q:1.2,mode:'bp',gain:.32});
+        addModalMetal(a,sr,r,{t0,dur:.24,modes:[[91,.86],[187,.6],[431,.27],[1283,.17]],baseDecay:22,dampExp:.48,gain:lag?.21:.29});
+        addNoise(a,sr,r,{t0:t0+.04,dur:.42,f0:1450,f1:510,q:.75,mode:'bp',gain:.041,atk:.08});
+      }
+    }else if(night){
+      // A loose shutter catches twice and settles back into the jamb.
+      for(const [at,dur,pitch] of [[1.5,.83,304],[2.53,.47,225],[6.14,.38,346]]){
+        let phase=0;
+        for(let j=0;j<dur*sr;j++){
+          const u=j/(dur*sr),f=pitch*(1+.09*Math.sin(u*5)+.008*Math.sin(u*93));
+          phase+=6.283185*f/sr;
+          a[Math.floor(at*sr)+j]+=.044*Math.sin(Math.PI*u)**2*(.68+.32*Math.cos(u*79))*(Math.sin(phase)+.34*Math.sin(phase*2.036));
+        }
+        addNoise(a,sr,r,{t0:at+dur,dur:.12,f0:360,f1:160,q:2.2,mode:'bp',gain:.22});
+      }
+    }
+    return buf;
+  }
   async function loadWorld(mapId) {
     if (!ctx || worldMap === mapId) return;
     worldMap = mapId; worldPools = Object.create(null); worldBed = null;
+    if(WEST_MAPS.includes(mapId)){
+      worldBed=westBed(mapId);
+      return;
+    }
     if(mapId==='rooftop')worldPools.crows=bakePool('crows',24000);
     const el = document.getElementById('sfx-world'), all = el && JSON.parse(el.content.textContent), set = all && all[mapId], out = ctx;
     if (!set) return;
@@ -5420,6 +5592,18 @@ const AudioEngine = (() => {
         }, { lpHz: 14000, drive: 1.48, peak: 0.90 });
 
       // === CRISP TACTICAL GEAR, UI & HEARTBEAT ===
+      case 'west_draw':
+        return mk(3,.24,(o,s,r)=>{
+          addNoise(o,s,r,{dur:.16,atk:.014,f0:620,f1:3300,q:1.3,mode:'bp',gain:.32});
+          addDryMech(o,s,r,.053,1120,4600,.031,.49);
+          addModalMetal(o,s,r,{t0:.06,dur:.15,modes:[[1170,.8],[2720,.54],[4920,.36]],baseDecay:38,dampExp:.7,gain:.24});
+        },{lpHz:8700,peak:.74});
+      case 'west_catch':
+        return mk(2,.46,(o,s,r)=>{
+          addDryMech(o,s,r,0,940,3900,.036,.76);
+          addModalMetal(o,s,r,{t0:.01,dur:.43,modes:[[711,.8],[1891,.79],[3349,.44]],baseDecay:12,dampExp:.8,gain:.52});
+          addNoise(o,s,r,{t0:.04,dur:.31,f0:4000,f1:740,q:1.6,mode:'bp',gain:.17});
+        },{lpHz:10500,peak:.86});
       // The church bell over the street. It is the only starting gun, so its strike is hard and its tail long.
       case 'west_bell':
         return mk(1, 2.9, (o, s, r) => {
@@ -6329,7 +6513,7 @@ const AudioEngine = (() => {
     mapIRs = Object.create(null);
 
     loadGunPack();
-    const cues = ['west_bell','west_load','west_shut','west_spur','step_glass','land_glass','supply','panel','power','round','round_win','round_draw','victory','defeat','unlock','windup','lock','mine',
+    const cues = ['west_draw','west_catch','west_bell','west_load','west_shut','west_spur','step_glass','land_glass','supply','panel','power','round','round_win','round_draw','victory','defeat','unlock','windup','lock','mine',
       'ping_0','ping_1','ping_2','ping_3','capture','contest','progress','objective','wave','return','sudden',
       'step_wood','step_soft','land_wood','land_soft','brass','hull','vent','vault','splash',
       'ui_hover', 'ui_click', 'ui_open', 'ui_confirm', 'ui_back', 'ui_toggle_on', 'ui_toggle_off', 'ui_slide', 'step_0', 'step_1', 'jump', 'land_0', 'land_1', 'land_heavy', 'roll', 'slide', 'dive', 'drop',
@@ -6366,7 +6550,7 @@ const AudioEngine = (() => {
   }
 
   function setMap(mapId) {
-    setScoreMap(mapId);
+    setScoreMap(WEST_MAPS.includes(mapId)?'frontier':mapId);
     const clean = MAP_IR_CONFIGS[mapId] ? mapId : ((mapId === 'bunker' || mapId === 'range') ? 'subway' : 'rooftop');
     if (clean === currentMapId && activeAmbSrc) return;
     currentMapId = clean;
@@ -6381,10 +6565,10 @@ const AudioEngine = (() => {
     // listener's preference remain independent further down the signal path.
     syncScore();
     const target = !wantMusic ? 0 : bgmMode === 'menu' ? 1.00 :
-      quietPhase ? 0.62 : bgmPractice ? 0.68 : 1.10;
+      quietPhase ? (inWest() && roundBreath ? .22 : .62) : bgmPractice ? 0.68 : 1.10;
     musicBus.gain.setTargetAtTime(target, ctx.currentTime, quietPhase ? 0.42 : 0.55);
     if (ambBus) {
-      const ambTarget = bgmMode === 'menu' ? 0.056 : 0.095;
+      const ambTarget = bgmMode === 'menu' ? 0.056 : WEST_MAPS.includes(currentMapId)?(quietPhase?.038:.15):0.095;
       ambBus.gain.setTargetAtTime(ambTarget, ctx.currentTime, 0.18);
     }
   }
@@ -7053,6 +7237,12 @@ const AudioEngine = (() => {
         playPool(urg > 0.5 ? 'tick_hi' : 'tick_lo', worldX, 0.24 + urg * 0.14, 0.03, 'sfx', 1, 740, 250, 0.94 + urg * 0.16);
         break;
       }
+      case 'west_draw':
+        playPool('west_draw',worldX,.25,.05,'sfx',2,570,175);
+        break;
+      case 'west_catch':
+        playPool('west_catch',worldX,.45,.04,'sfx',2,750,225);
+        break;
       case 'west_bell':
         duckMusic(0.18, 0.9, 0.9, true);
         playPool('west_bell', null, .62, 0, 'ui', 3);
@@ -7527,11 +7717,33 @@ const VFX_CAPS = [
   { particles:56,  shells:12, debris:12, burst:0.5, chips:2 }
 ];
 let vfxTier = 0, vfxCaps = VFX_CAPS[0];
+// Separate rendering budgets, one simulation. Switching input on a hybrid
+// device restores the last tier for that input instead of carrying over load.
+const TILT_BYTES = 16*1024*1024;
+const desktopGraphics = {
+  tier:0, warm:1500, window:1000, tilt:4, textureBytes:TILT_BYTES,
+  scale(r) { return vfxTier<2 && r && Math.min(r.width/W,r.height/H)*r.dpr*Cam.rest>=2.5 ? 3 : 2; }
+};
+const mobileGraphics = {
+  tier:3, warm:350, window:500, tilt:2, textureBytes:4*1024*1024,
+  // At the default 5/3 zoom, 1.2 gives exactly two screen pixels per art pixel.
+  scale() { return vfxTier>=3 && Cam.rest>1.5 ? 1.2 : 1.5; },
+  caps:[
+    { particles:40, shells:8, debris:8, burst:.5, chips:2 },
+    { particles:28, shells:6, debris:6, burst:.36, chips:1 },
+    { particles:16, shells:3, debris:3, burst:.24, chips:1 }
+  ]
+};
+let graphics = desktopGraphics;
 let vfxAcc = 0, vfxAlpha = 1, vfxTime = 0, vfxDroppedSteps = 0;
 let vfxGrid = null;
 // The best rate the display has shown in any one second, menus included.
 let displayHz = 0;
-let fpsLimit = !IS_HEADLESS_SERVER && localStorage.getItem('sf_fps') === '60';
+let fpsChoice = IS_HEADLESS_SERVER ? null : localStorage.getItem('sf_fps');
+// 120 Hz divides evenly into 60. Avoid an uneven 1/2-refresh pattern on 90 Hz phones.
+function limitTo60() {
+  return fpsChoice==='60' || (fpsChoice==null && TouchPad.on && displayHz>=115 && displayHz<=125);
+}
 
 function resetVfxClock() {
   vfxAcc = 0;
@@ -7544,9 +7756,12 @@ function resetVfxClock() {
   }
 }
 function setVfxTier(next) {
-  if (next === vfxTier) return;
+  const mobile=graphics===mobileGraphics;
+  if (mobile) next=Math.max(2,next);
+  const caps=mobile ? graphics.caps[next-2] : VFX_CAPS[next];
+  if (next === vfxTier && vfxCaps === caps) return;
   vfxTier = next;
-  vfxCaps = VFX_CAPS[next];
+  vfxCaps = caps;
   if (next>=3) clearWeather();
   // Retire hidden tails now, so a later upgrade cannot resurrect old objects.
   for (let i = vfxCaps.particles; i < MAX_PARTICLES; i++) particles[i].active = false;
@@ -7559,13 +7774,13 @@ function setVfxTier(next) {
   resetVfxClock();
 }
 
-// One-second windows of unscaled RAF gaps and CPU time. A single hitch cannot lower the tier.
+// Shorter windows on touch while overloaded. Keep the full recovery period.
 const vfxLoad = {
   elapsed:0, count:0, busy:0, recoveryBusy:0, largest:0, warm:1500, bad:0, good:0, cooldown:0,
   patience:8, raisedAt:-1e9,
   reset() {
     this.elapsed = this.count = this.busy = this.recoveryBusy = this.largest = this.bad = this.good = this.cooldown = 0;
-    this.warm = 1500;
+    this.warm = graphics.warm;
   },
   sample(gap, cpu) {
     if (gap <= 0 || gap > 500) { this.reset(); return; }
@@ -7574,28 +7789,31 @@ const vfxLoad = {
     this.largest = Math.max(this.largest, gap);
     this.count++;
     // Count samples over the two p95 thresholds instead of sorting every second.
-    if (cpu > 15) this.busy++;
-    if (cpu >= 12) this.recoveryBusy++;
-    if (this.elapsed < 1000) return;
+    const mobile = graphics===mobileGraphics;
+    if (cpu > (mobile ? 12 : 15)) this.busy++;
+    if (cpu >= (mobile ? 9 : 12)) this.recoveryBusy++;
+    if (this.elapsed < graphics.window) return;
     const fps = 1000 * this.count / this.elapsed;
+    if (this.elapsed < 1000 && fps >= (mobile ? 58 : 48)) return;
     const busy = this.busy > Math.floor(this.count * 0.05);
     const light = this.recoveryBusy <= Math.floor(this.count * 0.05);
     // A slow, perfectly regular cadence can be a display cap, but only on a display that has
     // never gone faster. Otherwise it is a GPU that misses every other refresh.
     const capped = fps < 55 && light && this.largest < 1.15 * this.elapsed / this.count && displayHz < 1.2 * fps;
     const target = capped ? 0 : fps < 30 ? 4 : fps < 40 ? 3 : fps < 48 ? 2 : fps < 55 ? 1 : 0;
-    const need = busy ? Math.max(target, Math.min(4, vfxTier + 1)) : target;
+    const need = mobile && !capped && fps<58 ? (fps<53 || vfxTier>=3 ? 4 : 3)
+      : busy ? Math.max(target, Math.min(4, vfxTier + 1)) : target;
     this.bad = need > vfxTier ? this.bad + 1 : 0;
-    this.good = (fps >= 58 || capped) && light ? this.good + 1 : 0;
+    this.good = (mobile ? fps >= 59 && this.elapsed >= 1000 : fps >= 58 || capped) && light ? this.good + 1 : 0;
     this.cooldown = Math.max(0, this.cooldown - this.elapsed);
-    if (!this.cooldown && (this.bad >= 2 || (vfxTier && this.good >= this.patience))) {
+    if (!this.cooldown && (this.bad >= 2 || (vfxTier > (mobile ? 2 : 0) && this.good >= this.patience))) {
       const now = performance.now();
       if (this.bad < 2) this.raisedAt = now;
       // The last step up did not last. Wait longer before the next try.
       else if (now - this.raisedAt < 20000) this.patience = Math.min(120, this.patience * 3);
       setVfxTier(this.bad >= 2 ? need : vfxTier - 1);
       this.good = this.bad = 0;
-      this.cooldown = 3000;
+      this.cooldown = mobile ? 1000 : 3000;
     }
     this.elapsed = this.count = this.busy = this.recoveryBusy = this.largest = 0;
   }
@@ -7702,7 +7920,7 @@ function beginLiving(generation){
       return f;
     }
     // Keep the armory shelf and the tutorial's traversal course, including the zipline exit.
-    if(id==='range' || (id==='bunker' && x1<=2536))f.mode='solid';
+    if(m.rig || id==='range' || (id==='bunker' && x1<=2536))f.mode='solid';
     else if(src.kind==='fragile'){f.mode='glass';f.permanent=!!ends}
     else if(ends || anchored){f.mode='fixed';f.mask=anchored?3:ends}
     else if(type==='flat' && len<=54 && !src.hold)f.mode='short';
@@ -9012,20 +9230,20 @@ function drawFallenZips(g,P){
     }
   }
 }
-function drawLivingSupports(left,top){
+function drawLivingSupports(left,top,right=left+W,bottom=top+H){
   const a=living,g=ctx,palette=MAP_PALETTES[State.mapId] || MAP_PALETTES.rooftop;
   function rig(p,f){
     for(let i=0;i<2;i++)if(p.mask&(1<<i)){
       const m=f.mounts[i],q=spanPoint(p,m.u-p.lo);
       const x=q.x,y=q.y,end=m.end,path=m.post?null:hangerPath(m,q),far=path?path[0]:x;
-      if(Math.max(x,far)<left-24 || Math.min(x,far)>left+W+24 || Math.max(y,end)<top-12 || Math.min(y,end)>top+H+12)continue;
+      if(Math.max(x,far)<left-24 || Math.min(x,far)>right+24 || Math.max(y,end)<top-12 || Math.min(y,end)>bottom+12)continue;
       drawMount(g,palette,m,x,y,path,p.root?0:m.side);
     }
   }
   for(const f of a.frames)if(!f.mode && !f.phase && f.type!=='lift')rig(f,f);
   for(const p of a.pieces.map(drawnSpan))if(!p.root.mode)rig(p,p.root);
 }
-function drawLiving(left,top){
+function drawLiving(left,top,right=left+W,bottom=top+H){
   const a=living,g=ctx,cache=BACKDROP_CACHE[State.mapId];
   const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
   function line(x,y,u,v,c,w=1){
@@ -9036,8 +9254,8 @@ function drawLiving(left,top){
   const palette=MAP_PALETTES[State.mapId] || MAP_PALETTES.rooftop;
   function beam(p,f){
     // Include the torn lip and handrail when culling fragments.
-    if(Math.max(p.x1,p.x2)<left-20 || Math.min(p.x1,p.x2)>left+W+20 ||
-       Math.max(p.y1,p.y2)<top-20 || Math.min(p.y1,p.y2)>top+H+20)return;
+    if(Math.max(p.x1,p.x2)<left-20 || Math.min(p.x1,p.x2)>right+20 ||
+       Math.max(p.y1,p.y2)<top-20 || Math.min(p.y1,p.y2)>bottom+20)return;
     const len=p.len,glass=f.src.kind==='fragile';
     const tile=cache?.walkways.find(t=>f.type==='stair'?t.s===f.src:f.type==='flat' && t.deck===f.index);
     const torn=p.root && !glass;
@@ -13682,6 +13900,12 @@ function arenaPalette({ sky, s, rim, local, acc, more = {} }) { // more: extra r
   };
 }
 const MAP_PALETTES = {
+  ironhorse: arenaPalette({sky:['#201a25','#492a37','#793c42','#a95448','#cf7551','#eb995d','#ffd688'],
+    s:['#33232d','#51333b','#786061','#c7aaa0'],rim:'#ffe4ac',local:['#803f35','#b15d40'],acc:['#e55931','#fff0b1'],
+    more:{rock:['#743842','#914748','#ad584a','#c9694e','#e88758','#f6ac68','#ffe2a0']}}),
+  ghosttown: arenaPalette({sky:['#101523','#1b273e','#293e56','#3c5a70','#597e90','#83acb3','#bbd5cb'],
+    s:['#18202e','#283244','#475668','#9fbabb'],rim:'#d8e6d5',local:['#353949','#545361'],acc:['#ee8849','#ffdaa0'],
+    more:{mist:['#1d2a43','#293e56','#354f66','#496a7c','#668e9d','#95b9bc','#def0d8']}}),
   // One palette per map, 16 fixed colors each.
   // sky: backdrop light, darkest first (sky[0] doubles as ink). s: structure. rim: anything you can stand on.
   // local: the one material that belongs to this map. acc: danger, lamps, interaction.
@@ -15088,6 +15312,8 @@ function bakeBackdrop(m) {
       mapLamps = buildSubwayBackdrop(fCtx, mCtx, bCtx, farW, farH, midW, midH, m);
     } else if (m.id === 'dockyard') {
       mapLamps = buildDockyardBackdrop(fCtx, mCtx, bCtx, farW, farH, midW, midH, mw, mh,m) || [];
+    } else if (m.rig) {
+      buildWestTrail(fCtx,mCtx,bCtx,farW,farH,midW,midH,m);
     } else if (m.id === 'frontier') {
       mapLamps = buildFrontierBackdrop(fCtx, mCtx, bCtx, farW, farH, midW, midH, m);
     } else if (m.id === 'alley') {
@@ -16267,6 +16493,332 @@ let bellSwing = 0; // radians, driven by the mode; the picture only reads it
 
 // Far plane: a pale sun hanging in dust, one great butte, a low mesa on the other side. No separate clouds: the sky is
 // four flat tones, and the borders between them run out in long level streaks.
+// Ironhorse and Ghost Town. The sky, relief and air are in plane coordinates.
+// Key light from the disc, material steps quantized by PLATE at bake time.
+function trailSky(w,h,rail) {
+  const K=PLATE,G=K.make(w,h),cx=Math.round(w*.61),cy=rail?136:137,r=rail?38:41;
+  const cloud=(x,y)=>K.fbm(x*.009+y*.008,y*.052,84,3);
+  K.each(G,0,0,w,h,(x,y)=>{
+    const d=Math.hypot(x-cx,y-cy),light=Math.max(0,1-d/230);
+    let v=(rail?1.7:1.1)+K.step(10,233,y)*(rail?3.25:3.1)+1.63*light*light;
+    v=Math.min(rail?5.19:4.99,v);
+    if(d<r) v=6.6-.43*K.step(cy,cy+r,y)-(rail?0:K.fbm(x*.08,y*.085,431,3)>.68?.74:0);
+    if(y>45&&y<183){
+      const f=cloud(x,y),edge=.53+.14*Math.abs(y-112)/75+(d<62?.06:0);
+      if(f>edge)v=f<edge+.03&&cloud(x,y+2)<edge?v+.5:v-(rail?.84:.62);
+    }
+    return v;
+  });
+  // Distant escarpment. Broken spurs descend into the valley behind the moving bluffs.
+  for(let x=0;x<w;x++){
+    const h0=201+27*Math.sin(x*.018)+10*Math.sin(x*.053)-18*K.fbm(x*.052,0,19);
+    const y0=Math.round(h0+(rail?0:-18));
+    K.each(G,x,y0,x+1,h,(_,y)=> (rail?4.15:2.65)+K.step(y0,y0+78,y)*(rail?1.2:1.55));
+  }
+  return G;
+}
+function trailMesas(w,h) {
+  const K=PLATE,G=K.make(w,h);
+  // Wrap in world coordinates. Setbacks at the cap, fluted faces, sloping aprons of scree.
+  for(const [cx,b,r,seed] of [[34,151,72,3],[248,102,52,19],[311,146,26,21],[617,132,32,1],[712,95,57,42],[845,183,67,30]]){
+    for(let j=-1;j<=1;j++){
+      const c=cx+j*w;
+      for(let x=Math.max(0,c-r*3);x<Math.min(w,c+r*3);x++){
+        const dx=x-c, a=Math.abs(dx)/r, u=dx+r*3, f=K.fbm(u*.075,4,seed);
+        const edge=a+.22*(f-.5),lip=4*K.noise(u*.18,2,seed)+6*f;
+        const top=b+lip+(edge<.63?0:edge<.75?11:edge<.84?42:edge<.99?65:84+(edge-1)*r*.74);
+        const normal=K.noise(u*.097,8,seed)+.32*K.noise(u*.31,6,seed);
+        const face=normal+(dx<0?.39:0), ledge=K.noise(u*.023,0,seed)*6;
+        K.each(G,x,Math.round(top),x+1,h,(_,y,prev)=>{
+          const z=y-top,beds=(y-b+Math.floor(ledge)+30)%27,fog=K.step(163,313,y);
+          let val=face<.46?.36:face<.87?1.1:face<1.16?1.68:2.57;
+          val+=z<2?.96:0;
+          if(edge<1&&z>4&&beds<3&&normal<.85)val-=.65;
+          if(edge>1||y>b+94+lip)val=1.1+K.noise(u*.06+y*.08,y*.02,seed);
+          val+=(4.25-val)*fog;
+          return prev<0?val:Math.min(prev,val);
+        });
+      }
+    }
+  }
+  for(let x=0;x<w;x++){
+    const u=6.283185*x/w, y=258+Math.round(11*Math.sin(3*u)+5*Math.sin(7*u)+3*Math.sin(21*u));
+    K.each(G,x,y,x+1,h,(_,v)=>1.63+2.63*K.step(y,330,v));
+  }
+  return G;
+}
+function trailTown(w,h) {
+  const K=PLATE,G=K.make(w,h),B=(...a)=>K.rect(G,...a),L=(...a)=>K.line(G,...a);
+  // A receding street of boarded false fronts. Window recesses disappear into the low fog.
+  function house(x,y,b,side,seed){
+    B(x,y,b,h-y,1.64);B(x+b,y+15,side,h-y,1.14);
+    for(let i=0;i<side;i++)B(x+b+i,y+6+Math.floor(i*.34),1,14,1.05);
+    B(x-2,y-2,b+4,4,1);B(x,y-3,b,1,2.9);
+    B(x+6,y-8,b-12,7,1.83);B(x+5,y-10,b-10,2,2.5);
+    for(let a=x+8;a<x+b-12;a+=19){
+      if(K.hash(a,1,seed)<.2)continue;
+      B(a,y+17,9,19,1);B(a+4,y+17,1,19,2);B(a-1,y+36,11,2,2.5);
+      if(K.hash(a,78,seed)>.44)L(a-2,y+31,a+10,y+22,2,2.1);
+    }
+    B(x-4,y+44,b+8,4,1);B(x-4,y+43,b+8,1,2.5);
+    for(let a=x;a<=x+b;a+=24)B(a,y+48,3,70,1);
+    B(x+11,y+51,14,31,1);
+  }
+  for(const a of [[8,168,84,28,3],[114,194,63,21,4],[197,181,70,39,1],[418,224,69,20,4],[496,200,78,19,2],[621,172,96,40,6],[748,195,101,28,8]])house(...a);
+  // Chapel on the rise: steep shingle roof, split belfry, lancet windows.
+  const cx=Math.round(w*.37);
+  B(cx-41,218,144,121,1);
+  for(let i=-49;i<110;i++){
+    const y=162+Math.round(Math.min(55,Math.abs(i)*1.2)),s=i+49;
+    if(i<49)B(cx+i,y,1,225-y,i<0?1.1:1.8);
+    if(i>=0&&i<62)B(cx+i,162,1,y-161,2.2);
+    if(i>=62)B(cx+i,162+Math.floor((i-62)*1.2),1,60,2.2);
+  }
+  L(cx-48,218,cx,160,3,.65);L(cx,160,cx+48,218,3,.65);
+  L(cx,158,cx+61,158,2,3);L(cx+61,158,cx+112,219,2,3);
+  B(cx-15,132,30,91,1.28);B(cx+6,132,10,80,2);
+  for(let j=0;j<55;j++){const n=Math.round(.29*j);B(cx-n,81+j,2*n+1,1,.86);B(cx+Math.ceil(.12*j),81+j,Math.ceil(.19*j),1,2.4)}
+  B(cx,68,2,18,.1);B(cx-5,73,12,2,.1);L(cx+1,82,cx+16,134,1,3.4);
+  for(const y of [134,158,189]){B(cx-18,y,36,3,.74);B(cx-17,y-1,35,1,2.8)}
+  function lancet(x,y,b,v){for(let i=-b;i<=b;i++) B(x+i,y+Math.abs(i),1,b*3+4-Math.abs(i),v)}
+  lancet(cx-4,139,5,3.2);lancet(cx+11,141,3,1);lancet(cx-4,169,3,.45);
+  for(const x of [-30,29,59,86])lancet(cx+x,226,5,.4);
+  // Dead cottonwood: main limbs fork, taper and kink in the same wind.
+  function limb(x,y,a,len,r,n,s){
+    for(let i=0;i<len;i++){
+      const b=a+(K.noise(i*.14,s,31)-.5)*1.1,sz=Math.max(1,Math.round(r*(1-.58*i/len)));
+      B(Math.round(x),Math.round(y),sz,sz,.32);
+      x+=Math.cos(b);y+=Math.sin(b);
+      if(n&&i===Math.floor(len*.47))limb(x,y,a+(s%2?1:-1)*.84,len*.55,r*.48,n-1,s+3);
+    }
+    if(n)for(const sign of [-1,1])limb(x,y,a+sign*(.31+K.hash(n,s,9)*.61),len*(sign<0?.71:.6),r*.57,n-1,s+sign*7);
+  }
+  limb(Math.round(w*.69),321,-1.75,76,13,4,7);
+  K.each(G,0,142,w,h,(x,y,v)=>{
+    const t=K.step(208,341,y+21*(K.noise(.013*x,y*.065,49)-.5));
+    return v<0?(t>.57?4:undefined):v+(4.1-v)*t;
+  });
+  return G;
+}
+function buildWestTrail(fc,mc,c,fw,fh,mw,mh,m){
+  const rail=m.id==='ironhorse',P=MAP_PALETTES[m.id],K=PLATE;
+  K.print(fc,trailSky(fw,fh,rail),P.sky,.055);
+  const middle=rail?trailMesas(mw,mh):trailTown(mw,mh);
+  K.print(mc,middle,rail?P.rock:P.mist,.065);
+  c.clean=[[0,0,m.w,m.h]];
+  const box=(g,col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+  const B=(...a)=>box(c,...a);
+  const beam=(x,y,X,Y,n,col)=>{
+    const len=Math.max(Math.abs(X-x),Math.abs(Y-y));
+    for(let i=0;i<=len;i++)B(col,Math.round(x+(X-x)*i/len),Math.round(y+(Y-y)*i/len),n,n);
+  };
+  // The sleeping car sides and the two abandoned shops share a lap joint, with different wood and exposure.
+  function boards(x,y,w,h,car){
+    const G=K.make(w,h),ramp=car?[P.ink,P.s1,P.s2,...P.local,P.sky[4]]:[P.ink,P.s1,P.s2,P.local[0],P.s3,P.sky[3]];
+    K.each(G,0,0,w,h,(i,j)=>{
+      const row=Math.floor(j/8),off=j%8,run=Math.floor((i+K.hash(row,1,x)*65)/80);
+      const grain=K.noise(i*.042,j*.8,x),age=K.hash(run,row,x);
+      const edge=Math.min(i,w-1-i),shade=K.step(2,19,j)*K.step(0,13,edge);
+      return (car?2.87:2.15)+shade+.54*age-(off===7&&grain<.79?.98:0)-
+        (grain>.81?.84:0)-(off===0&&grain<.34?-.72:0)-K.step(h-19,h,j);
+    });
+    c.save();c.translate(x,y);K.print(c,G,ramp,.025);c.restore();
+  }
+  function stile(x,y,h,w=6){
+    B(P.ink,x,y,w,h);B(P.s2,x+1,y,w-2,h);B(P.s3,x+1,y,1,h);
+    B(P.s1,x,y,w,5);B(P.s1,x,y+h-6,w,6);
+  }
+  function pane(x,y,w,h,lit){
+    B(P.s1,x-2,y-2,w+4,h+5);B(P.ink,x,y,w,h);
+    B(lit?P.acc[0]:P.sky[2],x+2,y+3,w-4,h-5);
+    B(lit?P.acc[1]:P.sky[3],x+2,y+3,w-4,7);
+    B(P.s1,x+(w>>1),y,2,h);B(P.s1,x,y+10,w,2);B(P.s3,x-3,y+h,w+6,2);
+    if(!rail&&!lit){beam(x-4,y+h-7,x+w,y+13,3,P.s2);beam(x-2,y+h-6,x+w,y+14,1,P.s3)}
+  }
+  for(let side=0;side<2;side++){
+    const a=side?686:0,x=side?812:0;
+    if(rail){
+      boards(a,302,334,94,true);
+      for(let j=0;j<7;j++){
+        const u=a+17+j*45;
+        pane(u,319,28,37,false); B(P.s2,u-1,360,30,2);
+      }
+      for(const j of [0,1]){const u=a+(j?284:6);B(P.s1,u,310,44,86);boards(u+3,313,38,83,true);pane(u+11,319,22,31,false);B(P.rim,u+7,363,4,2)}
+      for(const j of [0,52,276,327])stile(a+j,302,94,7);
+      B(P.s1,a,375,334,4);B(P.local[1],a,375,334,1);
+    }else{
+      const y=side?158:174;
+      boards(x,y,208,396-y,false);
+      for(const j of [2,194])stile(x+j,y,10+396-y,10);
+      for(let j=0;j<4;j++){
+        const inset=8+j*12+(side?0:8),lev=y-9*j;
+        B(P.s1,x+inset,lev-10,208-2*inset,14);B(P.s2,x+inset,lev-9,208-2*inset,9);
+        B(P.s3,x+inset,lev-10,208-2*inset,2);
+      }
+      for(let j=0;j<4;j++)pane(x+21+j*46,249,25,41,false);
+      pane(x+24,339,31,34,false);pane(x+145,339,31,34,false);
+      B(P.ink,x+78,331,47,65);B(P.s2,x+81,334,31,62);pane(x+86,340,20,26,false);
+      beam(x+72,378,x+127,365,4,P.s3);
+      for(const p of [x+16,x+177,side?736:282]){
+        stile(p-3,322,74);beam(p,345,p+(p<510?-22:22),322,3,P.s2);
+      }
+      // The porch hoists are cantilevered. Keep the landing zone below the latch clear.
+      B(P.s2,side?700:202,322,118,3);
+    }
+  }
+  // A timber bell frame over the street, bolted to the center landing.
+  if(!rail){
+    for(const x of [488,526]){
+      stile(x,209,49,6);beam(x+2,226,x+(x<510?15:-11),211,3,P.s2);
+    }
+    B(P.s1,482,205,56,7);B(P.s3,482,205,56,2);B(P.s5,481,204,58,1);
+    B(P.ink,509,211,2,6);
+  }
+  const mid=m.oneways.find(p=>p.x<510&&p.x+p.w>510);
+  for(const x of [mid.x+7,mid.x+mid.w-14]){
+    const d=x<510?1:-1;
+    stile(x,mid.y+8,388-mid.y,7);
+    beam(x+2,mid.y+33,x+26*d,mid.y+8,4,P.s1);
+    beam(x+3,mid.y+33,x+26*d,mid.y+8,1,P.s3);
+  }
+  if(rail){
+    // The engine faces right. The cab is joined to a riveted, cylindrical boiler. The running board is the steel deck.
+    B(P.ink,794,303,226,93);
+    for(let row=0;row<70;row++){
+      const ny=(row-35)/35,nz=Math.sqrt(1-ny*ny),diffuse=nz*.58-ny*.75;
+      const shade=diffuse>.92?P.s3:diffuse>.48?P.s2:diffuse>.02?P.s1:P.ink;
+      B(shade,798,311+row,222,1);
+      for(const x of [803,862,922,991]){
+        B(P.ink,x,311+row,6,1);B(diffuse>.7?P.s5:shade,x+1,311+row,2,1);
+      }
+    }
+    B(P.ink,794,303,226,9);B(P.s3,801,340,219,2);B(P.local[0],795,378,225,3);
+    for(let x=807;x<1017;x+=15)B(P.s5,x,324,2,2);
+    for(const [x,y,w] of [[834,272,32],[886,261,28]]){
+      B(P.s1,x,y,w,33);B(P.s2,x+4,y,w-12,33);B(P.s3,x+6,y,4,28);
+      B(P.s1,x+3,y-3,w-6,3);B(P.local[1],x-2,y+4,w+4,3);
+    }
+    for(let j=0;j<53;j++){
+      const r=9+Math.max(0,Math.round((21-j)*.54));
+      B(P.ink,968-r,241+j,r*2,1);B(P.s2,970-r,241+j,r-1,1);B(P.s3,972-r,241+j,2,1);
+    }
+    B(P.ink,945,236,46,6);B(P.s3,945,236,46,1);B(P.local[1],946,240,44,2);
+    B(P.s1,953,286,30,8);B(P.local[1],954,286,28,2);
+    // Knee-high safety rail on the observation platform.
+    B(P.s2,437,277,146,3);B(P.s3,437,277,146,1);
+    for(const x of [437,473,543,580]){B(P.s2,x,278,3,24);B(P.s3,x,278,1,24)}
+    B(P.ink,438,310,144,7);B(P.local[0],439,310,142,4);
+    for(let x=444;x<580;x+=15)B(P.s5,x,311,2,2);
+    // Steel flatcar, leaf springs, paired wheelsets. The rail bed moves independently below the axles.
+    B(P.ink,0,396,1020,54);
+    for(const [x,w] of [[0,338],[340,340],[682,338]]){
+      B(P.s2,x,396,w,10);B(P.s3,x,398,w,2);B(P.s1,x,405,w,5);
+      for(let j=x+9;j<x+w;j+=21)B(P.s3,j,402,2,2);
+      for(const u of [x+45,x+w-45]){
+        for(const p of [u-17,u+17])for(let k=-14;k<=14;k++){
+          const v=Math.floor(Math.sqrt(196-k*k));
+          B(P.s3,p-v,425+k,2*v+1,1);
+          if(v>4)B(P.s1,p-v+2,425+k,2*v-3,1);
+        }
+        B(P.s2,u-35,411,70,6);B(P.s3,u-35,411,70,1);
+        for(let j=0;j<3;j++)B(P.s2,u-11+j*2,419+3*j,22-j*4,2);
+      }
+    }
+    B(P.s3,0,439,1020,2);B(P.s1,0,441,1020,5);
+  }else{
+    // Rutted planks and dirt only along the ground line. The street remains clear behind the hats.
+    const ground=K.make(1020,54);
+    K.each(ground,0,0,1020,54,(x,y)=>3.2-2.9*K.step(0,37,y)+1.8*(K.noise(x*.027,y*.45,71)-.5));
+    c.save();c.translate(0,396);K.print(c,ground,[P.ink,P.s1,P.s2,P.s3,P.sky[4]],.06);c.restore();
+    for(const x of [0,780]){B(P.s1,x,397,240,10);B(P.s2,x,397,240,6);for(let j=0;j<240;j+=30)B(P.ink,x+j,398,1,5)}
+  }
+  B(P.rim,0,396,1020,2);
+  for(const p of m.oneways)bakeWalkway(c,p,g=>{
+    const b=(col,x,y,w,h)=>box(g,col,x,y,w,h);
+    b(P.ink,p.x,p.y,p.w,9);b(P.s2,p.x,p.y+2,p.w,4);
+    for(const s of m.iron)if(s.y===p.y&&s.x>=p.x&&s.x<p.x+p.w){
+      b(P.s3,s.x,s.y+2,s.w,5);b(P.s5,s.x,s.y+7,s.w,2);
+      for(let x=s.x+6;x<s.x+s.w-3;x+=16)b(P.s5,x,s.y+4,2,2);
+    }
+    b(P.rim,p.x,p.y,p.w,2);
+  });
+  for(const s of m.stairs)bakeWalkway(c,s,g=>PXB.diagonalStair(g,s,P.rim,P.s2,P.s1));
+  for(const l of m.ladders)bakeWalkway(c,l,g=>PXB.ladder(g,l,P.s3,P.s1,P.ink,P.rim));
+  fc.life={sheets:[],mid(g,ox,oy,t){
+    const tick=fxCalm()?0:Math.floor(t*30);
+    if(rail){
+
+      // Opaque nearer ridge. A faster, looping plane beneath the train windows.
+      for(let x=-((tick*3)%192);x<W+32;x+=192){
+        for(let i=0;i<192;i+=4){
+          const y=oy+317+Math.floor(7*Math.sin(i*Math.PI/96)+4*Math.cos(i*Math.PI/48));
+          box(g,P.rock[3],x+i,y,4,110);
+        }
+      }
+    }else{
+      for(let i=0;i<3;i++){
+        const x=ox+((tick*(i+1)>>2)+327*i)%(mw+220)-220;
+        for(let a=0;a<180;a+=4){
+          const v=Math.floor(3*Math.sin(a*Math.PI/180)*(1+.4*Math.sin(a*.09+i)));
+          if(v)box(g,P.sky[4],x+a,oy+302+i*24-v,4,2*v);
+        }
+      }
+    }
+  }};
+}
+// The host releases the prop. Clients derive the sling from the replicated position, including on reconnect.
+function shootTrailRig(b){
+  const rig=MAPS[State.mapId].rig;
+  if(!rig||Math.abs(b.y-rig.top-21)>7)return false;
+  const o=State.props.find(p=>p.slung&&Math.abs(p.x-b.x)<=7);
+  if(!o)return false;
+  o.slung=false;o.vy=30;o.lastDmgBy=b.ownerId;
+  if(o.kind==='barrel')o.fuse=.63;
+  emitEvent({t:'burst',x:o.x,y:rig.top+21,n:7,c:'#ffe4ac',sp:64,sz:1,l:.3,g:130});
+  emitEvent({t:'sfx',s:'west_catch',x:o.x});
+  return true;
+}
+function drawTrailRig(g,m){
+  const r=m.rig,P=MAP_PALETTES[m.id],b=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+  for(const x of r.xs){
+    const y=r.top+21;
+    if(!State.props.some(o=>o.kind===r.kind&&o.x===x&&o.y===r.top+52))continue;
+    b(P.ink,x-1,y-13,3,26);b(P.s5,x,y-12,1,25);
+    b(P.ink,x-6,y-6,13,13);b(P.acc[0],x-5,y-5,11,11);
+    b(P.acc[1],x-4,y-4,9,2);b(P.ink,x-2,y-2,5,5);b(P.rim,x-1,y-1,3,3);
+    b(P.s1,x-8,y+10,17,3);b(P.s5,x-8,y+10,17,1);
+  }
+  if(m.id==='ghosttown')frontierBell(g,bellSwing,0,86,P);
+  if(m.id==='ironhorse'){
+    // Continuous plume. Eddies travel with the steam, the upper edge catches the sunlight.
+    const tick=fxCalm()?0:Math.floor(simClock*20),noise=PLATE.noise.bind(PLATE);
+    for(let i=0;i<=436;i++){
+      const x=982-i;
+      if(x<Cam.x-W/2-5||x>Cam.x+W/2+5)continue;
+      const u=Math.max(0,i-10),rise=1-Math.exp(-Math.pow(u/52,.87));
+      const flow=Math.sqrt(u+16)*2.6-tick*.32;
+      const eddy=noise(flow,4,31)-.5,roll=noise(flow*.37,3,14)-.5;
+      const depth=1-i/438,fade=depth+.25*roll;
+      const size=Math.min(1,i/12)*Math.max(0,Math.min(1,fade*3));
+      const y=235-Math.round(107*rise+(18*roll+7*eddy)*rise);
+      const a=Math.floor((4+rise*(14+14*eddy+10*roll)+3*noise(flow*3,4,71))*size);
+      const h=Math.floor((7+rise*(6+11*noise(flow*.73,1,28))+4*eddy)*size);
+      const top=Math.max(0,Math.round(a*(.27+.31*roll)));
+      if(a+h<2)continue;
+      const n=a+h,cap=Math.max(0,Math.min(n,Math.round(n*(.5-fade+eddy*.32)*3)));
+      const base=Math.min(n,Math.max(top,Math.round(n*((1-fade)*1.76+eddy*.31))));
+      if(cap)b(P.sky[3],x,y-a,1,cap);
+      if(base>cap)b(P.sky[2],x,y-a+cap,1,base-cap);
+      if(base<n)b(P.sky[1],x,y-a+base,1,n-base);
+    }
+    const t=fxCalm()?0:Math.floor(simClock*60)*2;
+    for(let x=-t%32;x<1020;x+=32)b(P.s2,x,446,16,4);
+    for(const center of [45,293,385,635,727,975])for(const x of [center-17,center+17]){
+      const u=Math.round(7*Math.cos(t/14)),v=Math.round(7*Math.sin(t/14));
+      b(P.s3,x+u-2,423+v,4,4);b(P.ink,x-5,420,11,11);b(P.s2,x-3,422,7,7);b(P.s5,x-2,422,5,1);
+    }
+  }
+}
 function paintFrontierSky(w, h) {
   const K = PLATE, G = K.make(w, h), S = (a, b, x) => K.step(a, b, x), sx = Math.round(w * 0.612), sy = 122, R = 38;
   const near = (x, y, a, b) => Math.exp(-Math.pow((x - sx) / a, 2) - Math.pow((y - sy) / b, 2));
@@ -16335,8 +16887,8 @@ function paintFrontierMid(w, h) {
 
 // Runtime bell, 18x14 px, a dark shape in front of the sun with its lip and right side catching light. The body swings, the clapper goes the other way.
 const BELL_RUNS = [[0, 2, 15, 0], [1, 8, 9, 0], [2, 7, 10, 1], [3, 6, 11, 1], [4, 5, 12, 1], [5, 5, 12, 1], [6, 5, 12, 1], [7, 4, 13, 1], [8, 4, 13, 1], [9, 4, 13, 1], [10, 3, 14, 1], [11, 2, 15, 1], [12, 1, 16, 1], [13, 8, 9, 0]];
-function frontierBell(g, swing, ox = 0, oy = 0) {
-  const P = MAP_PALETTES.frontier, dx = Math.round(Math.sin(swing) * 2.4), x0 = ox + 505, y0 = oy + 130;
+function frontierBell(g, swing, ox = 0, oy = 0,P=MAP_PALETTES.frontier) {
+  const dx = Math.round(Math.sin(swing) * 2.4), x0 = ox + 505, y0 = oy + 130;
   for (const [row, a, b, body] of BELL_RUNS) {
     const x = x0 + (body ? Math.round(dx * row / 12) : row === 13 ? -dx : 0);
     g.fillStyle = body ? P.sky[1] : P.ink; g.fillRect(x + a, y0 + row, b - a + 1, 1);
@@ -19159,7 +19711,7 @@ const PAD_GLYPHS = {
   grenade:['......###.......','.....#####.###..','......###.#...#.','....#######...#.','...#########.#..','..###.##.####...','..###########...','..###.##.####...','..###########...','..###.##.####...','...#########....','....#######.....']
 };
 const TouchPad = {
-  on:false, edit:false, help:true, size:1, zoom:4 / 3, ink:1, fixed:false, auto:true, at:{},
+  on:false, edit:false, help:true, size:1, zoom:5 / 3, ink:1, fixed:false, auto:true, at:{},
   fingers:new Map(), dirs:{}, hits:new Map(), w:0, h:0, dot:1, left:0, top:0,
   trigger:null, cast:null, castAt:-1, castTo:null, foe:null, foes:[], track:null, hold:null, face:1, grabAt:0, from:0, lobDue:0, sunk:false, safe:null, back:'', backAt:0, swungAt:0, calmAt:0, lobAt:-1, lobAim:0, ask:[], seen:'',
 
@@ -19169,7 +19721,7 @@ const TouchPad = {
       const s = JSON.parse(localStorage.getItem('sf_touch') || '{}') || {};
 this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto !== false;
       this.size = Math.max(.8, Math.min(1.3, +s.size || 1)); this.ink = Math.max(.3, Math.min(1, +s.ink || 1));
-      this.zoom = [3, 4, 5].includes(s.near) ? s.near / 3 : 4 / 3;
+      this.zoom = s.cam === 4 ? 4 / 3 : 5 / 3; // `near` held the old default, so it is not read
       for (const id in PAD_AT) if (Array.isArray(s.spots?.[id]) && s.spots[id].every(Number.isFinite)) this.at[id] = s.spots[id].slice(0, 2);
     } catch {}
     const go = (name, fn) => this.el.addEventListener(name, fn, { passive: false });
@@ -19197,15 +19749,22 @@ this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto 
     for (const id of ['help', 'fixed', 'auto']) el(id).onchange = () => { this[id] = el(id).checked; this.save(); };
     for (const id of ['size', 'ink']) el(id).oninput = () => { this[id] = +el(id).value; show(); this.save(); };
     el('zoom').onchange = () => { this.zoom = el('zoom').value / 3; this.save(); };
-    el('default').onclick = () => { Object.assign(this, { help: true, size: 1, zoom: 4 / 3, ink: 1, fixed: false, auto: true, at: {} }); show(); this.save(); };
+    el('default').onclick = () => { Object.assign(this, { help: true, size: 1, zoom: 5 / 3, ink: 1, fixed: false, auto: true, at: {} }); show(); this.save(); };
     show();
     this.set(matchMedia('(hover: none) and (pointer: coarse)').matches);
   },
-  save() { this.seen = ''; try { localStorage.setItem('sf_touch', JSON.stringify({ size: this.size, help: this.help, near: Math.round(this.zoom * 3), ink: this.ink, fixed: this.fixed, auto: this.auto, spots: this.at })); } catch {} },
+  save() { this.seen = ''; try { localStorage.setItem('sf_touch', JSON.stringify({ size: this.size, help: this.help, cam: Math.round(this.zoom * 3), ink: this.ink, fixed: this.fixed, auto: this.auto, spots: this.at })); } catch {} },
   set(on) {
     if (on === this.on) return;
     Input.clear();
     this.on = on;
+    graphics.tier = vfxTier;
+    graphics = on ? mobileGraphics : desktopGraphics;
+    setVfxTier(graphics.tier);
+    vfxLoad.reset();
+    vfxLoad.patience = 8;
+    vfxLoad.raisedAt = -1e9;
+    for (const img of tiltTextures.keys()) releaseTiltTexture(img);
     document.body.classList.toggle('touch', on);
     document.getElementById('touch-settings').open = on;
     this.fit();
@@ -19377,13 +19936,17 @@ this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto 
       o.id !== me.coverId && sweepSegAABB(px, py, x, y, o.x - o.w / 2, o.y - o.h, o.w, o.h, out));
     const add = (q, x, top, bottom, extra) => {
       if (Math.abs(x - Cam.x) > W / 2 / Cam.zoom - 4 || Math.abs(top - Cam.y) > H / 2 / Cam.zoom - 4) return;
-      const h = bottom - top, y = [bottom - h * .55, top + 4].find(y => open(x, y));
-      if (y === undefined) return;
+      let y = bottom - (bottom - top) * .55;
+      if (!open(x, y)) {
+        y = top + 4;
+        if (!open(x, y)) return;
+      }
       const f = { q, x, y, vx: q.vx || 0, d: Math.hypot(x - px, y - py) }; this.foes.push(f);
       const cost = f.d + extra - (this.foe?.q === q ? 40 : 0) + (this.dirs.left && x > px || this.dirs.right && x < px ? 30 : 0);
       if (cost < low) { low = cost; best = f; }
     };
-    for (const q of State.players) if (q !== me && q.alive && !isFriendly(me.id, q) && !(State.op && q.team === me.team)) add(q, q.x, q.y - q.h, q.y, 0);
+    const teams = State.op || State.mode === '2v2';
+    for (const q of State.players) if (q !== me && q.alive && !(teams && q.team === me.team)) add(q, q.x, q.y - q.h, q.y, 0);
     if (State.op && State.role !== 'client') for (const l of opRun?.lots || []) if (l.pr && State.props.includes(l.pr)) add(l.pr, l.pr.x, l.pr.y - l.pr.h, l.pr.y, 400);
     this.foe = this.help ? best : null;
     if (!this.foe || best.q.isBot) { this.track = null; return; }
@@ -19393,8 +19956,7 @@ this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto 
   },
   // Runs before each simulation step reads the keys.
   tick(me) {
-    const stick = [...this.fingers.values()].find(o => o.act === 'stick');
-    if (stick) this.steer(stick);
+    for (const finger of this.fingers.values()) if (finger.act === 'stick') { this.steer(finger); break; }
     this.look(me);
     const f = this.trigger, w = WEAPONS[me.weapon], now = simClock, foe = this.foe; this.gliding = false;
     if (foe) this.calmAt = now;
@@ -19620,6 +20182,7 @@ this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto 
   },
 
   /* ---- picture */
+  projected: [],
   sync() {
     const me = State.players.find(p => p.id === State.myId);
     const open = this.edit || this.on && State.screen === 'playing' && !HudSettings.open && !SoloMenu.open && !ControlsUI.open && !OpDraft.open;
@@ -19628,23 +20191,64 @@ this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto 
     const w = me?.weapon, alive = !!me?.alive, it = alive && !this.edit && resolveInteractTarget(me);
     const box = alive && opView?.box?.some(b => b[2] < 100 && opAtBox(me, b[0], b[1]));
     const item = it?.type === 'pickup' ? State.pickups[it.pkIdx].kind : '';
-    this.shown = this.edit ? PAD_MAIN : !alive ? canFastForward() ? ['spaceJump'] : [] : ['attack', 'spaceJump', 'dodge', 'swap',
-      ...w === 'axe' && opUp(me, 'recall') ? ['drop'] : [], ...['katana', 'scythe', 'axe'].includes(w) || inWest() ? ['alt'] : [],
-      ...it || box ? ['pickup'] : [], ...me.slots[2]?.weapon ? ['slot3'] : []];
+    const buttons = this.edit ? 32 : !alive ? (canFastForward() ? 16 : 0) :
+      64 | (w==='axe' && opUp(me,'recall') ? 1 : 0) |
+      (w==='katana' || w==='scythe' || w==='axe' || inWest() ? 2 : 0) |
+      (it || box ? 4 : 0) | (me.slots[2]?.weapon ? 8 : 0);
+    if (buttons !== this.buttons) {
+      this.buttons = buttons;
+      this.shown = this.edit ? PAD_MAIN : !alive ? (buttons ? ['spaceJump'] : []) : ['attack','spaceJump','dodge','swap'];
+      if (buttons & 1) this.shown.push('drop');
+      if (buttons & 2) this.shown.push('alt');
+      if (buttons & 4) this.shown.push('pickup');
+      if (buttons & 8) this.shown.push('slot3');
+    }
     // The dodge button carries the stamina bar as a ring.
     const st = me?.stamina ?? 100, breath = alive && !this.edit ? Math.floor(st / 5) / 20 : 1, dim = { dodge: alive && st < dodgeCost(me),
       alt: w === 'katana' ? me.deflectCd > 0 : w === 'scythe' ? me.hookCd > 0 || st < SCYTHE_HOOK_COST : w === 'axe' && (me.axeHeavyCd > 0 || st < AXE_HEAVY_COST) };
     const other = me?.slots ? me.slots[me.activeSlot === 1 || me.activeSlot === 2 ? 0 : 1].weapon || 'fists' : 'fists';
     const kind = WEAPONS[w]?.type === 'melee' ? w === 'fists' ? 'fists' : 'blade' : w === 'grenade' ? 'grenade' : 'gun';
-    const f = this.cast?.drag ? this.cast : this.trigger, s = [...this.fingers.values()].find(o => o.act === 'stick');
-    const held = [...this.fingers.values()].map(o => o.act), n = Math.round;
-    // A button over a fighter turns to glass.
-    const under = this.edit ? [] : this.shown.filter(id => { const [x, y, r] = this.spot(id); return State.players.some(p => p.alive && Math.hypot(this.fromWorld(p.rx, 0) - x, this.fromWorld(p.ry - 12, 1) - y) < r + 8); });
-    const seen = [this.shown, held, under, dim.dodge, dim.alt, breath, other, kind, w, item, this.ask, me?.activeSlot, s && [n(s.x), n(s.y), n(s.x0), n(s.y0)], f?.drag && [n(f.x), n(f.y)]].join('|');
-    if (seen === this.seen) return;
+    const f = this.cast?.drag ? this.cast : this.trigger, held = [], n = Math.round;
+    let s;
+    for (const finger of this.fingers.values()) {
+      held.push(finger.act);
+      if (finger.act === 'stick') s = finger;
+    }
+    // Project each fighter once, even with all the contextual buttons showing.
+    const xy = this.projected, under = [];
+    let count = 0, edge = this.w;
+    if (!this.edit) {
+      for (const p of State.players) if (p.alive) {
+        xy[count++] = this.fromWorld(p.rx, 0);
+        xy[count++] = this.fromWorld(p.ry - 12, 1);
+      }
+      for (const id of this.shown) {
+        const [x, y, r] = this.spot(id);
+        edge = Math.min(edge, x - r - 2);
+        for (let i = 0; i < count; i += 2) {
+          const dx = xy[i] - x, dy = xy[i+1] - y;
+          if (dx*dx + dy*dy < (r+8)**2) { under.push(id); break; }
+        }
+      }
+    }
+    const dirs=(this.dirs.left?1:0)|(this.dirs.right?2:0)|(this.dirs.up?4:0)|(this.dirs.down?8:0);
+    const seen = [buttons, held, under, dim.dodge, dim.alt, breath, other, w, item, this.ask, me?.activeSlot,
+      s && n(s.x0), s && n(s.y0), dirs, f?.drag && n(f.x), f?.drag && n(f.y)].join('|');
+    const g = this.g;
+    if (seen === this.seen && (!s || (this.stickX === n(s.x) && this.stickY === n(s.y)))) return;
+    // The thumb can extend 12 dots beyond the ring. Custom layouts may overlap it.
+    if (s) {
+      this.stickX = n(s.x); this.stickY = n(s.y);
+      const reach = PAD_STICK + 13, x = n(s.x0), y = n(s.y0);
+      if (seen === this.seen && x + reach < edge) {
+        g.clearRect(x - reach, y - reach, reach * 2 + 1, reach * 2 + 1);
+        this.drawStick(s,dirs);
+        return;
+      }
+    }
     this.seen = seen;
-    const g = this.g; g.clearRect(0, 0, this.w, this.h);
-    if (!this.edit) this.drawStick(s);
+    g.clearRect(0, 0, this.w, this.h);
+    if (!this.edit) this.drawStick(s,dirs);
     for (const id of this.shown) {
       const [x, y, r] = this.spot(id), down = held.includes(id) || id === 'slot3' && !!this.trigger?.nade, hot = this.ask.includes(id), off = (dim[id] || under.includes(id)) && !down;
       this.disc(x, y, r, down ? id === 'attack' ? 'rgba(217,72,63,.55)' : 'rgba(238,241,234,.8)' : under.includes(id) ? 'rgba(7,9,12,.12)' : 'rgba(7,9,12,.42)');
@@ -19658,25 +20262,51 @@ this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto 
       else this.glyph(PAD_GLYPHS[id === 'attack' ? kind : id === 'swap' ? 'fists' : id === 'slot3' ? 'grenade' : id === 'alt' ? PAD_GLYPHS[w] ? w : 'axe' : id] || PAD_GLYPHS.pickup, gx, gy, col);
     }
   },
-  drawStick(s) {
-    const g = this.g, x = Math.round(s ? s.x0 : PAD_REST[0]), y = Math.round(s ? s.y0 : this.h - PAD_REST[1]), hot = ['left', 'right', 'down', 'up'].some(k => this.ask.includes(k));
-    this.disc(x, y, PAD_STICK, s ? 'rgba(7,9,12,.42)' : 'rgba(7,9,12,.3)');
-    this.ring(x, y, PAD_STICK, hot ? 2 : 1, hot ? '#e9b65c' : s ? '#8b99a3' : '#55626c');
-    for (const [k, u, v] of [['left', -1, 0], ['right', 1, 0], ['up', 0, -1], ['down', 0, 1]]) {
-      g.fillStyle = this.dirs[k] ? '#eef1ea' : this.ask.includes(k) ? '#e9b65c' : '#55626c';
-      for (let i = 0; i < 4; i++) { const a = 25 - i, b = i; g.fillRect(x + u * a - (v ? b : 0), y + v * a - (u ? b : 0), v ? b * 2 + 1 : 1, u ? b * 2 + 1 : 1); }
+  drawStick(s,dirs) {
+    // Cache the base and arrows independently of the moving thumb.
+    const x=Math.round(s?s.x0:PAD_REST[0]), y=Math.round(s?s.y0:this.h-PAD_REST[1]);
+    const key=dirs+'|'+!!s+'|'+this.ask;
+    if (this.stickKey!==key) {
+      const cv=this.stickBase ||= document.createElement('canvas');
+      cv.width=cv.height=2*PAD_STICK+1;
+      const base=cv.getContext('2d');
+      this.drawStickBase(s,base);
+      this.stickKey=key;
     }
+    this.g.drawImage(this.stickBase,x-PAD_STICK,y-PAD_STICK);
     const far = s ? Math.max(1, Math.hypot(s.x - x, s.y - y) / PAD_STICK) : 1, kx = s ? Math.round(x + (s.x - x) / far) : x, ky = s ? Math.round(y + (s.y - y) / far) : y;
     this.disc(kx, ky, 12, s ? 'rgba(238,241,234,.7)' : 'rgba(139,153,163,.5)');
   },
-  span: (r, v) => Math.floor(Math.sqrt(Math.max(0, r * r + r * .8 - v * v))),
-  disc(x, y, r, col) { this.g.fillStyle = col; for (let v = -r; v <= r; v++) { const u = this.span(r, v); this.g.fillRect(x - u, y + v, u * 2 + 1, 1); } },
-  ring(x, y, r, n, col) {
-    this.g.fillStyle = col;
-    for (let v = -r; v <= r; v++) {
-      const u = this.span(r, v), i = Math.abs(v) > r - n ? -1 : this.span(r - n, v);
-      if (i < 0) this.g.fillRect(x - u, y + v, u * 2 + 1, 1); else { this.g.fillRect(x - u, y + v, u - i, 1); this.g.fillRect(x + i + 1, y + v, u - i, 1); }
+  drawStickBase(s,base) {
+    const x=PAD_STICK, y=PAD_STICK, hot = ['left', 'right', 'down', 'up'].some(k => this.ask.includes(k));
+    this.ring(x, y, PAD_STICK, 0, s ? 'rgba(7,9,12,.42)' : 'rgba(7,9,12,.3)',base);
+    this.ring(x, y, PAD_STICK, hot ? 2 : 1, hot ? '#e9b65c' : s ? '#8b99a3' : '#55626c',base);
+    for (const [k, u, v] of [['left', -1, 0], ['right', 1, 0], ['up', 0, -1], ['down', 0, 1]]) {
+      base.fillStyle = this.dirs[k] ? '#eef1ea' : this.ask.includes(k) ? '#e9b65c' : '#55626c';
+      for (let i = 0; i < 4; i++) { const a = 25 - i, b = i; base.fillRect(x + u * a - (v ? b : 0), y + v * a - (u ? b : 0), v ? b * 2 + 1 : 1, u ? b * 2 + 1 : 1); }
     }
+  },
+  span: (r, v) => Math.floor(Math.sqrt(Math.max(0, r * r + r * .8 - v * v))),
+  circles: new Map(),
+  disc(x, y, r, col) { this.ring(x, y, r, 0, col); },
+  ring(x, y, r, n, col, target=this.g) {
+    // Cache the original pixel rows, including translucent fills. Bound slider changes.
+    const key = r + '/' + n + col;
+    let cv = this.circles.get(key);
+    if (!cv) {
+      cv = document.createElement('canvas');
+      cv.width = cv.height = r * 2 + 1;
+      const g = cv.getContext('2d');
+      g.fillStyle = col;
+      for (let v = -r; v <= r; v++) {
+        const u = this.span(r, v), i = !n || Math.abs(v) > r - n ? -1 : this.span(r - n, v);
+        if (i < 0) g.fillRect(r - u, r + v, u * 2 + 1, 1);
+        else { g.fillRect(r - u, r + v, u - i, 1); g.fillRect(r + i + 1, r + v, u - i, 1); }
+      }
+      if (this.circles.size >= 48) this.circles.delete(this.circles.keys().next().value);
+      this.circles.set(key, cv);
+    }
+    target.drawImage(cv, x - r, y - r);
   },
   glyph(rows, x, y, col) {
     x -= rows[0].length >> 1; y -= rows.length >> 1; this.g.fillStyle = col;
@@ -19830,6 +20460,7 @@ function emoteWon(k,d=contractSave){
 // A weapon finish per weapon. Given a save, only finishes it has earned are kept.
 function cleanWear(w,d){
  const out={};
+ if(!d&&Array.isArray(w?.western)&&w.western.length===2&&w.western.every(i=>Number.isInteger(i)&&i>=0&&i<=5))out.western=w.western.slice();
  for(const [weapon,set] of Object.entries(WEAPON_SKINS)){
   // Migrate the old saved weapon key without changing other finishes.
   const id=w?.[weapon] ?? (weapon==='launcher' ? w?.['baz'+'ooka'] : undefined);
@@ -19890,6 +20521,7 @@ const FINISH_FX={
 const FINISH_TRACERS=new Set(Object.values(FINISH_FX.revolver).map(f=>f.tracer));
 const FINISH_VAPOUR=new Set(Object.values(FINISH_FX).flatMap(set=>Object.values(set)).map(f=>f.vapour).filter(Boolean));
 const finishFx=(id,weapon)=>{
+ if(inWest())return;
  const set=FINISH_FX[weapon];
  const look=State.op?(State.players.find(p=>p.id===id)?.boss??opView?.boss?.find(b=>b[0]===id)?.[1]):undefined;
  const bossSkin=weapon==='revolver'&&look===5?'bloodmoney':weapon==='axe'&&look===0?'butcher':weapon==='axe'&&look===4?'captain':weapon==='sniper'&&look===3?'widow':(weapon==='smg'||weapon==='katana')&&(look===1||look===2)?'gemini':(weapon==='shotgun'||weapon==='launcher')&&look===6?'gravekeeper':weapon==='burst'&&look===4?'leviathan':null;
@@ -19903,7 +20535,7 @@ function wearSeat(id,weapon){
 }
 const calmMotion=IS_HEADLESS_SERVER?{matches:true}:matchMedia('(prefers-reduced-motion: reduce)');
 const fxCalm=()=>vfxTier>=3||calmMotion.matches;
-const roomWear=()=>{const out={};for(const p of State.players)if(!p.isBot){const w=wearOf(p.id);if(w)out[p.id]=w}return out};
+const roomWear=()=>{const out={};for(const p of State.players)if(!p.isBot){const w=p.id===State.myId?roomOutfit():wearOf(p.id);if(w)out[p.id]=w}return out};
 function takeRoomWear(all){
  peerWear.clear();
  if(all&&typeof all==='object')for(const [id,w] of Object.entries(all).slice(0,4))peerWear.set(id,cleanWear(w));
@@ -23057,6 +23689,9 @@ const OP_VIEW=['k','ph','i','T','id','dir','x','y','to','tx','ty','x2','y2','ang
 // Keep the two low firing positions clear of the bridge crates, even before they move.
 const OP_PERCH=[[320,224],[700,224],[510,184],[94,272],[936,272],[190,304],[830,304],[482,264],[538,264]];
 const opBossRow=id=>opRun?.boss?.find(b=>b.id===id);
+// Ranged enemies close in before starting an attack; this is independent of the host's camera.
+const OP_FIRE_RANGE=300, OP_FIRE_HEIGHT=135;
+const opInFireRange=(b,to)=>!!to&&Math.hypot(to.x-b.x,to.y-b.y)<=OP_FIRE_RANGE&&Math.abs(to.y-b.y)<=OP_FIRE_HEIGHT;
 const opSees=(b,to)=>BotAI.hasLOS(b.x,b.y-14,to.x,to.y-12,false,0,-1);
 const opFirm=b=>b.onGround&&!b.coverId&&b.onLadder<0&&b.onZip<0&&!b.onStair&&b.vaultTimer<=0;
 const opPolluxFoot=b=>b.onGround&&!b.coverId&&b.onLadder<0&&b.onZip<0&&b.vaultTimer<=0;
@@ -23448,7 +24083,7 @@ function opMind(lvl){
  return m;
 }
 // How near he wants to be, by outfit and phase. A blade wants arm's reach, a gun its own street.
-const OP_REACH=[[[0,34]],[[0,30]],[[120,240]],[[150,420]],[[60,210],[60,190],[0,34]],[[180,320]],[[60,240]]];
+const OP_REACH=[[[0,34]],[[0,30]],[[120,240]],[[140,280]],[[60,210],[60,190],[0,34]],[[170,260]],[[60,240]]];
 const opReachOf=q=>OP_REACH[q.look][q.phase-1]||OP_REACH[q.look].at(-1);
 // Pollux keeps his range but stays on screen: the view reaches 320 px either side of a player.
 const OP_LEASH=280;
@@ -23601,7 +24236,7 @@ function opPost(p,to,b){
  if(q.look===2&&ad>OP_LEASH-20)return [to.x,to.y];
  // She never walks up to somebody in cover: that only ends in a teleport and the same walk again.
  if(q.look===3&&!b.hasLOS&&Math.hypot(dx,to.y-p.y)<240)return [p.x,p.y];
- if(!b.hasLOS||Math.hypot(dx,to.y-p.y)>hi)return [to.x,to.y];
+ if(!b.hasLOS||Math.hypot(dx,to.y-p.y)>hi||lo&&!opInFireRange(p,to))return [to.x,to.y];
  // She keeps backing until there is real room again, so her feet do not flicker on the line.
  if(q.look===3)q.backing=ad<(q.backing?160:110);
  if((q.look===3?q.backing:ad<lo*(q.look===5?.95:.7))&&back>44&&back<WORLD_W-44&&BotAI.hasGroundBelow(back,p.y-4)&&!opWallAhead(p,-dir,40))return [back,p.y];
@@ -24705,6 +25340,7 @@ const OP_BOND=3,OP_BOND_HP=.6;
 const OP_FUSED_KIT={1:['dash','cuts','guard','flush','chain','sweep','hunt','hop'],2:['sweep','perch','hunt','slip','dash','cuts','chain','hop']};
 const OP_KIT=[['rush','hook','upper','leap','flurry','hop'],['dash','cuts','guard','flush','chain','hop'],['sweep','perch','hunt','slip','hop'],['line','web','fake','ghost','veil','shove','toxin'],['focus','strafe','vault','radio','broad','pincer','lunge','flurry','plunge','cyclone','last','hop'],['reload','slip','rico','draw','waltz','hop'],['shot','kickback','charge','bomb','mine','demo','cluster','hop']];
 // A move that lands on this squad comes back oftener, one they always step out of comes back less. It lasts one fight.
+const OP_RANGED_MOVES=new Set(['rico','waltz','sweep','hunt','line','web','fake','focus','strafe']);
 const OP_DIRECT=new Set(['rush','hook','leap','flurry','dash','cuts','flush','chain','sweep','hunt','line','web','focus','lunge','rico','draw','waltz','shot','kickback','charge','strafe','vault','plunge','cyclone']);
 function opLearn(q,b,k,from){
  const hit=State.players.some(p=>!p.isBot&&p.lastHitterId===b.id&&p.lastHitTime>=from);
@@ -24959,6 +25595,7 @@ function opStepBossAct(q,b,dt){
  let sum=0;const list=[];
  for(const k of q.phase>1&&OP_FUSED_KIT[q.look]||OP_KIT[q.look]){
   const m=OP_MOVES[k];
+  if(OP_RANGED_MOVES.has(k)&&!opInFireRange(b,to))continue;
   if((m.phase||1)>q.phase||m.only&&m.only!==q.phase||q.cd[k]>0||q.last===k&&q.run>=1&&k!=='chain'&&k!=='hunt'&&k!=='waltz'&&k!=='draw'&&k!=='cuts')continue;
 
   const w=m.can(q,b,s)*(q.luck?.[k]||1);
@@ -25121,7 +25758,7 @@ function opInput(p,dt){
    const to=opNearest(p);
    if(to&&Math.abs(to.y-p.y)<40){
     const d=to.x-p.x,dir=d<0?-1:1,far=Math.abs(d);
-    const way=q.phase>2?(far>40?dir:0):far<120?-dir:far<280?(Math.sin(simClock*2.3)<0?-1:1):dir;
+    const way=q.phase>2?(far>40?dir:0):far<120?-dir:far<230?(Math.sin(simClock*2.3)<0?-1:1):dir;
     const go=opCapStep(p,way)||opCapStep(p,-way);
     if(go){i.l=go<0?1:0;i.r=go>0?1:0}
    }
@@ -25129,7 +25766,7 @@ function opInput(p,dt){
  }else if(p._brain?.fleeBlast){ // nothing holds a guard on a lit fuse
  }else if(opRun.focus&&State.op===6){
   const to=opLive(opRun.focus.id);
-  if(to&&WEAPONS[p.weapon]?.type==='gun'&&opSees(p,to)){i.aim=opAimAt(p,to);i.ah=1;i.ap=Math.floor(State.fightTime*5+p.slot)%2;i.l=i.r=0}
+  if(to&&WEAPONS[p.weapon]?.type==='gun'&&opInFireRange(p,to)&&opSees(p,to)){i.aim=opAimAt(p,to);i.ah=1;i.ap=Math.floor(State.fightTime*5+p.slot)%2;i.l=i.r=0}
  }else if(p.post!=null&&(p._brain?.noLosTime||0)<5&&p.hp>25){
   // The gunman above holds the balcony while there is somebody to shoot at.
   const off=p.x-p.post;
@@ -26689,7 +27326,10 @@ const UpFx={
    if(age<.2&&(e.x2!=null||e.k==='proc'&&o.id===e.id)&&++same>=(e.k==='proc'?2:4))return;
   }
   this.list.push({...e,at:simClock,seed:++this.seed%97});
-  if(this.list.length>28){const i=this.list.findIndex(o=>!UP_KEEP.has(o.k));this.list.splice(Math.max(0,i),1)}
+  if(this.list.length>(TouchPad.on?12:28)){
+   const i=this.list.findIndex(o=>!UP_KEEP.has(o.k));
+   if(i>=0)this.list.splice(i,1);else if(this.list.length>28)this.list.shift();
+  }
   if(e.k==='doom')joltMap(e.x);
  },
  clear(){this.list.length=0},
@@ -29418,23 +30058,110 @@ const WEST_FAN = { ...WEST_GUN, cd: .17, fan: true, recoil: 26 };
 // climb the hand pulls back down. knee: how often he drops at the bell. lvl: footwork after the draw.
 // Each one teaches the answer to one habit; the last one learns yours.
 const WEST_FOES = [
-  { id: 'pete',     name: 'DUSTY PETE',     draw: .95, err: .060, head: 0,   grip: .4,  pace: .85, lvl: .5,  bounty: 50,   say: ['Slow hand, big mouth', 'Mồm to, tay chậm'] },
-  { id: 'magpie',   name: 'MAGPIE',         draw: .80, err: .040, head: 0,   grip: .3,  pace: .16, lvl: 1.1, fan: 1, bounty: 200,  say: ['Empties the gun while the barrel climbs', 'Quạt hết sáu viên, nòng cứ hất dần lên'] },
-  { id: 'preacher', name: 'THE PREACHER',   draw: .72, err: .024, head: .9,  grip: .8,  pace: .70, lvl: 1.7, bounty: 500,  say: ['Only ever aims for the hat', 'Chỉ nhắm vào cái mũ'] },
-  { id: 'rose',     name: 'WIDOWMAKER ROSE', draw: .60, err: .028, head: .15, grip: .75, pace: .60, lvl: 2.3, knee: .7, bank: 1, bounty: 1200, say: ['Drops to a knee, shoots off the iron', 'Quỳ rồi bắn, thích dội đạn vào sàn thép'] },
-  { id: 'graves',   name: 'MARSHAL GRAVES', draw: .49, err: .022, head: .35, grip: .95, pace: .52, lvl: 3,   read: 1, bank: 1, bounty: 5000, say: ['Remembers what you did last round', 'Nhớ hiệp trước bạn đã làm gì'] }
+  { id: 'pete',     name: 'DUSTY PETE',     draw: .95, err: .060, head: 0,   grip: .4,  pace: .85, lvl: .5,  bounty: 50,   say: ['Pete talks faster than he draws', 'Pete chỉ nhanh cái miệng'] },
+  { id: 'magpie',   name: 'MAGPIE',         draw: .80, err: .040, head: 0,   grip: .3,  pace: .16, lvl: 1.1, fan: 1, bounty: 200,  say: ['Six shots in a hurry. Watch that muzzle climb', 'Hắn quạt liền sáu phát. Càng bắn, nòng càng chĩa lên trời'] },
+  { id: 'preacher', name: 'THE PREACHER',   draw: .72, err: .024, head: .9,  grip: .8,  pace: .70, lvl: 1.7, bounty: 500,  say: ['He sights along the brim of your hat', 'Lão mục sư cứ nhắm ngay dưới vành mũ mà bóp cò'] },
+  { id: 'rose',     name: 'WIDOWMAKER ROSE', draw: .60, err: .028, head: .15, grip: .75, pace: .60, lvl: 2.3, knee: .7, bank: 1, bounty: 1200, say: ['Rose takes a knee and banks lead off the iron', 'Thấy Rose quỳ thì coi chừng đạn dội từ sàn thép'] },
+  { id: 'graves',   name: 'MARSHAL GRAVES', draw: .49, err: .022, head: .35, grip: .95, pace: .52, lvl: 3,   read: 1, bank: 1, bounty: 5000, say: ['Graves remembers your last move', 'Đừng giở một ngón hai lần với Graves. Lão nhớ đấy'] }
 ];
 const westHabit = { knee: .2, high: .3 }; // how often the player kneels at the bell, and opens at the head
 let westFoe = -1;              // which outlaw a local match is against, -1 online
 let westBellAt = -1;           // simClock when the local bell rang, -1 while it is still to come
 const westMs = new Map();      // first shot of this round, ms after the bell, by player id
 const westBest = new Map();    // best of the match
-let westSave = { won: 0, best: 0 };
-try { westSave = { ...westSave, ...JSON.parse(localStorage.getItem('sf_west') || '{}') }; } catch {}
+// Only the match result pays. A local ledger never authorizes damage, loadouts or room rules.
+const WEST_FINISHES=[
+ ['OLD RELIABLE','#dfdbce','#abaeae','#626773','#b36f40','#693f2d'],
+ ['COPPERHEAD','#f6ac69','#dc7547','#793737','#482722','#241821'],
+ ['BLACK ROSE','#e14752','#922942','#382234','#d3bd97','#724739'],
+ ['SILVER DOLLAR','#f7fcff','#9ac5d1','#527293','#244256','#132032'],
+ ['IVORY SAINT','#faf1d6','#d2a552','#786038','#f2ddad','#957451'],
+ ['GOLDEN JUSTICE','#ffdc67','#d99434','#a35928','#403039','#1d1826']
+];
+const WEST_ITEMS=[
+ [{},{price:50},{price:200},{key:'rail',goal:2,en:'Win twice aboard Ironhorse',vi:'Thắng 2 trận trên tàu Ironhorse'},
+  {key:'ghost',goal:2,en:'Win twice in Ghost Town',vi:'Thắng 2 trận ở Ghost Town'},
+  {key:'won',goal:5,en:'Bring in all five outlaws',vi:'Hạ đủ 5 tên trên bảng truy nã'}],
+ [{},{price:50},{price:150},{key:'heads',goal:5,en:'Land five headshots',vi:'Bắn trúng đầu 5 lần'},
+  {key:'hats',goal:3,en:'Shoot off three hats',vi:'Bắn bay 3 chiếc mũ'},
+  {key:'rep',goal:200,en:'Earn 200 reputation',vi:'Kiếm 200 điểm danh tiếng'}]
+];
+const westOwned=(s,k,i)=>{
+  const o=WEST_ITEMS[k][i];
+  return !!o&&(!i||(o.price?!!(s.paid&(1<<(6*k+i))):s[o.key]>=o.goal));
+};
+const westSlot=(i,side=0)=>WEST_SLOT+(i?1+WEST_FOES.length+i:side);
+const westItemName=(k,i)=>k?WEST_FINISHES[i][0]:SLOTS[westSlot(i)].name;
+let westReadOnly=false,westWriteFailed=false;
+function readWest(){
+  let raw={};
+  try{raw=JSON.parse(localStorage.getItem('sf_west')||'{}')||{}}catch{westWriteFailed=true}
+  if(raw.v>2){westReadOnly=true;raw={}}
+  const num=(x,limit=1e9)=>Number.isSafeInteger(x)&&x>=0?Math.min(x,limit):0;
+  const won=num(raw.won,WEST_FOES.length);
+  const s={v:2,won,best:num(raw.best),map:WEST_MAPS.includes(raw.map)?raw.map:WEST_MAP,
+    cash:raw.v===2?num(raw.cash):WEST_FOES.slice(0,won).reduce((v,f)=>v+f.bounty,0),
+    rep:raw.v===2?num(raw.rep):won*25,paid:num(raw.paid,4095),
+    rail:num(raw.rail),ghost:num(raw.ghost),heads:num(raw.heads),hats:num(raw.hats)};
+  s.gear=[0,1].map(k=>{const i=num(raw.gear?.[k]);return westOwned(s,k,i)?i:0});
+  return s;
+}
+let westSave=readWest();
+function saveWest(){
+  if(westReadOnly)return;
+  try{localStorage.setItem('sf_west',JSON.stringify(westSave));westWriteFailed=false}
+  catch{westWriteFailed=true}
+}
+function westRank(){
+  const i=[25,75,125,200].filter(n=>westSave.rep>=n).length;
+  return opText(['Greenhorn','Drifter','Gunslinger','Bounty Hunter','Legend'][i],
+    ['Tân binh','Kẻ lang bạt','Tay súng','Thợ săn tiền thưởng','Huyền thoại'][i]);
+}
+function westPay(index=westFoe){
+  const foe=WEST_FOES[index];
+  return !foe?100:index===westSave.won?foe.bounty:Math.max(25,Math.floor(foe.bounty/5));
+}
+let westSettled=false,westReceipt='';
+function westSettleMatch(payload,won){
+  if(!inWest()||inDrill()||westSettled||payload.k!=='player')return;
+  const row=payload.p?.scores?.find(r=>r.id===State.myId);
+  if(!row||!payload.p.scores.some(r=>r.wins>=payload.p.n))return;
+  westSettled=true;
+  const s=westSave,before=WEST_ITEMS.map((items,k)=>items.map((_,i)=>westOwned(s,k,i)));
+  const pay=won?westPay():0,rep=won?25:row.wins*3;
+  if(won){
+    if(westFoe===s.won&&WEST_FOES[westFoe])s.won++;
+    if(State.mapId==='ironhorse')s.rail++;
+    if(State.mapId==='ghosttown')s.ghost++;
+  }
+  s.cash+=pay;s.rep+=rep;
+  const feats=payload.p.west?.[State.myId];
+  s.heads+=feats?.[0]||0;s.hats+=feats?.[1]||0;
+  const newGear=[];
+  before.forEach((a,k)=>a.forEach((owned,i)=>{if(!owned&&westOwned(s,k,i))newGear.push(westItemName(k,i))}));
+  saveWest();
+  westReceipt=[pay?' +$'+pay:'',rep?'+'+rep+opText(' REP',' DANH TIẾNG'):'',...newGear].filter(Boolean).join(' · ');
+}
+const westSpriteCache=[];
+function westRevolver(i){
+  if(!i)return SPRITES.revolver;
+  if(!westSpriteCache[i]){
+    const [,S,H,s,w,b]=WEST_FINISHES[i];
+    westSpriteCache[i]={...SPRITES.revolver,img:bakeGridSprite([
+      '..s.SSSSSSSSS','.sSHHHsssssss','.wwHSH.......','.wwsss.......','wwb..........','wb...........','bb...........'
+    ],{S,H,s,w,b})};
+  }
+  return westSpriteCache[i];
+}
+function westKit(id){
+  return id===State.myId?westSave.gear:peerWear.get(id)?.western;
+}
+function roomOutfit(){return {...contractSave.wear,western:westSave.gear}}
+
 const westStanding = () => inWest() && !(inFree() && !westFree.bell) && State.screen === 'playing' &&
   (State.roundPhase === 'countdown' || westBellAt < 0 && State.roundPhase === 'fight' || simClock - westBellAt < WEST_PLANT);
 const westRival = p => State.players.find(q => q !== p);
-const westSecs = ms => (ms / 1000).toFixed(2) + 's';
+const westSecs = ms => I18N.lang==='vi'?(ms/1000).toFixed(2).replace('.',',')+' giây':(ms/1000).toFixed(2)+'s';
 
 // The bell reaches a guest late and the answer comes back late. Everyone waits out the slowest line.
 function westWaitFor() {
@@ -29445,8 +30172,8 @@ function westWaitFor() {
 const westIn = {};
 // Practice: the same street, bell and hands against Dusty Pete, one lesson at a time. need: clean tries to pass.
 const WEST_DRILLS = [
-  { id: 'draw', need: 3, name: ['THE DRAW', 'RÚT SÚNG'], say: () => opText('Draw at the bell and hit him within 0.9s', 'Chuông reo thì rút, bắn trúng trong 0.9 giây') },
-  { id: 'knee', need: 3, name: ['THE KNEE', 'QUỲ NÉ ĐẠN'], say: () => opText('He aims at your hat. At the bell press ', 'Hắn nhắm vào mũ. Chuông reo thì bấm ') + hintKey('down') },
+  { id: 'draw', need: 3, name: ['THE DRAW', 'RÚT SÚNG'], say: () => opText('Draw at the bell and hit him within 0.9s', 'Chuông reo, rút súng bắn trúng trong 0,9 giây') },
+  { id: 'knee', need: 3, name: ['THE KNEE', 'QUỲ NÉ ĐẠN'], say: () => opText('Duck under his shot. At the bell press ', 'Hắn nhắm vào đầu. Nghe chuông thì quỳ xuống. Bấm ') + hintKey('down') },
   { id: 'load', need: 2, name: ['THE LOAD', 'NẠP ĐẠN'], say: () => hintKey('reload') + opText(' on the gold mark, three in a row', ' đúng vạch vàng, ba lần liền') },
   { id: 'fan',  need: 2, name: ['THE FAN', 'QUẠT CÒ'], say: () => hintKey('alt') + opText(' only, pull the mouse down as the barrel climbs', ' thôi, kéo chuột xuống khi nòng hất lên') },
   { id: 'bank', need: 2, name: ['THE BANK SHOT', 'BẮN DỘI'], say: () => opText('Hit him behind the crate off an iron deck', 'Bắn dội sàn thép để trúng hắn sau thùng') }
@@ -29507,19 +30234,19 @@ function westDrillStep() {
   }
   if (State.roundPhase !== 'fight' || t < 0) return;
   const hit = foe.hp < MAX_HP, again = opText('Again', 'Làm lại');
-  if (!me.alive) return westDrillEnd(false, drillIs('knee') ? opText('Hit. Kneel sooner', 'Trúng đạn. Quỳ sớm hơn') : again);
+  if (!me.alive) return westDrillEnd(false, drillIs('knee') ? opText('Hit. Kneel sooner', 'Ăn đạn rồi. Quỳ sớm chút nữa.') : again);
   if (drillIs('draw')) {
-    if (hit) westDrillEnd(t <= .9, opText('Hit in ', 'Trúng sau ') + t.toFixed(2) + 's');
-    else if (t > 1.6) westDrillEnd(false, me.westSlow ? opText('Rest the hand until the bell', 'Giữ yên tay tới khi chuông reo') : opText('Too slow', 'Chậm quá'));
+    if (hit) westDrillEnd(t <= .9, opText('Hit in ', 'Trúng sau ') + (I18N.lang==='vi'?t.toFixed(2).replace('.',',')+' giây':t.toFixed(2)+'s'));
+    else if (t > 1.6) westDrillEnd(false, me.westSlow ? opText('Rest the hand until the bell', 'Cứ để tay trên bao súng. Chờ chuông.') : opText('Too slow', 'Chậm quá'));
   } else if (drillIs('knee')) {
-    if (t > .9) westDrillEnd(me.westKnee, me.westKnee ? opText('It went over', 'Đạn bay qua đầu') : again);
+    if (t > .9) westDrillEnd(me.westKnee, me.westKnee ? opText('It went over', 'Sượt vành mũ rồi!') : again);
   } else if (drillIs('load')) {
-    if (d.beat >= 3) westDrillEnd(true, opText('Three in a row', 'Ba lần liền'));
+    if (d.beat >= 3) westDrillEnd(true, opText('Three straight', 'Nạp gọn cả ba viên!'));
     else if (me.ammo >= WEST_GUN.ammo) westDrillEnd(false, again);
   } else if (drillIs('fan')) {
-    if (!foe.alive) westDrillEnd(!d.aimed, d.aimed ? opText('Fan every shot', 'Phải quạt cò cả ba viên') : opText('One cylinder', 'Hạ trong một băng'));
+    if (!foe.alive) westDrillEnd(!d.aimed, d.aimed ? opText('Fan every shot', 'Quạt cò từ đầu đến cuối nhé!') : opText('One cylinder', 'Một ổ đạn là đủ!'));
     else if (me.ammo <= 0 && !State.bullets.length) westDrillEnd(false, opText('Pull down harder', 'Kéo chuột xuống nhiều hơn'));
-  } else if (hit) westDrillEnd(d.banked, d.banked ? opText('Off the iron', 'Dội trúng') : opText('Off the iron, not straight', 'Phải dội sàn thép, không bắn thẳng'));
+  } else if (hit) westDrillEnd(d.banked, d.banked ? opText('Off the iron', 'Đạn dội trúng phóc!') : opText('Off the iron, not straight', 'Nhắm vào sàn thép cho đạn dội xuống'));
 }
 function westDrillWord() {
   const d = westDrill, l = WEST_DRILLS[d.n], more = '  ·  TAB' + opText(' setup', ' tùy chỉnh');
@@ -29581,7 +30308,7 @@ function westRing(p) {
   westBellAt = simClock;
   if (IS_HEADLESS_SERVER) return;
   AudioEngine.play('west_bell');
-  showBanner(opText('DRAW!', 'RÚT!'), p.westSlow ? opText('Hand off the holster, slow draw', 'Tay rời bao súng, rút chậm') : '', .8, true);
+  showBanner(opText('DRAW!', 'RÚT!'), p.westSlow ? opText('Jumped the bell. Slow draw.', 'Vướng bao súng rồi!') : '', .8, true);
 }
 // One bell for both. The clock starts when both gun hands have come to rest and never stops again, so lifting a hand cannot steer it.
 function westBellDue(dt) {
@@ -29602,6 +30329,7 @@ function westRound() {
   State.countdownTimer = westSet ? .05 : inDrill() && !westFree.on && westDrill.n > 1 ? .5 : 1.4 + Math.min(5, -1.7 * Math.log(1 - Math.random()));
   for (const p of State.players) {
     p.armor = 0; p.westHeld = 0; p.westHat = false; p.westBrain = null; p.westShots = 0;
+    if(State.roundNum===1)p.westHatsShot=0;
     p.westDown = State.roundNum > 1 && (p.westDown || (westRival(p)?.wins || 0) - p.wins > 1);
     p.slots = [{ weapon: 'revolver', ammo: 6, reserve: 99 }, { weapon: 'fists', ammo: 0 }, { weapon: null, ammo: 0 }];
     if (drillIs('load') && !p.isBot) p.slots[0].ammo = 0;
@@ -29657,6 +30385,8 @@ function westShot(p, def) {
 function westHatShot(p, b) {
   if (p.westHat || b.ownerId === p.id) return;
   p.westHat = b.id;
+  const shooter=State.players.find(q=>q.id===b.ownerId);
+  if(shooter)shooter.westHatsShot=(shooter.westHatsShot||0)+1;
   emitEvent({ t: 'west', k: 'hat', id: p.id, d: Math.sign(b.vx) || 1 });
 }
 // The second bell: nobody hides any longer, every crate goes.
@@ -29667,12 +30397,12 @@ function westLastBell() {
 // How a duel ends. The host reads the last round fired and tells everyone; each screen then takes its own photograph of
 // the hit and prints it on a wanted poster for the winner. Rarest first: the poster leads with the first that applies.
 const WEST_ENDS = {
-  perfect:  ['PERFECT DUEL', 'Never lost a drop of blood', 'Cả trận không mất máu'],
-  comeback: ['COMEBACK', 'Two rounds down, still won', 'Bị dẫn hai hiệp vẫn thắng'],
-  bank:     ['BANK SHOT', 'Killed off a ricochet', 'Hạ bằng đạn dội'],
-  hat:      ['HAT TRICK', 'Took the hat, then the man', 'Bắn bay mũ rồi mới hạ'],
-  last:     ['LAST BULLET', 'With the last round in the gun', 'Hạ bằng viên cuối'],
-  quick:    ['QUICKDRAW', 'One shot, right off the bell', 'Một phát ngay sau chuông']
+  perfect:  ['UNTOUCHED', 'Walked away without a scratch.', 'Áo còn chẳng thủng một lỗ.', 'KHÔNG VẾT XƯỚC'],
+  comeback: ['LONG ODDS', 'Two rounds down. Still took the pot.', 'Bị dẫn hai hiệp, vẫn ẵm trọn tiền.', 'LẬT KÈO'],
+  bank:     ['BANK SHOT', 'The iron sent the lead home.', 'Núp kỹ lắm. Tiếc là đạn biết rẽ.', 'ĐẠN DỘI'],
+  hat:      ['HATS OFF', 'His hat hit the dirt first.', 'Mũ rơi trước. Chủ nó theo sau.', 'NGẢ MŨ'],
+  last:     ['LAST ROUND', 'One left in the cylinder. Just enough.', 'Còn đúng một viên. Vừa đủ.', 'VIÊN CUỐI'],
+  quick:    ['QUICKDRAW', 'The bell was still ringing when he fell.', 'Chuông còn ngân. Hắn đã gục.', 'RÚT NHƯ CHỚP']
 };
 let westKill = null;                  // host: what the round-winning bullet did
 let westLast = null, westPoster = null; // every screen: the last hit of the match, and the poster after it
@@ -29747,10 +30477,10 @@ function westPin(ev) {
   add('b', 'head', opText('WANTED', 'TRUY NÃ'));
   if (shot) { shot.className = 'shot'; el.appendChild(shot); }
   add('b', 'name', p.name);
-  if (top) { add('b', 'end', top[0]); add('span', '', top[vi]); }
-  else add('span', '', opText('Dead or alive', 'Sống hay chết'));
-  if (ends[1]) add('span', 'more', ends.slice(1).map(k => WEST_ENDS[k][0].replace(' ', '\u00a0')).join(' · '));
-  if (foe) add('b', 'pay', '$' + foe.bounty);
+  if (top) { add('b', 'end', top[vi===2?3:0]); add('span', '', top[vi]); }
+  else add('span', '', opText('Dead or alive', 'Bắt sống hay lấy xác.'));
+  if (ends[1]) add('span', 'more', ends.slice(1).map(k => WEST_ENDS[k][vi===2?3:0].replace(' ', '\u00a0')).join(' · '));
+  if (foe || ev.id===State.myId) add('b', 'pay', '$' + (ev.id===State.myId?westPay():foe.bounty));
   el.hidden = false;
   westPaper(paper, el.offsetWidth, el.offsetHeight);
   westPoster = { at: performance.now() };
@@ -29780,7 +30510,9 @@ function westEvent(ev) {
   if (!p) return;
   if (ev.k === 'last') westLast = { id: p.id, at: simClock + .1 };
   else if (ev.k === 'end') { if (!IS_HEADLESS_SERVER) westPin(ev); }
-  else if (ev.k === 'reach') { if (p.id !== State.myId) p.reachAt = simClock, p.reachFor = ev.d; }
+  else if(ev.k==='reach'){
+    if(!IS_HEADLESS_SERVER)AudioEngine.play('west_draw',p.rx);
+    if (p.id !== State.myId) p.reachAt = simClock, p.reachFor = ev.d; }
   else if (ev.k === 'fan') p.fanUntil = simClock + .28;
   else if (ev.k === 'draw') {
     westMs.set(p.id, ev.ms);
@@ -29792,7 +30524,7 @@ function westEvent(ev) {
     AudioEngine.play('near_miss', undefined, ev.d);
   }
 }
-function saveWest() { try { localStorage.setItem('sf_west', JSON.stringify(westSave)); } catch {} }
+
 
 // The first shots are hand-made: one hand, one bell. Footwork afterwards belongs to BotAI.
 const westBotIn = {};
@@ -29873,7 +30605,7 @@ function westBank(p, foe) {
 function westDress(on) {
   State.players.forEach((p, i) => {
     if (on && p.slot < WEST_SLOT) { // also after every roster from the host, which carries the everyday outfit
-      p.homeSlot = p.slot; p.slot = WEST_SLOT + (p.isBot && westFoe >= 0 ? 2 + westFoe : i); }
+      p.homeSlot = p.slot; p.slot = p.isBot && westFoe >= 0 ? WEST_SLOT+2+westFoe : westSlot(westKit(p.id)?.[0],i); }
     else if (!on && p.homeSlot !== undefined) {
       p.slot = p.homeSlot;
       p.homeSlot = p.holster = p.westLoad = p.hatOff = p.fanning = undefined;
@@ -29910,8 +30642,7 @@ function westFrame(dt) {
   }
   const rung = westBellAt < 0 ? 9 : simClock - westBellAt;
   bellSwing = rung < 6 ? Math.sin(rung * 7) * .5 * Math.exp(-rung * .7) : 0;
-  westWeedStep(dt);
-  stepWestDust(dt);
+  if(State.mapId==='frontier'){westWeedStep(dt);stepWestDust(dt);}
 }
 // A dry ball weighs next to nothing: the wind sets its speed, its lumps make it rock and hop, and it passes in front of the crates.
 function westWeedStep(dt) {
@@ -29963,7 +30694,7 @@ function drawWestScreen(me) {
       ctx.fillStyle = lit ? 'rgba(255, 207, 118, ' + (.95 * near).toFixed(2) + ')' : 'rgba(230, 226, 216, ' + (.34 * near).toFixed(2) + ')';
       ctx.fillRect(x + i, y, 1, 1);
     }
-    const word = document.getElementById('west-word'), text = !low ? opText('Rest the mouse at your boots', 'Để chuột dưới chân') : inDrill() ? westDrillWord() : '';
+    const word = document.getElementById('west-word'), text = !low ? opText('Aim at your boots until the bell', 'Hạ tâm ngắm xuống chân. Chờ chuông.') : inDrill() ? westDrillWord() : '';
     if (word.textContent !== text) word.textContent = text;
   } else drawWestCylinder(me);
 }
@@ -30013,6 +30744,11 @@ function spawnRoundProps(m, isSoloTest = false) {
   // Keep the line between the starting mark and the partner clear in solo.
   for (const [mx, my] of (isSoloTest && m.id==='range' ? [[858,376]] : m.metalCrates)) {
     State.props.push({ id: nextEntityId++, kind: 'metal', x: mx, y: my, w: 20, h: 19, vx: 0, vy: 0, hp: 9999, fuse: 0, lastDmgBy: null });
+  }
+  if(m.rig&&inWest()){
+    const {kind,xs,top}=m.rig;
+    for(const x of xs)State.props.push({id:nextEntityId++,kind,x,y:top+52,slung:true,w:kind==='crate'?18:14,h:19,
+      vx:0,vy:0,hp:kind==='crate'?WOOD_CRATE_HP:BARREL_HP,fuse:0,lastDmgBy:null});
   }
   const tide = State.op===6 && m.blackTide;
   for (const [cx, cy] of (tide || m).woodCrates) {
@@ -37144,7 +37880,8 @@ const BotAI = {
     const players = State.players;
     for (let i = 0; i < players.length; i++) {
       const o = players[i];
-      if (!o.alive || o.id === p.id || o.isDummy || isFriendly(p.id, o)) continue;
+      // Both players are already in hand. Avoid searching the roster again for every pair.
+      if (!o.alive || o.id === p.id || o.isDummy || (State.mode === '2v2' && p.id && p.team === o.team)) continue;
       const dist = Math.hypot(o.x - p.x, (o.y - 12) - (p.y - 12));
       let sc = -dist;
       if(State.op&&opRun.count>=3&&o===players[p.botNum%opRun.count])sc+=opRun.count===4?240:140;
@@ -37670,7 +38407,7 @@ const BotAI = {
       if (b.spotT > 0) {
         gx = b.spotX;
         gy = b.spotY;
-      } else if (sameCombatHeight && p.onLadder < 0 && !onAnyElev && b.hasLOS && distE >= curMeta.minR && distE <= curMeta.optR + 40 && curMeta.role !== 'melee') {
+      } else if (sameCombatHeight && p.onLadder < 0 && !onAnyElev && b.hasLOS && distE >= curMeta.minR && distE <= (State.op ? Math.min(curMeta.optR + 40, 240) : curMeta.optR + 40) && (!State.op || opInFireRange(p,enemy)) && curMeta.role !== 'melee') {
         let sDir = b.step ? b.strafeDir : 0;
         if (State.mode === '2v2') {
           for (let ti = 0; ti < State.players.length; ti++) {
@@ -39362,7 +40099,7 @@ const BotAI = {
         }
       }
     } else if (wDef.type === 'rocket') {
-      if (b.hasLOS && reactionReady && aimAligned && allowCoverPeek && p.atkCd <= 0 && paceReady && distE >= 96 && distE <= 440
+      if (b.hasLOS && reactionReady && aimAligned && allowCoverPeek && p.atkCd <= 0 && paceReady && distE >= 96 && distE <= 440 && (!State.op || opInFireRange(p,enemy))
         && !this.hasFriendlyNear(p, enemy.x, enemy.y - 12, 76)) {
         const rx = ox + Math.cos(b.aimAngle) * 84;
         const ry = oy + Math.sin(b.aimAngle) * 84;
@@ -39374,7 +40111,7 @@ const BotAI = {
         }
       }
     } else if (wDef.type === 'gun') {
-      const canShootTarget = (b.shootKind !== 'enemy') || (b.hasLOS && distE <= (BOT_WPN[p.weapon]?.maxR || 360));
+      const canShootTarget = (!State.op || opInFireRange(p,enemy)) && ((b.shootKind !== 'enemy') || (b.hasLOS && distE <= (BOT_WPN[p.weapon]?.maxR || 360)));
       if (canShootTarget && reactionReady && aimAligned && allowCoverPeek) {
         if (wDef.id === 'smg') {
           // Good players tap at range and hold up close. Rookies hold until it feels wrong.
@@ -39954,6 +40691,10 @@ function stepWorldProps(dt) {
         triggerExplosion(bx, by, 78, BARREL_EXPLODE_DMG, 155, byWho, 'BARREL');
         continue;
       }
+    }
+    if(pr.slung){
+      if(!pr.fuse&&!pr.vx&&!pr.vy)continue;
+      pr.slung=false;
     }
     const arenaMotion=living || cryptOperation();
     if(arenaMotion || State.op===6)fieldForce(pr,dt);
@@ -40568,6 +41309,7 @@ function stepWorldBullets(dt, anyDeflecting) {
         if (dead) break;
       }
 
+      if(inWest()&&shootTrailRig(b)){dead=true;break;}
       if (State.mapId==='warehouse' && b.y<=286) warehouseHit(b.x,b.y,0,b);
       else if (State.mapId==='alley') lanternHit(b);
       else if (State.mapId==='rooftop') rooftopLampHit(b.x,b.y,0,b);
@@ -41734,7 +42476,7 @@ function beginResults() {
   const rows=Object.create(null);
   for(const p of State.players)rows[p.id]={name:p.name,team:p.team,damage:0,ko:0,assist:0,shots:0,hits:0,hs:0};
   State.results={id:State.matchId,round:1,rows};
-  matchTally.clear();matchClock=0;westBest.clear();
+  matchTally.clear();matchClock=0;westBest.clear();westSettled=false;westReceipt='';
 }
 // Extra numbers for the result sheet. They stay on the host until the match ends.
 const matchTally=new Map();
@@ -41784,7 +42526,12 @@ function drawMatchStats(payload,lost){
     }
   }
   // Progress towards the next skin, so every match leaves something behind.
-  if(State.role!=='tutorial' && !payload.career){
+  if(inWest()){
+    const line=add('div','goal',''),s=westSave,next=[25,75,125,200].find(n=>n>s.rep);
+    add('span','',westRank()+' · $'+s.cash,line);
+    add('small','',opText('Reputation ','Danh tiếng ')+s.rep+(next?' / '+next:''),line);
+    add('i','bar','',line).style.setProperty('--p',(next?s.rep/next*100:100)+'%');
+  }else if(State.role!=='tutorial' && !payload.career){
     const goal=!skinEarned(4)?[4,profile.kills,100]:!skinEarned(6)?[6,profile.pvp,10]:!skinEarned(5)?[5,0,0]:null;
     if(goal){
       const [i,have,need]=goal,line=add('div','goal','');
@@ -41794,7 +42541,7 @@ function drawMatchStats(payload,lost){
     }
   }
   const tip=document.getElementById('win-tutorial');
-  tip.hidden=!(lost && !tutorialDone() && State.role==='host' && State.roomCode==='LOCAL');
+  tip.hidden=!(lost && !inWest() && !tutorialDone() && State.role==='host' && State.roomCode==='LOCAL');
   tip.textContent=opText('LEARN THE MOVES','HỌC CÁC ĐÒN');
 }
 function sendResults() {
@@ -41806,7 +42553,7 @@ function drawResults(el,final) {
     const line=document.createElement('div');
     if(id===State.myId)line.className='mine';
     line.textContent=r.name+'  ·  '+r.ko+' KO  '+r.assist+' AST  '+Math.round(r.damage)+' DMG';
-    if(inWest())line.textContent=r.name+'  ·  '+r.hits+'/'+r.shots+opText(' hits',' trúng')+'  ·  '+r.hs+' HS'+(westBest.get(id)?'  ·  '+opText('draw ','rút ')+westSecs(westBest.get(id)):'');
+    if(inWest())line.textContent=r.name+'  ·  '+opText('Hits ','Trúng ')+r.hits+'/'+r.shots+'  ·  '+r.hs+opText(' HS',' vào đầu')+(westBest.get(id)?'  ·  '+opText('draw ','rút ')+westSecs(westBest.get(id)):'');
     else if(final)line.textContent+='  ·  '+(r.shots?r.hits+'/'+r.shots+' '+opText('hits','trúng')+'  '+r.hs+' HS':'—');
     el.appendChild(line);
   }
@@ -42010,6 +42757,7 @@ function endMatch(title, sub, meta = null) {
     meta.p.scores = State.players.map(p => ({ id: p.id, name: p.name, wins: p.wins }));
   }
   if (meta?.p && State.results) meta.p.stats = matchStats();
+  if(inWest()&&meta?.p)meta.p.west=Object.fromEntries(State.players.map(p=>[p.id,[State.results?.rows[p.id]?.hs||0,p.westHatsShot||0]]));
   State.screen = 'matchover';
   if (State.role === 'host') Net.broadcast(meta ? { m: 'matchover', title, sub, k: meta.k, p: meta.p } : { m: 'matchover', title, sub });
   showMatchOver(title, sub, meta);
@@ -42028,8 +42776,7 @@ ctx.imageSmoothingEnabled = false;
 // A restored context starts over with no transform, exactly like a resized one.
 canvas.addEventListener('contextrestored',()=>{artScale=0});
 function syncArtScale(){
-  const r=Input._rect;
-  const k=vfxTier<2 && r && Math.min(r.width/W,r.height/H)*r.dpr*Cam.rest>=2.5 ? 3 : 2;
+  const k=graphics.scale(Input._rect);
   if(k===artScale)return;
   artScale=k;
   canvas.width=W*k;canvas.height=H*k;
@@ -42083,7 +42830,7 @@ function drawCryptUpdraft(v,t,P){
   }
   if(lifting){ctx.fillStyle=P.rim;ctx.fillRect(v.x,v.y-2,v.w,2)}
 }
-function renderAmbience(camL,camT) {
+function renderAmbience(camL,camT,insetX=0,insetY=0) {
   const t = simClock;
   const mapId = State.mapId;
   const P = MAP_PALETTES[mapId] || MAP_PALETTES.rooftop;
@@ -42099,9 +42846,10 @@ function renderAmbience(camL,camT) {
   const bf = blastFlicker;
   const blastDip = bf > 0 && ((bf > 0.20 && bf < 0.26) || (bf > 0.07 && bf < 0.12));
   if (mapFlickerLamps.length) {
-    stepLampLight();
-    const flCullL = Cam.x - W * 0.5 - 32;
-    const flCullR = Cam.x + W * 0.5 + 32;
+    const glow = !TouchPad.on || vfxTier<4;
+    if (glow) stepLampLight();
+    const flCullL = Cam.x - W * 0.5 + insetX - 32;
+    const flCullR = Cam.x + W * 0.5 - insetX + 32;
     const whPulse = Math.floor(t * 2) % 4 === 0 ? P.acc[2] : P.acc[1];
     for (let i = 0; i < mapFlickerLamps.length; i++) {
       const fl = mapFlickerLamps[i];
@@ -42123,7 +42871,8 @@ function renderAmbience(camL,camT) {
         ctx.fillStyle = fl.pulse ? whPulse : (fl.bCol || P.acc[2]);
         ctx.fillRect(fl.bx+drift, fl.by, fl.bw, fl.bh);
       }
-      if (fl.cv && fl.x + fl.cv.width >= flCullL && fl.x <= flCullR) {
+      if (glow && fl.cv && fl.x + fl.cv.width >= flCullL && fl.x <= flCullR &&
+          (!insetY || (fl.y + fl.cv.height >= camT + insetY && fl.y <= camT + H - insetY))) {
         const seen = !fl.turn ? 1 : Math.ceil(8 * Math.max(0, Math.cos(t * 2 * Math.PI / fl.turn))) / 8;
         if (!seen) continue;
         ctx.globalCompositeOperation = 'lighter';
@@ -42134,7 +42883,7 @@ function renderAmbience(camL,camT) {
       }
     }
   }
-  if (mapId==='warehouse') drawWarehouseLights(camL,camT,P);
+  if (mapId==='warehouse') drawWarehouseLights(camL,camT+insetY,P);
   else drawMapWorkLights(mapId,camL,camT);
   if (blastDip && INDOOR_FLICKER_MAPS[mapId]) {
     ctx.fillStyle = 'rgba(8, 10, 15, 0.14)';
@@ -42145,6 +42894,7 @@ function renderAmbience(camL,camT) {
     ctx.fillStyle = 'rgba(226, 232, 240, 0.24)';
     for (let vi = 0; vi < VENTS.length; vi++) {
       const vt = VENTS[vi];
+      if (insetX && (vt.x + vt.w < camL + insetX - 12 || vt.x > camL + W - insetX + 12)) continue;
       if(isAcidVent){
         if(vt.x+vt.w>=camL && vt.x<=camL+W)drawCryptUpdraft(vt,t,P);
         continue;
@@ -42195,8 +42945,8 @@ function renderAmbience(camL,camT) {
     ctx.fillRect(978, 217, 7, 12);
     ctx.fillRect(987, 217, 7, 12);
     // 4) Snow in front of the harbour and behind the fighters (see lifeDockyard)
-    if (backLife && backLife.snow) backLife.snow(ctx, camL, camT);
-  } else if (mapId === 'alley') {
+    if (!TouchPad.on && backLife && backLife.snow) backLife.snow(ctx, camL, camT);
+  } else if (mapId === 'alley' && !TouchPad.on) {
     // 1) Bathhouse flue: warning lamp and steam, then the storm grate
     ctx.fillStyle = Math.floor(t * 0.8) % 2 === 0 ? P.acc[0] : P.local[0];
     ctx.fillRect(917, 58, 2, 2);
@@ -42239,6 +42989,7 @@ function renderAmbience(camL,camT) {
   } else if (mapId === 'crypt') {
     const ay = MAPS[mapId].acidY || 412;
     drawAcid(ctx, P, t * 5, ay);
+    if (TouchPad.on) return;
     // Batched 3-pass Pixelcore acid bubbles (3 fillStyle switches instead of ~36, strictly P.acc[0..2]!)
     let nb = 0;
     for (let sIdx = 0; sIdx < ACID_BUBBLE_SPANS.length; sIdx++) {
@@ -42618,7 +43369,7 @@ function renderCrushMarks(me) {
     }
   }
 }
-function renderElevators() {
+function renderElevators(left=-Infinity,right=Infinity) {
   if (!State.elevators || !State.elevators.length) return;
   const P = MAP_PALETTES[State.mapId] || MAP_PALETTES.warehouse;
   PXB.activePal = P;
@@ -42627,6 +43378,7 @@ function renderElevators() {
   for (let i = 0; i < State.elevators.length; i++) {
     const el = State.elevators[i];
     if(living && el.x<0)continue;
+    if(el.x+el.w<left || el.x>right)continue;
     const ex = Math.round(el.x);
     const ey = Math.round(State.role!=='client' && Math.abs(el.y-el.prevY)<45 ? el.prevY+(el.y-el.prevY)*sceneMix : el.y);
     const ew = el.w, eh = el.h;
@@ -42637,7 +43389,7 @@ function renderElevators() {
     }
     const cableH = Math.max(0, ey - topAnchorY);
     if (cableH > 0) {
-      if (living) {
+      if (living && !TouchPad.on) {
         ctx.save();
         for (const cx of [ex + 10, ex + ew - 10]) {
           ctx.beginPath(); ctx.moveTo(cx + 0.5, topAnchorY); ctx.lineTo(cx + 0.5, ey);
@@ -42661,7 +43413,11 @@ function renderElevators() {
       }
     }
     // Cables, direction indicator and crush warning still follow each frame.
-    drawLiftPlatform(ctx, P, ex, ey, ew, eh);
+    if (TouchPad.on) {
+      const platform=PXB.getSprite('mobileLift_'+ew+'_'+eh,State.mapId,ew+4,eh+14,
+        g=>drawLiftPlatform(g,P,2,12,ew,eh));
+      ctx.drawImage(platform,ex-2,ey-12);
+    } else drawLiftPlatform(ctx, P, ex, ey, ew, eh);
 
     // Clear descending crush telegraph (red combat warning, only with someone below) vs ascending indicator
     if (el.vy > 4) {
@@ -42682,14 +43438,31 @@ function shotBlock(p) {
   const px = p.rx ?? p.x, py = (p.ry ?? p.y) - getAimOffY(p);
   const mx = Input.mouseX, my = Input.mouseY, d = Math.hypot(mx - px, my - py);
   const pierce = WEAPONS[p.weapon].pierceCrate;
-  for (let t = 2; t < d; t += 2) {
-    const x = px + (mx - px) * t / d, y = py + (my - py) * t / d;
-    const inside = (l, top, w, h) => x >= l && x <= l + w && y >= top && y <= top + h && !(mx >= l && mx <= l + w && my >= top && my <= top + h);
-    if (westHard().some((s, j) => !(p.coverId < 0 && j === -p.coverId - 1) && inside(s.x, s.y, s.w, s.h)) ||
-      State.props.some(pr => !(pr.kind === 'crate' && pr.hp <= 0) && !(pierce && pr.kind === 'crate') &&
-        !(p.coverId > 0 && pr.id === p.coverId) && inside(pr.x - pr.w / 2, pr.y - pr.h, pr.w, pr.h))) return { x, y };
+  if (!(d>2)) return null;
+  // Check each obstacle once. The crosshair still marks the first two-pixel
+  // sample inside it, and aiming at the obstacle itself remains allowed.
+  const dx=mx-px, dy=my-py, ux=dx/d, uy=dy/d;
+  let best=d;
+  function check(l,top,w,h) {
+    if (mx>=l && mx<=l+w && my>=top && my<=top+h) return;
+    const enter=rayBoxT(px,py,ux,uy,l,top,w,h,best);
+    if (enter<0) return;
+    // Include the previous boundary sample to tolerate roundoff at an exact edge.
+    for (let t=Math.max(2,Math.floor(enter/2)*2);t<best && t<=enter+2;t+=2) {
+      const x=px+dx*t/d, y=py+dy*t/d;
+      if (x>=l && x<=l+w && y>=top && y<=top+h) { best=t; return; }
+    }
   }
-  return null;
+  const walls=westHard();
+  for(let i=0;i<walls.length;i++) {
+    if(p.coverId<0 && i===-p.coverId-1)continue;
+    const s=walls[i];check(s.x,s.y,s.w,s.h);
+  }
+  for(const pr of State.props) {
+    if((pr.kind==='crate' && (pr.hp<=0 || pierce)) || (p.coverId>0 && pr.id===p.coverId))continue;
+    check(pr.x-pr.w/2,pr.y-pr.h,pr.w,pr.h);
+  }
+  return best<d ? {x:px+dx*best/d,y:py+dy*best/d} : null;
 }
 
 // With a mouse the flight is a few gold dots, as on the iron in Showdown: faint at the hand, clear where it comes down.
@@ -42714,7 +43487,7 @@ function drawCrosshair(me) {
   const aliveMe = !!(me && me.alive);
   const lob = aliveMe && me.weapon === 'launcher' && me.ammo > 0;
   if (aliveMe && !TouchPad.on) drawFlight(me);
-  if (lob) {
+  if (lob && !burst) {
     Input.syncMouseWorld(); // the camera has moved since the last pointer event
     const at = shellMark(me);
     cx = Math.round(Math.max(8, Math.min(W - 8, (at.x - Cam.x) * Cam.zoom + W / 2)));
@@ -42934,9 +43707,8 @@ function drawCrosshair(me) {
 }
 
 // Immutable art only. Expand each texel once, independent of angle, camera
-// zoom or clipping. A low-quality bilinear sample then spans just 1/4 texel.
+// zoom or clipping. A bilinear sample spans 1/4 texel on PC and 1/2 on touch.
 const tiltTextures=new Map();
-const TILT_SCALE=4, TILT_BYTES=16*1024*1024;
 let tiltBytes=0;
 function releaseTiltTexture(img){
   const t=tiltTextures.get(img);
@@ -42948,9 +43720,9 @@ function releaseTiltTexture(img){
 function tiltTexture(img){
   const cached=tiltTextures.get(img);
   if(cached)return cached;
-  const w=img.width*TILT_SCALE,h=img.height*TILT_SCALE,bytes=w*h*4;
-  if(!bytes || bytes>TILT_BYTES)return null;
-  while(tiltBytes+bytes>TILT_BYTES){
+  const w=img.width*graphics.tilt,h=img.height*graphics.tilt,bytes=w*h*4;
+  if(!bytes || bytes>graphics.textureBytes)return null;
+  while(tiltBytes+bytes>graphics.textureBytes){
     releaseTiltTexture(tiltTextures.keys().next().value);
   }
   const t=document.createElement('canvas');
@@ -42968,7 +43740,7 @@ function drawTiltedImage(c,img,x,y,angle,w=img.width,h=img.height,sourceH=img.he
   const t=angle && Math.abs(angle-Math.round(angle/quarter)*quarter)>1e-7 && tiltTexture(img);
   if(t)c.imageSmoothingEnabled=true;
   const src=t||img;
-  if(sourceH!==img.height)c.drawImage(src,0,0,src.width,sourceH*(t?TILT_SCALE:1),x,y,w,h);
+  if(sourceH!==img.height)c.drawImage(src,0,0,src.width,sourceH*(t?graphics.tilt:1),x,y,w,h);
   else c.drawImage(src,x,y,w,h);
 }
 function drawPixelRotation(c, img, x, y, ox, oy, angle, flipX = 1, flipY = 1, crisp = false) {
@@ -44026,8 +44798,38 @@ function drawPxArmSeg(c, x0, y0, x1, y1, col, litCol, upper=false) {
   }
 }
 
+// Repeated wrist positions share small pixel-art frames. Use pages to avoid
+// uploading a large texture on a miss. Live joints always use the full solver.
+const mobileArms = {
+  frames:new Map(), pages:[], next:0,
+  draw(c,sx,sy,dx,dy,bend,col,lit,hand,shade,glint,trim) {
+    const key=dx+','+dy+','+bend+':'+col+lit+hand+shade+glint+trim;
+    let slot=this.frames.get(key);
+    if (!slot) {
+      const index=this.next;
+      this.next=(index+1)%512;
+      const page=index>>6, x=(index%8)*24, y=((index>>3)%8)*24;
+      let sheet=this.pages[page];
+      if (!sheet) {
+        const cv=document.createElement('canvas');cv.width=cv.height=192;
+        sheet=this.pages[page]={cv,g:cv.getContext('2d'),keys:[]};
+      }
+      const i=index%64, g=sheet.g;
+      if(sheet.keys[i]) { this.frames.delete(sheet.keys[i]);g.clearRect(x,y,24,24); }
+      sheet.keys[i]=key;
+      drawArmIK(g,x+12,y+12,x+12+dx,y+12+dy,bend,col,lit,hand,shade,glint,null,0,trim);
+      slot={cv:sheet.cv,x,y};
+      this.frames.set(key,slot);
+    }
+    c.drawImage(slot.cv,slot.x,slot.y,24,24,sx-12,sy-12,24,24);
+  }
+};
 function drawArmIK(c, sx, sy, hx, hy, bendDir, sleeveCol, sleeveLit, handCol, handShade, handLit,live=null,idx=0,sleeveShade=null) {
   const scale=armScale(hx-sx,hy-sy);
+  if (c===ctx && TouchPad.on && !live && Number.isInteger(sx) && Number.isInteger(sy)) {
+    return mobileArms.draw(c,sx,sy,Math.round((hx-sx)*scale),Math.round((hy-sy)*scale),
+      bendDir,sleeveCol,sleeveLit,handCol,handShade,handLit,sleeveShade);
+  }
   const dx=(hx-sx)*scale,dy=(hy-sy)*scale,dist=Math.sqrt(dx*dx+dy*dy);
   hx=sx+dx;hy=sy+dy;
   // In profile a folded arm points partly into the screen. Bring the elbow
@@ -44922,10 +45724,11 @@ const opBossSeen=p=>!!opView?.boss?.some(b=>b[0]===p.id);
 const widowCloud=v=>v.k==='veil'&&simClock-v.at<v.T-.6;
 const widowInSmoke=p=>State.op&&opView?.boss?.some(b=>b[0]===p.id&&b[1]===3)&&opView.th?.some(v=>widowCloud(v)&&Math.abs((p.rx??p.x)-v.x)<v.r&&Math.abs((p.ry??p.y)-v.y)<35);
 const opGone=p=>{const m=State.op&&opActOf(p);return !!(widowInSmoke(p)||m&&(m.ph==='gone'||m.fromVeil&&m.ph==='warn'&&opView.th?.some(widowCloud)))};
-function drawPlayer(p, cullL = -9999, cullR = 99999) {
+function drawPlayer(p, cullL = -9999, cullR = 99999, cullT = -Infinity, cullB = Infinity) {
   if (!p.alive) { resetFighterMotion(p); return; }
   if(opGone(p))return;
-  if (p.weapon !== 'sniper' && (p.rx < cullL || p.rx > cullR)) return;
+  const outside = p.rx < cullL || p.rx > cullR || p.ry < cullT || p.ry > cullB;
+  if (p.weapon !== 'sniper' && outside) return;
   const slotIdx = p.slot % SLOTS.length;
   const pal = SLOTS[slotIdx];
   const fSp = SPRITES.fighters[slotIdx];
@@ -44965,7 +45768,16 @@ function drawPlayer(p, cullL = -9999, cullR = 99999) {
     p._visPrevWpn = p.weapon;
   }
   p._visT=simClock;
-  if (vDt > 0) {
+  const minimal=TouchPad.on && vfxTier===4;
+  if (vDt > 0 && minimal) {
+    // Skip cosmetic smoke, skid and dust simulation without leaving stale
+    // timers for the next quality change or weapon swap.
+    p._visEquipT=Math.max(0,(p._visEquipT||0)-vDt);
+    p.landTimer=p.skidTimer=p.barrelSmoke=p._visBurstHot=0;
+    p._visSmkVx=p._visVx=p.vx; p._visSmkVy=p._visVy=p.vy;
+    p._visPrevAtk=p.atkAnim; p._visOnG=!!p.onGround;
+    motion.sway=motion.lag=0; motion.ready=false;
+  } else if (vDt > 0) {
     const dustCols = getMapDustColors();
     if (p.skidTimer > 0) p.skidTimer = Math.max(0, p.skidTimer - vDt);
     if (p.landTimer > 0) p.landTimer = Math.max(0, p.landTimer - vDt);
@@ -45044,7 +45856,7 @@ function drawPlayer(p, cullL = -9999, cullR = 99999) {
   // Sniper Tactical Red Laser Sight (hidden when vaulted, stunned, tucked in cover, gun-bashing, or throwing!)
   const bossRow=State.op ? opView?.boss?.find(row=>row[0]===p.id) : null;
   const bp=bossRow ? bossPose(p,subTick,bossRow) : null;
-  const arm=bossRow ? bossArm(bossRow[1],p.weapon) : wornSprite(p.id,p.weapon);
+  const arm=inWest()&&p.weapon==='revolver'?westRevolver(westKit(p.id)?.[1]):bossRow ? bossArm(bossRow[1],p.weapon) : wornSprite(p.id,p.weapon);
   const fin=bossRow && !(bossRow[1]===0&&p.weapon==='axe'||bossRow[1]===5&&p.weapon==='revolver'||bossRow[1]===6||bossRow[1]===4&&p.weapon==='burst') ? undefined : finishFx(p.id,p.weapon);
   const gesture=bp?.mix ? bp : motion.live?.active || bp ? null : fighterGesture(p,subTick,motion);
   const freeGun=!!KICK_PROFILE[p.weapon] && !bossRow && !gesture && !p.finish && !motion.live?.active &&
@@ -45116,7 +45928,7 @@ function drawPlayer(p, cullL = -9999, cullR = 99999) {
       ctx.fillRect(lx, ly, 1, 1);
     }
   }
-  if (p.rx < cullL || p.rx > cullR) return;
+  if (outside) return;
 
   ctx.save();
   ctx.imageSmoothingEnabled = false;
@@ -45124,7 +45936,7 @@ function drawPlayer(p, cullL = -9999, cullR = 99999) {
 
   if (p.iFrames > 0 && !(State.op && opBossSeen(p))) ctx.globalAlpha = 0.72;
 
-  if(living)arenaBalance(p,motion,poseTime,kick);
+  if(living && !minimal)arenaBalance(p,motion,poseTime,kick);
   const live=motion.live?.active && !bp ? stepLivePose(p,motion,poseTime,kick) : null;
   const parryAge=simClock-motion.parryAt;
   const parryFlash=parryAge>=0 && parryAge<0.14 && p.weapon==='katana' && p.deflectTimer>0;
@@ -45139,7 +45951,7 @@ function drawPlayer(p, cullL = -9999, cullR = 99999) {
   const handLit    = flash ? null     : pal.hand?.[2] || pal.skinLit;
 
   // Grounded pixelcore contact shadow, only under the part of the feet a surface holds (none past a ledge)
-  if (p.onGround) {
+  if (p.onGround && !minimal) {
     const sp = p.onStair ? [px - 7, px + 7] : restingShadowSpan(px - 7, px + 7, Math.round(p.y), null);
     if (sp) {
       ctx.fillStyle = 'rgba(10, 12, 18, 0.54)';
@@ -45169,7 +45981,39 @@ function drawPlayer(p, cullL = -9999, cullR = 99999) {
 
   // Pollux keeps the gun tucked against his chest through the aerial rotation.
   if (bp?.spin) {ctx.translate(0,-12);ctx.rotate(bp.spin);ctx.translate(0,12)}
-  if (p.rollTimer > 0 || bp?.tuck != null) {
+  if (minimal && !live && !bossRow && !gesture && !p.finish && !inWest() &&
+      !p.onStair && !p._visEquipT && !p.hitFlash && !p.gunLoad && !p._magLook &&
+      canGesture(p) && WEAPONS[p.weapon]?.type==='gun' && !pump && !opLoadLook(p)?.f &&
+      (!p.atkAnim || p.atkType===p.weapon) && !UpFx.ghost(p) && !opGhosts.has(p)) {
+    // Common flat-ground pose. Keep the weapon angle and recoil live, even
+    // when using a single atlas frame for the body. Special actions stay below.
+    const moving=Math.abs(p.vx)>15, pose=moving ? fMeta.poses.walk : fMeta.poses.idle;
+    const sub=moving ? Math.abs(Math.floor(p.runCycle/1.05)) : +(Math.sin(simClock*4.4+p.slot)>.35);
+    const i=pose.start+sub%pose.count, a=fMeta.anchors[i], def=fMeta.defs[i], side=d>0?'r':'l';
+    const sx=a.sx*d, sy=a.sy, bx=a.bsx*d, by=a.bsy, grip=WEAPON_GRIPS[p.weapon];
+    const gear=variant!=='grunt' && variant!=='heavy' && BOSS_WEAR[pal.hat];
+    if(State.op){p._upS=slotIdx;p._upF=i;p._upK=side}
+    if(gear){
+      gearRest.layers=motion.layers ||= {};
+      gearRest.clock=simClock+p.slot*.7;gearRest.vx=p.vx;gearRest.vy=0;
+      drawBackGear(ctx,pal,a.hx*d,a.hy,sx,sy,def.px*d,def.py,d,gearRest,false);
+    }
+    const angle=p.aim-d*(kick?.angle||0), ca=Math.cos(angle), sa=Math.sin(angle);
+    const r=(grip.fx===null?5:3.5)-(kick?.back||0);
+    const wx=sx+Math.sign(ca)*Math.round(Math.abs(ca)*r), wy=sy+Math.round(sa*r)+1;
+    const gx=wx-sa*d, gy=wy+ca*d;
+    if(grip.fx!==null)drawArmIK(ctx,bx,by,gx+ca*grip.fx,gy+sa*grip.fx,d,sleeveDark,null,handShade,handShade,null);
+    else drawArmIK(ctx,bx,by,bx-3*d,by+4,-d,sleeveDark,null,handShade,handShade,null);
+    drawBodyFrame(fSp.getSheet(variant,side),i,0,0);
+    if(gear){
+      const at={sx,sy,bx:def.px*d,by:def.py+1};
+      drawBossWear('front',ctx,pal,at,d,gearRest,false);
+      drawBossWear('shoulder',ctx,pal,at,d,gearRest,false);
+    }
+    drawWeaponIcon(ctx,p.weapon,wx,wy,angle,0,d,arm);
+    drawArmIK(ctx,sx,sy,gx+ca*grip.rx,gy+sa*grip.rx,d,sleeveMid,sleeveLit,handCol,handShade,handLit);
+    if(variant==='heavy'||pal.hat==='MERCENARY')drawShoulderPlate(ctx,sx,sy,d,variant==='heavy'?'#e08b4f':sleeveLit,false);
+  } else if (p.rollTimer > 0 || bp?.tuck != null) {
     // 6-frame true tucked human somersault roll + subtle afterimage
     const rollU = bp?.tuck != null ? Math.min(.999, bp.tuck) : 1 - Math.max(0, Math.min(1, p.rollTimer / ROLL_DUR));
     const rPoses = fMeta.poses.roll;
@@ -45312,7 +46156,12 @@ function drawPlayer(p, cullL = -9999, cullR = 99999) {
       else bodyOffX+=Math.round(d*1.5*(1-(mu-0.48)/0.52));
     }
 
-    const planted=plantFeet(p,motion,poseName,px,py,bodyFaceDir,poseTime);
+    // Use the existing walking frames on flat ground. Keep per-foot
+    // placement for stairs, ladders and special poses.
+    const bakedStride=TouchPad.on && !live && !p.onStair && !bossRow && !gesture &&
+      (poseName==='walk' || poseName==='sprint' || poseName==='idle');
+    const planted=!bakedStride && plantFeet(p,motion,poseName,px,py,bodyFaceDir,poseTime);
+    if (bakedStride) motion.stride=motion.rung=null;
     const gait=planted && motion.stride!=null && !live;
     const retreat=gait && motion.travel!==bodyFaceDir;
     if(gait){
@@ -45394,6 +46243,7 @@ function drawPlayer(p, cullL = -9999, cullR = 99999) {
     // 1. Back gear, behind the rear arm and the body
     const gearOn = variant !== 'grunt' && variant !== 'heavy';
     if (gearOn) {
+      gearRest.layers=TouchPad.on ? (motion.layers ||= {}) : null;
       const hipJoint=live && live.points[2];
       gearRest.vx=p._visSmkVx||0; gearRest.vy=p.onGround?0:p._visSmkVy||0; gearRest.clock=simClock+p.slot*0.7;
       drawBackGear(ctx,pal,tailX,tailY,shFX,shFY,hipJoint?Math.round(hipJoint.x):def.px*bodyFaceDir+bodyOffX,
@@ -46238,7 +47088,9 @@ function drawPlayer(p, cullL = -9999, cullR = 99999) {
     }
   }
   if (westLens) return;
-  const topBarY = drawPlayerTag(ctx, p, px, tagY, nameColor, localArena);
+  const topBarY = TouchPad.on && !inWest() && !p.cookTimer && !p.coverId && p.name?.length<=18
+    ? mobileTag(motion,p,px,tagY,nameColor,localArena)
+    : drawPlayerTag(ctx, p, px, tagY, nameColor, localArena);
 
   if (p.immortal) {
     if (p.dummyComboTimer > 0 && p.dummyComboHits > 0) {
@@ -46256,6 +47108,24 @@ function drawPlayer(p, cullL = -9999, cullR = 99999) {
   }
 }
 
+function mobileTag(motion,p,x,y,color,local) {
+  const max=getPlayerMaxHp(p);
+  const named=State.op!==OP_ENDLESS || !p.isBot || p.commander || opView?.boss?.some(b=>b[0]===p.id);
+  let tag=motion.tag;
+  if(!tag) {
+    const cv=document.createElement('canvas');cv.width=80;cv.height=24;
+    tag=motion.tag={cv,g:cv.getContext('2d')};
+  }
+  if(tag.hp!==p.hp || tag.max!==max || tag.armor!==p.armor || tag.color!==color ||
+     tag.name!==p.name || tag.named!==named || tag.local!==local) {
+    tag.hp=p.hp;tag.max=max;tag.armor=p.armor;tag.color=color;
+    tag.name=p.name;tag.named=named;tag.local=local;
+    tag.g.clearRect(0,0,80,24);
+    tag.offset=drawPlayerTag(tag.g,p,40,55,color,local)-55;
+  }
+  ctx.drawImage(tag.cv,x-40,y-55);
+  return y+tag.offset;
+}
 function drawPlayerTag(ctx, p, px, py, nameColor, localArena) {
   if (inWest() && State.roundPhase === 'countdown') return; // the standoff keeps its picture clean
   const pMaxHp = getPlayerMaxHp(p);
@@ -46392,9 +47262,9 @@ function drawLightKo(k,head,parts) {
   const cache=parts.poses;
   if(!cache[index]){
     const img=document.createElement('canvas');
-    img.width=44*artScale;img.height=36*artScale;
+    img.width=Math.round(44*artScale);img.height=Math.round(36*artScale);
     const c=img.getContext('2d');
-    c.scale(artScale,artScale);
+    c.scale(img.width/44,img.height/36);
     c.imageSmoothingEnabled=false;
     if(k.side>0){c.translate(44,0);c.scale(-1,1);}
     const t=Math.min(1,phase/11),swing=Math.sin(t*Math.PI);
@@ -46769,6 +47639,11 @@ function render() {
   const camBaseY = Cam.y - H / 2;
   const camL = Math.round(camBaseX) - sxShake;
   const camT = Math.round(camBaseY) - syShake;
+  // Zoom is centered on the canvas. Round outwards and retain room for trails,
+  // overhead tags and melee swings. Offscreen snipers still draw their laser.
+  const crop = TouchPad.on && Cam.zoom > 1.0005 ? (1 - 1/Cam.zoom) * 0.5 : 0;
+  const dx = Math.floor(W*crop), dy = Math.floor(H*crop);
+  const left = camL+dx, right = camL+W-dx, top = camT+dy, bottom = camT+H-dy;
 
   // 0. Pre-baked Far Parallax Plane (0.28x X, 0.20x Y) — 1 drawImage
   const farY = Math.max(0, Math.min(Math.max(0, farCanvas.height - H), Math.round(camBaseY * FAR_PARALLAX_Y)));
@@ -46777,7 +47652,8 @@ function render() {
   const farW = Math.min(W, farCanvas.width - farX);
   if (farW > 0 && farH > 0) {
     ctx.drawImage(farCanvas, farX, farY, farW, farH, sxShake, syShake, farW, farH);
-    if (backLife && backLife.far) backLife.far(ctx, sxShake - farX, syShake - farY, simClock);
+    if (backLife && backLife.far && (!TouchPad.on || State.mapId==='subway' || inWest()))
+      backLife.far(ctx, sxShake - farX, syShake - farY, simClock);
   }
 
   // 0B. Pre-baked Mid Parallax Plane (0.58x X, 0.42x Y, optional per map) — 1 drawImage!
@@ -46787,14 +47663,17 @@ function render() {
     const midX = Math.max(0, Math.min(Math.max(0, midCanvas.width - W), Math.round(camBaseX * MID_PARALLAX_X)));
     const midW = Math.min(W, midCanvas.width - midX);
     if (midW > 0 && midH > 0) {
-      ctx.drawImage(midCanvas, midX, midY, midW, midH, sxShake, syShake, midW, midH);
-      if (backLife && backLife.mid) backLife.mid(ctx, sxShake - midX, syShake - midY, simClock);
+      const start=State.mapId==='ironhorse'&&!fxCalm()?(midX+Math.floor(simClock*16))%midCanvas.width:midX;
+      const part=Math.min(midW,midCanvas.width-start);
+      ctx.drawImage(midCanvas,start,midY,part,midH,sxShake,syShake,part,midH);
+      if(part<midW)ctx.drawImage(midCanvas,0,midY,midW-part,midH,sxShake+part,syShake,midW-part,midH);
+      if (backLife && backLife.mid && (!TouchPad.on || inWest())) backLife.mid(ctx, sxShake - midX, syShake - midY, simClock);
     }
   }
 
   // Supports sit behind the play-plane architecture and follow the live spans.
   ctx.save();ctx.translate(-camL,-camT);
-  if(living)drawLivingSupports(camL,camT);
+  if(living)drawLivingSupports(left,top,right,bottom);
   else {
     const supportCache=BACKDROP_CACHE[State.mapId];
     if(supportCache)for(const tile of supportCache.walkways)if(tile.post)
@@ -46815,21 +47694,22 @@ function render() {
 
   // Enter integer world-space transform for living ambience, dynamic traversal & entities
   ctx.translate(-camL, -camT);
-  const cullL = camL - 56;
-  const cullR = camL + W + 56;
+  const cullL = left - 56;
+  const cullR = right + 56;
   // Small VFX need only their sprite/trail extent, plus a step of interpolation.
-  const fxL=camL-16, fxR=camL+W+16, fxT=camT-16, fxB=camT+H+16;
-  renderAmbience(camL,camT);
+  const fxL=left-16, fxR=right+16, fxT=top-16, fxB=bottom+16;
+  renderAmbience(camL,camT,dx,dy);
   if(State.mapId==='alley' && darkLetters)drawDarkLetters();
   renderZiplines();
-  renderElevators();
+  if (crop) renderElevators(cullL,cullR);
+  else renderElevators();
   renderFragileDecks(cullL, cullR);
   if (OP_BOOK[State.op] && State.screen === 'playing') drawOpZoneDecks();
-  if(living)drawLiving(camL,camT);
+  if(living)drawLiving(left,top,right,bottom);
   if(State.mapId==='rooftop'){
     drawCraneBirds();
   }
-  renderHangingCrate(cullL, cullR);
+  renderHangingCrate(camL - 56, camL + W + 56);
   renderCrushMarks(State.players.find(p => p.id === State.myId));
   if (State.role === 'tutorial' && !Intro.on) Tutorial.renderDoors(cullL, cullR);
 
@@ -46874,7 +47754,8 @@ function render() {
     ctx.fillRect(mark.x,mark.y,mark.width,1);
   }
 
-  if (inWest()) drawWestDust(ctx, false); // behind the crates: cover has to stay in plain sight
+  if (State.mapId==='frontier') drawWestDust(ctx, false);
+  if (MAPS[State.mapId]?.rig) drawTrailRig(ctx,MAPS[State.mapId]);
   // 2. Props (Wooden Crates, Indestructible Steel Crates & Explosive Barrels + Contact Shadows + Slide Friction & Fuse VFX)
   for (let i = 0; i < State.props.length; i++) {
     const pr = State.props[i];
@@ -46922,7 +47803,7 @@ function render() {
         shadowRun(ctx, x - 1, x + pr.w + 1, Math.round(py) - 1, 2, sp, pr.x - px);
       }
     }
-    const PS = State.mapId === 'frontier' ? frontierProps() : SPRITES;
+    const PS = inWest() ? frontierProps() : SPRITES;
     if (pr.kind === 'crate') {
       drawPixelRotation(ctx, PS.crate, x + ox + slopeShiftX, y + oy - lift, ox, oy, tilt);
     } else if (pr.kind === 'metal') {
@@ -47089,7 +47970,7 @@ function render() {
 
   if (State.ordnanceWarning) renderOrdnanceWarning();
 
-  if (inWest()) drawWestWeeds();
+  if (State.mapId==='frontier') drawWestWeeds();
   // 5. Players & KO Tumble Bodies
   for (let i = 0; i < MAX_KO_BODIES; i++) {
     const k = koBodies[i];
@@ -47123,9 +48004,9 @@ function render() {
   }
   if(State.op===OP_ENDLESS&&opView)opDrawUnder(opView);
   for (let i = 0; i < State.players.length; i++) {
-    drawPlayer(State.players[i], cullL - 16, cullR + 16);
+    drawPlayer(State.players[i], cullL - 16, cullR + 16, crop ? top - 72 : -Infinity, crop ? bottom + 80 : Infinity);
   }
-  if (inWest()) { drawWestHats(); drawWestDust(ctx, true); }
+  if (inWest()) { drawWestHats(); if(State.mapId==='frontier')drawWestDust(ctx, true); }
   drawTrain(cullL, cullR);
   drawTrainCue(me);
   drawPlayerEmotes(camL, camT);
@@ -47720,7 +48601,7 @@ const HUD = {
     g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, cv.width, cv.height);
     if (!wpnId) return;
-    const sp = SPRITES[wpnId] || SPRITES.fists;
+    const sp = inWest()&&wpnId==='revolver'?westRevolver(westSave.gear[1]):SPRITES[wpnId] || SPRITES.fists;
     if (!sp || !sp.img) return;
     let scale = Math.min(2, cv.width / sp.img.width, cv.height / sp.img.height);
     if (scale >= 1) scale = Math.floor(scale); // whole steps only, or pixels come out uneven
@@ -47848,7 +48729,7 @@ const HUD = {
         const emptyLabels = [I18N.t('slotEmptyGun'), 'UNARMED', I18N.t('slotEmptyTactical')];
         if (this.elWpnName) {
           const actDef = WEAPONS[me.weapon];
-          this.elWpnName.textContent = actDef ? actDef.name : 'UNARMED';
+          this.elWpnName.textContent = inWest()&&actDef?.id==='revolver'?westItemName(1,westSave.gear[1]):actDef ? actDef.name : 'UNARMED';
         }
         for (let i = 0; i < 3; i++) {
           const sl = arr[i];
@@ -48699,6 +49580,11 @@ function renderMatchOverUI(payload) {
     const won = myRow ? myRow.wins >= payload.p.n : payload.k === 'team_' + mine.team;
     if (!won && payload.p?.scores?.length !== 2) fmt.sub = fmt.title;
     fmt.title = won ? opText('YOU WIN!','BẠN THẮNG!') : opText('YOU LOSE','BẠN THUA');
+    if(inWest()){
+      fmt.title=won?opText('BOUNTY CLAIMED','LĨNH THƯỞNG'):opText('OUTDRAWN','GỤC GIỮA PHỐ');
+      if(!won&&State.mapId==='ironhorse')fmt.title=opText('OUTDRAWN','GỤC TRÊN TÀU');
+      fmt.sub=won?opText('The sheriff paid up.','Cảnh sát trưởng đã trả đủ tiền.'):opText('That bounty’s still up for grabs.','Tiền thưởng còn đó. Dám đấu lại chứ?');
+    }
   }
   document.getElementById('win-title').textContent = fmt.title;
   document.getElementById('win-sub').textContent = fmt.sub;
@@ -48824,6 +49710,7 @@ function renderMatchOverUI(payload) {
   }
   const beaten = payload.k === 'operation' ? !payload.p.win : payload.k === 'player' ? !payload.p.scores?.some(row => row.id === State.myId && row.wins >= payload.p.n)
     : /^team_/.test(payload.k || '') && payload.k !== 'team_' + mine?.team;
+  if(inWest())document.getElementById('result-mode').textContent=[MAPS[State.mapId].name,westReceipt].filter(Boolean).join(' · ');
   drawMatchStats(payload, beaten);
   Career.drawSheet(payload);
   const isTutorial = State.role === 'tutorial';
@@ -48841,7 +49728,7 @@ function renderMatchOverUI(payload) {
     btnLobby.style.display = 'none';
   } else {
     btnLobby.style.display = 'block';
-    btnLobby.textContent = westSolo ? opText('CHOOSE A FOE', 'CHỌN ĐỐI THỦ') : isTutorial ? I18N.t('btnBackMenu') : (isSoloLocalOp ? I18N.t('opHomeTitle') : (isHostOrSolo ? I18N.t('btnBackLobby') : I18N.t('btnWaitHost')));
+    btnLobby.textContent = westSolo ? opText('CHOOSE A FOE', 'BẢNG TRUY NÃ') : isTutorial ? I18N.t('btnBackMenu') : (isSoloLocalOp ? I18N.t('opHomeTitle') : (isHostOrSolo ? I18N.t('btnBackLobby') : I18N.t('btnWaitHost')));
     btnLobby.disabled = !isHostOrSolo;
   }
 }
@@ -48854,7 +49741,7 @@ function showMatchOver(title, sub, meta = null) {
   const won = payload.k==='operation'?payload.p.win:payload.k === 'player'
     ? (payload.p.scores?.some(row => row.id === State.myId && row.wins === payload.p.n) ?? me?.wins >= WINS_NEEDED)
     : payload.k === 'team_' + me?.team || State.role === 'tutorial';
-  if (inWest() && westFoe >= 0 && won && westFoe === westSave.won) { westSave.won++; saveWest(); }
+  westSettleMatch(payload,!!won);
   if (State.quickDuel && !duelLesson) settleDuel(!!won);
   if (State.quickDuel && duelLesson && startStep === duelLesson) setStartStep(startStep + 1);
   Career.finish(payload, !!won);
@@ -48874,8 +49761,8 @@ const DEFAULT_STUN_SERVERS = [
 ];
 const BUILTIN_TURN = {
   host: 'asia.relay.metered.ca',
-  user: '',
-  pass: ''
+  user: '5643eff98baa2ba7b40080c7',
+  pass: '14GW76ViEwd7kgQN'
 };
 
 const SNAP_DT = 1 / 30; // Base rate, also the keep-alive while hit-stop holds the simulation still
@@ -49354,7 +50241,7 @@ const Net = {
       if(resuming)return adapter.send({m:'resume',id:State.myId,code,ticket:this.ticket,...options});
       adapter.send({
         m: action === 'create' ? 'create' : 'join',
-        wear: contractSave.wear,
+        wear: roomOutfit(),
         code: action === 'create' ? '' : code,
         name: playerName,
         skin: State.mySkin,
@@ -50138,7 +51025,7 @@ const Net = {
       conn.on('open', () => {
         clearTimeout(this._failTimer);
         this.openFastChannel(conn, false);
-        conn.send({ m: 'hello', reconnect:1, name: playerName, skin: State.mySkin, wear: contractSave.wear, rules:1,arena:LIVING_VERSION,snap:60 });
+        conn.send({ m: 'hello', reconnect:1, name: playerName, skin: State.mySkin, wear: roomOutfit(), rules:1,arena:LIVING_VERSION,snap:60 });
         openLobbyUI();
         setLobbyStatusKey('stConnP2pCheck');
         setTimeout(() => this.inspectIceRoute(conn, (label, col, detail) => {
@@ -50455,7 +51342,7 @@ const Net = {
         return p;
       });
       if(opPending&&isLobbyMaster()){Net.sendLeaderCmd('operation',{n:opPending});opPending=0}
-      if(westPending&&isLobbyMaster()){Net.sendLeaderCmd('rules',{rule:'showdown'});westPending=false}
+      if(westPending&&isLobbyMaster()){Net.sendLeaderCmd('rules',{rule:'showdown',street:westSave.map});westPending=false}
       westFoe=-1;
       if (State.screen !== 'lobby') openLobbyUI();
       else syncLobbyControlsAccess();
@@ -50464,7 +51351,7 @@ const Net = {
       renderLobbyRoster();
     } else if (d.m === 'start') {
       takeRoomWear(d.wear);
-      State.matchId=d.matchId;
+      State.matchId=d.matchId;westSettled=false;westReceipt='';
       State.rule=d.rule||null;State.results=null;
       roomArena=d.arena===LIVING_VERSION;
       if(roomArena || living || !liveGeometrySource)setActiveMap(d.mapId);
@@ -51354,7 +52241,10 @@ function applySnapshot(s) {
     }
     const wasAlive = p.alive;
     const isMe = pid === State.myId;
-    p.name = a[1]; p.slot = a[2]; p.team = a[3] === 0 ? 'red' : 'blue';
+    p.name = a[1]; p.team = a[3] === 0 ? 'red' : 'blue';
+    if(inWest()){
+      p.homeSlot=a[2];p.slot=westSlot(westKit(pid)?.[0],i);
+    }else p.slot=a[2];
     p.hp = a[10]; p.wins = a[21];
     p.alive = a[12] === 1;
     p.iFrames = a[15] ? 0.1 : 0;
@@ -51857,7 +52747,7 @@ function openLocalLobby(playerName, statusKey = '', duelCfg = null) {
     }
   }
   if (west >= 0) {
-    State.op = 0; State.mode = 'ffa'; State.rule = 'showdown'; State.mapChoice = WEST_MAP;
+    State.op = 0; State.mode = 'ffa'; State.rule = 'showdown'; State.mapChoice = westSave.map || WEST_MAP;
     setWinTarget(3);
     setBotLevel(firstBot, WEST_FOES[west].lvl);
     firstBot.name = WEST_FOES[west].name;
@@ -51997,12 +52887,13 @@ function renderLobbyRoster() {
   }
 }
 
-function chooseRules(rule) {
+function chooseRules(rule,street=westSave.map) {
   if (State.screen!=='lobby' || State.role!=='host' || State.op || !['','duel','tactical','showdown'].includes(rule)) return;
+  if(!rule&&inWest())State.mapChoice='warehouse';
   State.rule=rule||null;
   if (rule) {
     State.mode=rule==='tactical'?'2v2':'ffa';
-    State.mapChoice=rule==='showdown'?WEST_MAP:'warehouse';
+    State.mapChoice=rule==='showdown'&&WEST_MAPS.includes(street)?street:rule==='showdown'?WEST_MAP:'warehouse';
     setWinTarget(5);
   }
 }
@@ -52010,7 +52901,7 @@ function readyForRules() {
   if (!State.rule) return true;
   const players=State.players;
   if (inWest() && westFoe>=0) return players.length===2;
-  if (State.op || State.mapChoice!==(inWest()?WEST_MAP:'warehouse') || WINS_NEEDED!==5 || players.some(p=>p.isBot)) return false;
+  if (State.op || (inWest()?!WEST_MAPS.includes(State.mapChoice):State.mapChoice!=='warehouse') || WINS_NEEDED!==5 || players.some(p=>p.isBot)) return false;
   if (State.role==='host' && players.some(p=>Net.conns.has(p.id) && !Net.conns.get(p.id).rules)) return false;
   if (State.rule!=='tactical') return State.mode==='ffa' && players.length===2;
   return State.mode==='2v2' && players.length===4 && players.filter(p=>p.team==='red').length===2;
@@ -52025,13 +52916,21 @@ function syncRulesPanel() {
   }
   for (const el of document.querySelectorAll('#lobby-win-tabs button,#lobby-map-tabs button')) el.disabled=!leader||!!State.rule;
   const note=document.getElementById('rules-note');
-  note.textContent=!State.rule?'':(inWest()?opText('Revolvers only · Wait for the bell, then draw · FT5','Chỉ dùng revolver · Chờ chuông rồi rút · Chạm 5'):opText('Warehouse · FT5 · swap sides · 90s → hold center 5s','Warehouse · Chạm 5 · Đổi cánh · 90s → giữ khu giữa 5s'))+
+  const streets=document.getElementById('lobby-streets');
+  document.getElementById('lobby-map-tabs').style.display=inWest()||State.op?'none':'';
+  streets.hidden=!inWest();
+  if(inWest())westSelector(streets,State.mapChoice,leader,street=>{
+    westSave.map=street;saveWest();
+    if(State.role==='client')Net.sendLeaderCmd('rules',{rule:'showdown',street});
+    else{chooseRules('showdown',street);Net.broadcastLobby();renderLobbyRoster()}
+  });
+  note.textContent=!State.rule?'':(inWest()?opText('Six-shooters · Draw on the bell · First to five takes $100','Súng sáu · Chờ chuông mới rút · Thắng 5 hiệp là ăn $100'):opText('Warehouse · FT5 · swap sides · 90s → hold center 5s','Warehouse · Chạm 5 · Đổi cánh · 90s → giữ khu giữa 5s'))+
     (readyForRules()?'':opText(' · Needs full human teams on the same version',' · Cần đủ người thật, cùng bản game'));
   document.getElementById('btn-start').disabled=!readyForRules();
 }
 if (!IS_HEADLESS_SERVER) document.querySelectorAll('[data-rule]').forEach(btn=>btn.onclick=()=>{
   if (!isLobbyMaster() || State.op) return;
-  if (State.role==='client') return Net.sendLeaderCmd('rules',{rule:btn.dataset.rule});
+  if (State.role==='client') return Net.sendLeaderCmd('rules',{rule:btn.dataset.rule,street:westSave.map});
   chooseRules(btn.dataset.rule);Net.broadcastLobby();renderLobbyRoster();
 });
 function startHostMatch() {
@@ -52067,6 +52966,7 @@ function leaveToMenu(msg = '', msgKey = null, msgParams = null) {
   State.rule=null;State.results=null;
   if(State.op)opSelect(0);
   opPending=0;westPending=false;westFoe=-1;
+  if(WEST_MAPS.includes(State.mapChoice))State.mapChoice='rooftop';
   Net.destroy();
   if (typeof Tutorial !== 'undefined') Tutorial.stop();
   State.role = 'solo';
@@ -52229,7 +53129,21 @@ function placeRangeBarrel() {
 }
 
 // The practice drawer of the showdown: lessons or a free street, and how that street behaves.
+function westSelector(el,current,enabled,select){
+  if(!el.childElementCount)for(const id of WEST_MAPS){
+    const b=document.createElement('button');b.dataset.street=id;b.className='sai-btn';
+    b.textContent=MAPS[id].name;b.onclick=()=>select(id);el.appendChild(b);
+  }
+  for(const b of el.children){
+    const on=b.dataset.street===current;b.disabled=!enabled;b.classList.toggle('active',on);
+    b.setAttribute('aria-pressed',on);
+  }
+}
 function syncWestPanel() {
+  westSelector(document.getElementById('practice-streets'),State.mapChoice,true,id=>{
+    if(!inDrill())return;
+    State.mapChoice=westSave.map=id;saveWest();westRestart();syncWestPanel();
+  });
   const root = document.getElementById('sai-west'), t = opText, on = v => v ? t('ON', 'BẬT') : t('OFF', 'TẮT');
   const who = document.getElementById('sai-west-who');
   if (!who.children.length) who.innerHTML = WEST_FOES.map((f, i) => '<button class="sai-btn" data-west="who:' + i + '"></button>').join('');
@@ -52242,7 +53156,7 @@ function syncWestPanel() {
     const lit = rule ? westFree[k] : k !== 'again' && String(k === 'on' ? +westFree.on : westFree[k]) === v;
     b.classList.toggle('active', lit); if (k !== 'again') b.setAttribute('aria-pressed', lit);
   });
-  root.querySelectorAll('.sai-sec-label').forEach((l, i) => { l.textContent = [t('Practice', 'Kiểu tập'), t('Your side', 'Bên của bạn'), t('Rules', 'Luật'), t('The other man', 'Đối thủ')][i]; });
+  root.querySelectorAll('.sai-sec-label').forEach((l, i) => { l.textContent = [t('Practice', 'Trường bắn'), t('Your side', 'Chọn chỗ đứng'), t('Rules', 'Luật'), t('The other man', 'Đối thủ')][i]; });
   document.getElementById('sai-west-free').hidden = !westFree.on;
   who.hidden = westFree.act !== 'fight';
 }
@@ -52638,14 +53552,14 @@ document.getElementById('tab-ffa').addEventListener('click', () => {
   AudioEngine.play('ui_click');
   if (Net.transport === 'ws' && State.role === 'client') { Net.sendLeaderCmd('set_mode', { mode: 'ffa' }); return; }
   if(State.op)opSelect(0);
-  State.rule=null;State.mode = 'ffa'; Net.broadcastLobby(); renderLobbyRoster();
+  chooseRules('');State.mode = 'ffa'; Net.broadcastLobby(); renderLobbyRoster();
 });
 document.getElementById('tab-2v2').addEventListener('click', () => {
   if (!isLobbyMaster()) return;
   AudioEngine.play('ui_click');
   if (Net.transport === 'ws' && State.role === 'client') { Net.sendLeaderCmd('set_mode', { mode: '2v2' }); return; }
   if(State.op)opSelect(0);
-  State.rule=null;State.mode = '2v2'; Net.broadcastLobby(); renderLobbyRoster();
+  chooseRules('');State.mode = '2v2'; Net.broadcastLobby(); renderLobbyRoster();
 });
 document.getElementById('btn-start').addEventListener('click', () => {
   if (!isLobbyMaster()) return;
@@ -52711,9 +53625,9 @@ if (!IS_HEADLESS_SERVER) {
     localStorage.setItem('sf_numbers', damageNumbers);
   };
   const limit = document.getElementById('fps-limit');
-  limit.value = fpsLimit ? '60' : '0';
+  limit.value = limitTo60() ? '60' : '0';
   limit.onchange = () => {
-    fpsLimit = limit.value === '60';
+    fpsChoice = limit.value;
     localStorage.setItem('sf_fps', limit.value);
   };
   toggleHints.checked = showHints;
@@ -52741,6 +53655,7 @@ const HudSettings = {
     this.elMenu.classList.toggle('from-menu', fromMenu);
     if (fromMenu) document.getElementById('set-name').value = inpName.value;
     document.getElementById('fps-limit-row').hidden = displayHz <= 70;
+    document.getElementById('fps-limit').value = limitTo60() ? '60' : '0';
     Input.clear();
     document.getElementById('pause-label').hidden = !this.paused;
     document.getElementById('skip-intro').hidden = !this.paused || !Intro.on;
@@ -53352,6 +54267,36 @@ const UiScale={
 // Colours 0-10 are the night, dark to light. The rest are the moon and ink.
 const TITLE_COLORS=['#07090c','#0b0f14','#10161c','#161e26','#1d2831','#26343e','#31424d','#3e525e','#4d6470','#637b86','#8199a1',
   '#98abb0','#b3c2c4','#ccd6d5','#05070a'];
+// Reuse the selected landscape on the uncovered part of the main menu.
+let westScenery=null;
+function westMenuArt(ctx,w,h,dialog){
+  const id=westSave.map,P=MAP_PALETTES[id],rail=id==='ironhorse',town=id==='ghosttown';
+  const edge=Math.ceil(dialog.getBoundingClientRect().right*w/innerWidth);
+  if(edge>=w)return;
+  const outfit=Number(dialog.querySelector('#west-fit')?.dataset.outfit??westSave.gear[0]);
+  const key=[id,w,h,edge,outfit].join('/');
+  if(westScenery?.key!==key){
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    const g=cv.getContext('2d'),x=Math.round((w+edge)/2),k=Math.max(1,Math.ceil(h/410));
+    g.imageSmoothingEnabled=false;
+    const sky=rail||town?trailSky(780,410,rail):paintFrontierSky(780,410);
+    const mid=rail?trailMesas(870,410):town?trailTown(870,410):paintFrontierMid(870,410);
+    g.fillStyle=P.sky[2];g.fillRect(0,0,w,h);
+    g.save();g.translate(x-476*k,Math.round(h*.32)-(rail?136:town?137:122)*k);g.scale(k,k);
+    PLATE.print(g,sky,P.sky,.05);
+    g.translate(rail?65:town?28:-24,0);PLATE.print(g,mid,rail?P.rock:town?P.mist:P.plain,.045);
+    if(!rail&&!town)frontierBell(g,0);
+    g.restore();
+    const base=Math.round(h*.83),scale=Math.max(2,Math.min(5,Math.floor(h/86)));
+    g.fillStyle=P.ink;g.fillRect(0,base,w,h-base);
+    g.fillStyle=P.s2;g.fillRect(0,base,w,6);g.fillStyle=P.s5;g.fillRect(0,base,w,1);
+    const actor=document.createElement('canvas');actor.width=28;actor.height=32;
+    drawSkinPreview(actor,westSlot(outfit));
+    g.translate(x,base);g.scale(-scale,scale);g.drawImage(actor,-15,-30);
+    westScenery={key,cv};
+  }
+  ctx.drawImage(westScenery.cv,0,0);
+}
 function installTitleArt(){
   const mark=document.getElementById('wordmark'),canvas=document.getElementById('roof-art'),ctx=canvas.getContext('2d',{alpha:false});
   const still=matchMedia('(prefers-reduced-motion: reduce)'),C=TITLE_COLORS,rgb=C.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));
@@ -53458,6 +54403,10 @@ function installTitleArt(){
 
   function draw(time){
     const quiet=still.matches,tick=quiet?0:Math.floor(time*12);
+    const d=document.getElementById('op-dialog');
+    if(d?.open&&d.querySelector('.west-pocket,.west-plate')){
+      last=-1;westMenuArt(ctx,w,h,d);return;
+    }
     if(tick===last)return;
     last=tick;ctx.drawImage(scene,0,0);
     // Rain: dark against the moon, pale against the night.
@@ -53652,6 +54601,110 @@ function opPanel(arm=false,n=opLatest()){
  if(!d.open)d.showModal();
  d.querySelector('section button.active')?.focus({preventScroll:true});
 }
+const westViews=new Map();
+function westView(id){
+  if(id==='frontier')return FUN_THUMBS.west;
+  if(westViews.has(id))return westViews.get(id);
+  const rail=id==='ironhorse',pal=MAP_PALETTES[id],w=790,h=258;
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const g=cv.getContext('2d');
+  PLATE.print(g,trailSky(w,h,rail),pal.sky,.04);
+  PLATE.print(g,rail?trailMesas(w,h):trailTown(w,h),rail?pal.rock:pal.mist,.04);
+  const small=document.createElement('canvas');small.width=202;small.height=55;
+  const a=small.getContext('2d');a.imageSmoothingEnabled=false;
+  a.drawImage(cv,77,50,640,174,0,0,202,55);
+  westViews.set(id,small.toDataURL());return westViews.get(id);
+}
+function westWallet(){
+  if(westReadOnly)return opText('Newer save · read only','Bản lưu mới hơn · Chỉ đọc');
+  if(westWriteFailed)return opText('Could not save','Không lưu được');
+  return '$'+westSave.cash+' &nbsp;·&nbsp; '+westRank()+' &nbsp;·&nbsp; '+westSave.rep+opText(' rep',' danh tiếng');
+}
+function westBoard(){
+  const id=westSave.map,tip=id==='ironhorse'?opText('Shoot a brass latch to drop a lit powder keg.','Bắn chốt đồng, thùng thuốc súng sẽ rơi xuống rồi nổ.'):
+    id==='ghosttown'?opText('Shoot the brass latch. Take cover behind the fallen crate.','Bắn chốt đồng cho thùng gỗ rơi xuống làm chỗ nấp.'):
+    opText('Bank a shot off the iron to reach a man behind cover.','Hắn núp sau thùng? Thử cho đạn dội từ gầm sàn thép xuống.');
+  return '<div class="west-pocket"><span>'+westWallet()+'</span><button class="btn" id="west-shop">GUNSMITH</button></div>'+
+    '<div class="op-list west-maps">'+WEST_MAPS.map(m=>'<button data-street="'+m+'" class="'+(id===m?'active':'')+'" aria-pressed="'+(id===m)+'"><img src="'+westView(m)+'" alt=""><b>'+MAPS[m].name+'</b></button>').join('')+'</div>'+
+    '<p class="west-tip">'+tip+'</p>';
+}
+// Inspection plate. Draw the same five inks as the in-hand sprite, with additional room for the flutes and grip.
+function westPlate(cv,i){
+  const g=cv.getContext('2d'),[,S,H,s,w,b]=WEST_FINISHES[i],ink='#15141c';
+  const q=(c,x,y,u=1,v=1)=>{g.fillStyle=c;g.fillRect(x,y,u,v)};
+  const line=(c,x,y,X,Y,t=1)=>{const n=Math.max(Math.abs(x-X),Math.abs(y-Y),1);for(let j=0;j<=n;j++)q(c,Math.round(x+(X-x)*j/n),Math.round(y+(Y-y)*j/n),t,t)};
+  const stud=(x,y)=>{q(ink,x-1,y-1,3,3);q(S,x-1,y-1,2,1);q(H,x,y)};
+  // Hammer, blade sight, round barrel, ejector rod and barrel collar.
+  line(ink,17,4,26,12,4);line(H,17,4,26,12,2);q(S,16,4,5);q(s,16,6,6);
+  q(ink,41,10,48,9);q(s,42,11,46,7);q(H,42,11,45,4);q(S,42,11,45);q(S,67,12,14);
+  q(s,81,8,5,3);q(H,83,7,3);q(ink,85,9,2,2);
+  q(ink,48,18,33,4);q(s,47,18,33,3);q(H,49,18,30);q(ink,74,18,3,4);q(S,77,18,2);
+  q(ink,44,9,6,14);q(H,46,10,3,11);q(S,46,10,3,2);q(s,46,16,3,2);
+  // Guard and trigger.
+  line(s,23,28,29,34,2);q(s,29,34,10,2);line(s,39,34,43,29,2);q(H,30,35,9);
+  line(H,36,27,34,30,2);q(s,32,31,4);q(ink,39,27,4,2);
+  // S-curve on the backstrap. The heel of the stock flares out under the palm.
+  for(let j=0;j<28;j++){
+    const t=j/27,x=Math.round(19-13*t+1.5*Math.sin(6*t)),width=Math.round(11+5*Math.abs(2*t-1));
+    q(ink,x-1,20+j,width+2);q(s,x,20+j,width);q(b,x+1,20+j,width-2);
+    q(w,x+2,20+j,width-5);if(j%6<2&&j>9)q(b,x+4,20+j,2);
+    if(j<25)q(H,x,20+j);
+  }
+  q(ink,5,47,18,2);q(H,6,47,16);
+  q(ink,19,14,28,14);q(ink,23,10,23,17);q(s,20,15,25,12);q(H,22,12,22,11);
+  q(S,23,11,22,2);q(H,20,25,24);q(ink,29,9,17,16);
+  q(ink,31,8,13,18);q(s,30,10,15,14);q(H,30,11,15,8);q(S,31,9,13,2);
+  for(const y of [12,17,22]){q(s,35,y,9,2);q(ink,36,y,8);q(H,35,y+2,9)}
+  q(S,30,12,2,6);q(S,43,10,1,3);stud(24,18);stud(22,24);stud(15,38);
+  if(i===2||i===5){
+    for(const x of [54,62,70]){line(H,x,15,x+2,13);line(H,x+2,13,x+5,15)}
+  }
+  if(i===4){q(b,15,33,2,10);q(b,13,35,6,2)}
+}
+function westShop(pick,tab=0,trial=westSave.gear.slice()){
+  const d=document.getElementById('op-dialog'),t=opText;
+  const n=trial[tab],o=WEST_ITEMS[tab][n],s=westSave,on=s.gear[tab]===n,owned=westOwned(s,tab,n);
+  const action=on?t('EQUIPPED','ĐANG DÙNG'):owned?t('EQUIP','TRANG BỊ'):o.price?t('BUY & EQUIP','MUA VÀ DÙNG')+' · $'+o.price:t('LOCKED','CHƯA MỞ');
+  const title=(k,i)=>westItemName(k,i);
+  const progress=(k,i)=>{
+    const a=WEST_ITEMS[k][i];
+    if(s.gear[k]===i)return t('Equipped','Đang dùng');
+    if(westOwned(s,k,i))return t('Owned','Đã có');
+    return a.price?'$'+a.price:s[a.key]+' / '+a.goal;
+  };
+  const desc=owned?t('In your kit',tab?'Đã có trong bao súng':'Đã có trong tủ đồ'):o.price?
+    (s.cash<o.price?t('Short by $','Còn thiếu $')+(o.price-s.cash):t('Price ','Giá ')+'$'+o.price)
+    :t(o.en,o.vi)+' · '+progress(tab,n);
+  d.innerHTML='<div class="op-head"><b>GUNSMITH</b><span class="west-gold">'+westWallet()+'</span><button id="op-close" class="btn">'+t('BACK','QUAY LẠI')+'</button></div>'+
+    '<section class="west-inspect"><div class="west-plate"><figure><canvas width="28" height="32" id="west-fit"></canvas><figcaption>'+title(0,trial[0])+'</figcaption></figure>'+
+    '<figure><canvas width="95" height="53" id="west-gun"></canvas><figcaption>'+title(1,trial[1])+'</figcaption></figure></div>'+
+    '<div class="op-list west-tabs">'+[t('OUTFITS','TRANG PHỤC'),t('REVOLVERS','SÚNG SÁU')].map((label,k)=>'<button data-tab="'+k+'" aria-pressed="'+(k===tab)+'" class="'+(k===tab?'active':'')+'"><b>'+label+'</b></button>').join('')+'</div>'+
+    '<div class="op-list west-rack">'+WEST_ITEMS[tab].map((a,i)=>'<button class="'+(i===n?'active':'')+'" aria-pressed="'+(i===n)+'" data-trial="'+i+'"><canvas width="28" height="32"></canvas><span><b>'+title(tab,i)+'</b><small>'+progress(tab,i)+'</small></span></button>').join('')+'</div>'+
+    '<p class="west-tip">'+t('Win a duel for cash and 25 rep. Practice doesn’t count.','Thắng trận được thưởng tiền và 25 điểm danh tiếng. Tập bắn không tính.')+'</p></section>'+
+    '<div class="op-foot west-buy"><span role="status">'+desc+'</span><button class="btn primary" '+(on||!owned&&(!o.price||s.cash<o.price)?'disabled':'')+'>'+action+'</button></div>';
+  d.querySelector('#west-fit').dataset.outfit=trial[0];
+  drawSkinPreview(d.querySelector('#west-fit'),westSlot(trial[0]));
+  westPlate(d.querySelector('#west-gun'),trial[1]);
+  const back=()=>{funPanel('west',pick);d.querySelector('#west-shop').focus()};
+  d.querySelector('#op-close').onclick=back;
+  d.oncancel=e=>{if(d.querySelector('.west-plate')){e.preventDefault();back()}};
+  for(const b of d.querySelectorAll('[data-tab]'))b.onclick=()=>westShop(pick,+b.dataset.tab,trial);
+  for(const b of d.querySelectorAll('[data-trial]')){
+    const i=+b.dataset.trial,cv=b.querySelector('canvas');
+    if(tab)drawWeaponIcon(cv.getContext('2d'),'revolver',9,14,0,.08,1,westRevolver(i));
+    else drawSkinPreview(cv,westSlot(i));
+    b.onclick=()=>{AudioEngine.play(tab?'west_load':'west_spur');trial[tab]=i;westShop(pick,tab,trial)};
+  }
+  d.querySelector('.west-buy button').onclick=()=>{
+    if(!westOwned(s,tab,n)){
+      if(!o.price||s.cash<o.price)return;
+      s.cash-=o.price;s.paid|=1<<(6*tab+n);
+    }
+    AudioEngine.play('west_shut');s.gear[tab]=n;saveWest();westShop(pick,tab,trial);
+  };
+  d.querySelector('.west-rack .active').focus({preventScroll:true});
+}
+
 let westPending = false;
 function startWest(i, drill = false) {
   if (drill) i = drillFoe();
@@ -53696,6 +54749,7 @@ function funPanel(mode = funLast(), pick = -1) {
   const d = document.getElementById('op-dialog'), t = opText, vi = I18N.lang === 'vi' ? 1 : 0;
   try { localStorage.setItem('sf_fun', mode); } catch {}
   d.classList.remove('board', 'armory', 'book');
+  d.oncancel=null;
   d.classList.add('ops', 'fun');
   const kbd = (...acts) => acts.map(a => '<kbd>' + hintKey(a) + '</kbd>').join('');
   const card = (id, art, name, done) => '<button data-mode="' + id + '" aria-pressed="' + (id === mode) + '" class="' + (id === mode ? 'active' : '') + '">' + art + '<b>' + name + '</b><small>' + done + '</small></button>';
@@ -53713,13 +54767,13 @@ function funPanel(mode = funLast(), pick = -1) {
     row = foes.map((o, i) => { const shut = i > won; return '<button data-pick="' + i + '" aria-pressed="' + (i === n) + '" class="' + (i === n ? 'active' : shut ? 'op-locked' : '') + '"' +
       (shut ? ' disabled title="' + t('Beat ' + foes[i - 1].name + ' first', 'Hạ ' + foes[i - 1].name + ' trước') + '"' : '') + '><canvas width="28" height="32" data-foe="' + (WEST_SLOT + 2 + i) + '"></canvas><b>' + (shut ? '?' : o.name) + '</b></button>'; }).join('');
     const li = (k, en, vn) => '<li>' + k + '<span>' + t(en, vn) + '</span></li>';
-    about = f.say[vi] + '. ' + t('Draws in ', 'Rút súng ') + f.draw.toFixed(2) + t(' sec.', ' giây.');
+    about = '<span class="west-gold">$'+westPay(n)+'</span> · '+f.say[vi]+'. '+t('Draw ','Rút súng trong ')+(vi?f.draw.toFixed(2).replace('.',','):f.draw.toFixed(2))+t('s.',' giây.');
     keys = li(kbd('attack'), 'Aimed shot', 'Ngắm bắn') + li(kbd('alt'), 'Fan the hammer', 'Quạt cò') + li(kbd('reload'), 'Load, tap on the mark', 'Nạp đạn, bấm đúng vạch') + li('', 'Draw when the bell rings', 'Chuông reo mới được rút') +
-      li(kbd('down'), 'Kneel under a head shot', 'Quỳ né đạn nhắm đầu') + li('', 'Off an iron deck, then once off the street', 'Đạn dội sàn thép, rồi nảy thêm từ mặt đường');
+      li(kbd('down'), 'Kneel under a head shot', 'Quỳ né đạn nhắm đầu') + li('', 'Off an iron deck, then once off the street', 'Đạn dội sàn thép còn nảy thêm một lần dưới đất');
     go = t('DUEL', 'ĐẤU');
   }
   d.innerHTML = '<div class="op-head"><b>RAVOX / ' + t('SPECIAL MODES', 'CHẾ ĐỘ ĐẶC BIỆT') + '</b>' + (mode === 'west' && westSave.best ? '<span class="op-total">' + t('FASTEST DRAW ', 'RÚT NHANH NHẤT ') + westSecs(westSave.best) + '</span>' : '') + '<button class="btn" id="op-close">' + t('BACK', 'QUAY LẠI') + '</button></div>' +
-    '<section><div class="op-list fun-modes">' + modes + '</div><div class="op-list fun-picks ' + (mode === 'endless' ? 'maps' : 'foes') + '">' + row + '</div>' + '<p class="fun-about">' + about + '</p>' + (keys && '<ul class="fun-keys">' + keys + '</ul>') + '</section>' +
+    '<section><div class="op-list fun-modes">' + modes + '</div>' + (mode==='west'?westBoard():'') + '<div class="op-list fun-picks ' + (mode === 'endless' ? 'maps' : 'foes') + '">' + row + '</div>' + '<p class="fun-about">' + about + '</p>' + (keys && '<details><summary>'+t('Controls','Cách rút súng và nạp đạn')+'</summary><ul class="fun-keys">' + keys + '</ul></details>') + '</section>' +
     '<div class="op-foot"><button class="btn primary" id="op-solo">' + go + '</button>' + (mode === 'west' ? '<button class="btn" id="op-train">' + t('TRAINING', 'TẬP') + '</button>' : '<button class="btn" id="op-book">' + 'COMBO ' + endlessBook().evos.length + '/' + Object.keys(OP_EVOS).length + '</button>') + '<button class="btn" id="op-host">' + t('HOST ROOM', 'TẠO PHÒNG') + '</button><button class="btn" id="op-join">' + t('JOIN ROOM', 'VÀO PHÒNG') + '</button></div>';
   endlessArtSize.disconnect();
   endlessArtSize.observe(d.querySelector('#fun-art'));
@@ -53735,7 +54789,14 @@ function funPanel(mode = funLast(), pick = -1) {
     if (mode === 'west') startWest(pick);
     else { opPending = OP_ENDLESS; openLocalLobby(getPlayerName()); startHostMatch(); }
   });
-  if (mode === 'west') on('train', () => startWest(0, true));
+  if (mode === 'west') {
+    on('train', () => startWest(0, true));
+    d.querySelector('#west-shop').onclick=()=>{endlessArtSize.disconnect();westShop(pick)};
+    for(const b of d.querySelectorAll('[data-street]'))b.onclick=()=>{
+      westSave.map=b.dataset.street;saveWest();funPanel('west',pick);
+      d.querySelector('.west-maps .active').focus({preventScroll:true});
+    };
+  }
   on('host', () => {
     if (mode === 'west') westPending = true; else opPending = OP_ENDLESS;
     showMultiplayer(); document.getElementById('btn-host').click();
@@ -53885,7 +54946,7 @@ if (!IS_HEADLESS_SERVER) {
     document.body.classList.add('pad-nav');
     const current=document.activeElement;
     if(index===1){
-      if(root.id==='op-dialog')root.close();
+      if(root.id==='op-dialog'){if(root.querySelector('.west-plate'))root.querySelector('#op-close').click();else root.close()}
       else if(ControlsUI.listeningAction){AudioEngine.play('ui_back');ControlsUI.listeningAction=null;ControlsUI.sync()}
       else if(ControlsUI.open){AudioEngine.play('ui_back');ControlsUI.close()}
       else if(SoloMenu.open){AudioEngine.play('ui_back');SoloMenu.close()}
@@ -54074,13 +55135,14 @@ function frame(now) {
   } else if (pausedFrames) {
     pausedFrames = 0;
     lastTime = now - 1000 / 60;
-  } else if (fpsLimit && displayHz > 70) {
+  } else if (displayHz > 70 && limitTo60()) {
     if (now < drawDue - 2) return;
     drawDue = Math.max(drawDue, now - 1000 / 60) + 1000 / 60;
   }
   runFrame(now);
 }
 
+let draftDrawDue = 0;
 function runFrame(now) {
   if(Net.linkPaused){
     Net.drawWait();lastTime=now;accumulator=0;
@@ -54448,6 +55510,16 @@ function runFrame(now) {
   }
 
   if (document.hidden) return;
+  // Only the backdrop is idle during card selection. Keep input, the draft
+  // clock and network updates above running at their normal rate.
+  if (TouchPad.on && OpDraft.open && State.screen === 'playing') {
+    if (now < draftDrawDue) return;
+    draftDrawDue = now + 100;
+    render();
+    vfxLoad.reset();
+    return;
+  }
+  draftDrawDue = 0;
   render();
   if (measureVfx) vfxLoad.sample(frameGap, performance.now() - cpuStart);
   else vfxLoad.reset();
@@ -54614,9 +55686,10 @@ if (IS_HEADLESS_SERVER) {
           opSelect(d.n);Net.broadcastLobby();return;
         }
         if(State.op&&!['set_mode','start_match','rematch','to_lobby','next_operation'].includes(act)&&!(State.op===OP_ENDLESS&&act==='set_map'))return;
-        if (act==='rules' && State.screen==='lobby') { chooseRules(d.rule); Net.broadcastLobby(); return; }
+        if (act==='rules' && State.screen==='lobby') { chooseRules(d.rule,d.street); Net.broadcastLobby(); return; }
         if (State.rule && ['set_map','set_win_target','add_bot'].includes(act)) return;
         if (act === 'set_mode' && (d.mode === 'ffa' || d.mode === '2v2') && State.screen === 'lobby') {
+          if(inWest())State.mapChoice='warehouse';
           State.rule=null;
           if(State.op)opSelect(0);
           State.mode = d.mode;
@@ -54626,7 +55699,7 @@ if (IS_HEADLESS_SERVER) {
           Net.broadcastLobby();
         } else if (act === 'set_map' && State.screen === 'lobby') {
           d.mapChoice = mapIdOf(d.mapChoice);
-          if (d.mapChoice === 'random' || (MAPS[d.mapChoice] && d.mapChoice !== 'bunker')) {
+          if (d.mapChoice === 'random' || (MAPS[d.mapChoice] && d.mapChoice !== 'bunker' && !WEST_MAPS.includes(d.mapChoice))) {
             State.mapChoice = d.mapChoice;
             if (State.op === OP_ENDLESS && MAPS[d.mapChoice]) State.endlessMap = d.mapChoice;
             if (d.mapChoice !== 'random') setActiveMap(d.mapChoice);
