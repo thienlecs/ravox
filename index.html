@@ -44,13 +44,20 @@ canvas#game {display:block;width:100vw;height:100vh;max-width:calc(100vh*16/9);m
 canvas#game.playing-cursor {cursor:none}
 
 /* ---- touch */
+.touch canvas#game {max-width:none}
+@media(orientation:landscape){.touch canvas#game {width:100%;height:100%;max-height:none}}
 #pad {display:none;position:absolute;inset:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);touch-action:none}
 #pad.show,.pad-edit #pad {display:block}
 #pad canvas {position:absolute}
 #pad-tools,#turn {display:none}
 .pad-edit #stage-wrap {z-index:40}
 .pad-edit #pad {background:#07090cb8}
-.pad-edit #pad-tools {display:flex;position:absolute;left:50%;top:22%;transform:translateX(-50%);zoom:var(--zoom);flex-direction:column;gap:6px;width:200px;text-align:center}
+.pad-edit #pad-tools {display:flex;position:absolute;left:calc(10px + var(--sl));top:calc(8px + var(--st));zoom:var(--zoom);flex-direction:column;gap:5px;width:154px;text-align:center}
+.pad-edit #pad-tools span {background:#090d12df;color:var(--bright);padding:3px 1px;pointer-events:none}
+.pad-edit #pad-tools .btn {padding:4px;min-height:29px}
+.pad-edit #pad-tools.dragging {pointer-events:none}
+.pad-edit #pad-tools.dragging .btn-row {visibility:hidden}
+.pad-edit #pad-tools.dragging span {color:var(--gold)}
 .touch {touch-action:manipulation;overscroll-behavior:none}
 .touch #st-row {display:none}
 .touch :is(#btn-shake,.hs-vol:has(#shake-level),#fun-open small,[data-rule=showdown]:not(.active),#btn-menu-keys,#btn-hud-keys,#btn-lobby-keys,.hs-option:has(#hold-fire),.slot-key,.op-cards kbd),body:not(.touch) #touch-settings {display:none!important}
@@ -728,7 +735,8 @@ body:has(#op-draft.show) #banner {visibility:hidden}
 .op-cards.arms button {min-height:0;gap:3px;padding:7px 8px 8px}
 .op-cards.arms em {display:none}
 .op-cards.arms strong {margin-bottom:2px}
-.op-advice {margin:7px auto 0;color:var(--gold);font:16px/16px var(--body);text-align:center}
+.op-advice {margin:6px auto 0;padding:2px 6px 3px;width:fit-content;background:#0a0f14f5;color:var(--gold);font:16px/16px var(--body);text-align:center}
+.op-advice .op-star {display:inline-block;width:11px;height:11px;vertical-align:middle;margin-right:5px}
 .op-ahead {width:max-content;max-width:100%;margin:5px auto 0;padding:2px 10px 3px;background:#0a0f14f5;color:var(--muted);font:16px/17px var(--body)}
 .op-ahead b {color:var(--text)}
 .op-ahead .twist,.op-ahead .twist b {color:var(--gold)}
@@ -1064,7 +1072,7 @@ body:has(#hud-settings-menu.open) #near-hint.warmup {display:none}
 
 <div id="stage-wrap">
   <canvas id="game" width="1280" height="720"></canvas>
-  <div id="pad"><canvas></canvas><div id="pad-tools"><span data-en="Drag the buttons where your thumbs want them" data-vi="Kéo nút tới chỗ ngón tay bạn thấy thuận"></span><div class="btn-row"><button class="btn" id="pad-reset" data-en="RESET" data-vi="ĐẶT LẠI">RESET</button><button class="btn primary" id="pad-done" data-en="DONE" data-vi="XONG">DONE</button></div></div></div>
+  <div id="pad"><canvas></canvas><div id="pad-tools"><span data-en="Drag the stick or buttons" data-vi="Kéo cần hoặc nút để dời"></span><div class="btn-row"><button class="btn" id="pad-reset" data-en="RESET" data-vi="ĐẶT LẠI">RESET</button><button class="btn primary" id="pad-done" data-en="DONE" data-vi="XONG">DONE</button></div></div></div>
 </div>
 
 <!-- Event-driven HUD -->
@@ -1588,7 +1596,9 @@ const viewPrefs = {
 /* ============================================================================
    1. CONSTANTS, PIXEL-ART ENGINE CONFIG (640x360 FOR LOCKED 60 FPS ON LOW-END)
    ============================================================================ */
-const W = 640, H = 360;
+const BASE_W = 640, H = 360;
+// Logical camera width. The world, map art and physics keep their original coordinates.
+let W = BASE_W;
 const FIXED_DT = 1 / 60;
 const GRAVITY = 690;
 const GRENADE_GRAVITY = 730;
@@ -7534,7 +7544,7 @@ const Cam = {
   x: W / 2, y: H / 2, lookX: 0, lookY: 0, zoom: 1.0,
   koTimer: 0, koDur: 1.35, koX: W / 2, koY: H / 2,
   // How close the view sits when nothing else moves it. A phone is small, so the fight is drawn bigger there.
-  get rest() { return TouchPad.on && !inWest() ? TouchPad.zoom : 1; },
+  get rest() { return TouchPad.on && !inWest() ? Math.max(1,TouchPad.zoom*Math.min(1,W/BASE_W)) : 1; },
   koFrame: null,
   triggerKoZoom(x, y, dur = 1.35, event = {}) {
     if (viewPrefs.noZoom) { this.koTimer = 0; return; }
@@ -7564,7 +7574,8 @@ const Cam = {
     const halfH = (H * 0.5) / (this.zoom || 1);
     // Under the thumbs the view runs past the wall, so a fighter in the corner is not behind the buttons.
     const touch = TouchPad.on && State.screen === 'playing' && !this.koFrame && !inWest();
-    const minX = halfW - (touch ? 50 / this.zoom : 0), maxX = Math.max(halfW, WORLD_W - halfW) + (touch ? 170 / this.zoom : 0);
+    const minX = halfW - (touch ? TouchPad.roomLeft / this.zoom : 0);
+    const maxX = Math.max(halfW, WORLD_W - halfW) + (touch ? TouchPad.roomRight / this.zoom : 0);
     const minY = halfH, maxY = Math.max(halfH, WORLD_H - halfH);
     this.x = Math.max(minX, Math.min(maxX, this.x));
     this.y = Math.max(minY, Math.min(maxY, this.y));
@@ -7676,8 +7687,9 @@ const Cam = {
 
       const padX = 52;
       const halfW = W / 2 / rest, halfH = H / 2 / rest;
-      const minCamX = me.rx - (halfW - padX);
-      const maxCamX = me.rx + (halfW - padX);
+      const pad=TouchPad.on&&!inWest()?TouchPad:null;
+      const minCamX = me.rx - halfW + (pad ? pad.roomRight/rest : padX);
+      const maxCamX = me.rx + halfW - (pad ? pad.roomLeft/rest : padX);
       const minCamY = me.ry - (halfH - 36);       // keeps feet >= 36px above bottom edge
       const maxCamY = (me.ry - 42) + (halfH - 16); // keeps head + name/HP bar >= 16px below top edge
       const tx = Math.max(minCamX, Math.min(maxCamX, me.rx + this.lookX + (TouchPad.on && !inWest() ? 48 : 0)));
@@ -10086,7 +10098,7 @@ function stepWeather(dt) {
   }
   paperShift+=dt*windSpeed;
   // The tiles repeat, so these only have to stay small, never exact.
-  snowfall.x=(snowfall.x+dt*windSpeed)%(W*20);
+  snowfall.x=(snowfall.x+dt*windSpeed)%(BASE_W*20);
   snowfall.y=(snowfall.y+dt*40)%(H*20);
   for(let i=0;i<fixtures.length;i++) {
     const a=fixtures[i], age=vfxTime-a.start;
@@ -14413,6 +14425,7 @@ function lifeWarehouse(w, h, P) {
 
 // Subway: a train you never see throws its windows along the tiles; one tube keeps failing.
 function lifeSubway(w, h, P, G) {
+  const W=BASE_W;
   const K = PLATE, top = 56, H = 118, cut = add => { const q = K.make(w, H); K.each(q, 0, 0, w, H, (x, y) => { const v = G.f[(y + top) * w + x]; return v < 0.3 ? v : Math.max(0.1, v + add); }); return q; };
   const lit = K.sheet(1, w, H, P.sky, () => cut(1.05)), dim = K.sheet(1, w, H, P.sky, () => cut(-1.15)), cx = Math.round(Math.ceil(W + (1020 - W) * MID_PARALLAX_X) / 2) + 34;
   for (const s of [lit, dim]) for (let ax = 138; ax < w; ax += 378) drawMiniPixelText(s.cv.getContext('2d'), 'METRO', ax + 54, 101 - top, P.sky[5], P.sky[0]);
@@ -14472,7 +14485,7 @@ function dockIceBand(P, width, height, shapes) {
 // Dockyard: light night snowfall over the icebreaker harbour.
 // Loose dots, on purpose: full-screen tiles of snow cost 1.5 ms more a frame without a GPU, cross-fading them 11 ms.
 function lifeDockyard(w, h, P, G) {
-  const K = PLATE;
+  const K = PLATE, W=BASE_W;
   // The moon's road on the water: short dashes that catch the light in turn, wider apart as they come nearer
   const road = Array.from({ length: 34 }, (_, i) => { const d = 3 + Math.floor(96 * Math.pow(i / 34, 1.5)); return { d, x: Math.round(262 + (K.hash(i, 1, 207) + K.hash(i, 2, 207) - 1) * (11 + d * 0.6)), a: 2 + Math.round(d * 0.06 + 3 * K.hash(i, 3, 207)), k: K.hash(i, 4, 207) * 5, r: 0.35 + 0.35 * K.hash(i, 5, 207) }; });
   // n flakes, brightest last. Speeds are whole twentieths, so they close when snowfall.x and .y wrap at 20 screens.
@@ -15276,6 +15289,8 @@ function backdropOf(m) {
   return cached;
 }
 function bakeBackdrop(m) {
+  // The same cached layers must work before and after rotating or switching input.
+  const W=BASE_W;
   let cached;
   {
     const pal = MAP_PALETTES[m.id] || MAP_PALETTES.rooftop;
@@ -19249,6 +19264,11 @@ const Input = {
 
   updateRect() {
     const c = this.canvasEl, r = c.getBoundingClientRect();
+    const width = TouchPad.on && r.height && r.width>r.height ? 2*Math.round(H*r.width/(2*r.height)) : BASE_W;
+    if(W!==width){
+      this.mouseSX+=(width-W)/2;
+      W=width;
+    }
     this._rect = {
       left: r.left + c.clientLeft, top: r.top + c.clientTop,
       width: c.clientWidth || r.width, height: c.clientHeight || r.height,
@@ -19711,7 +19731,7 @@ const PAD_GLYPHS = {
   grenade:['......###.......','.....#####.###..','......###.#...#.','....#######...#.','...#########.#..','..###.##.####...','..###########...','..###.##.####...','..###########...','..###.##.####...','...#########....','....#######.....']
 };
 const TouchPad = {
-  on:false, edit:false, help:true, size:1, zoom:5 / 3, ink:1, fixed:false, auto:true, at:{},
+  on:false, edit:false, help:true, size:1, zoom:5 / 3, ink:1, fixed:true, auto:true, at:{},
   fingers:new Map(), dirs:{}, hits:new Map(), w:0, h:0, dot:1, left:0, top:0,
   trigger:null, cast:null, castAt:-1, castTo:null, foe:null, foes:[], track:null, hold:null, face:1, grabAt:0, from:0, lobDue:0, sunk:false, safe:null, back:'', backAt:0, swungAt:0, calmAt:0, lobAt:-1, lobAim:0, ask:[], seen:'',
 
@@ -19719,27 +19739,32 @@ const TouchPad = {
     this.el = document.getElementById('pad'); this.cv = this.el.querySelector('canvas'); this.g = this.cv.getContext('2d');
     try {
       const s = JSON.parse(localStorage.getItem('sf_touch') || '{}') || {};
-this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto !== false;
+this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto !== false;
       this.size = Math.max(.8, Math.min(1.3, +s.size || 1)); this.ink = Math.max(.3, Math.min(1, +s.ink || 1));
       this.zoom = s.cam === 4 ? 4 / 3 : 5 / 3; // `near` held the old default, so it is not read
-      for (const id in PAD_AT) if (Array.isArray(s.spots?.[id]) && s.spots[id].every(Number.isFinite)) this.at[id] = s.spots[id].slice(0, 2);
+      for (const id of [...PAD_MAIN,'drop','stick']) if (Array.isArray(s.spots?.[id]) && s.spots[id].length===2 && s.spots[id].every(Number.isFinite)) this.at[id] = s.spots[id].slice();
     } catch {}
     const go = (name, fn) => this.el.addEventListener(name, fn, { passive: false });
     go('touchstart', e => { if (e.target === this.cv || e.target === this.el) e.preventDefault(); }); // no imitation mouse, zoom or magnifier
     go('contextmenu', e => e.preventDefault());
     go('pointerdown', e => this.down(e));
     go('pointermove', e => this.move(e));
-    for (const n of ['pointerup', 'pointercancel']) go(n, e => this.up(e));
+    for (const n of ['pointerup', 'pointercancel','lostpointercapture']) go(n, e => this.up(e));
     // The device in use decides, not the hardware list: a laptop with a touch screen keeps its mouse.
     window.addEventListener('pointerdown', e => { if (!this.edit) this.set(e.pointerType === 'touch' || e.pointerType === 'pen' && this.on); }, true);
     window.addEventListener('keydown', e => { if (e.isTrusted && this.on && !this.edit && State.screen === 'playing' && Keybinds.codeToAction[e.code]) this.set(false); }, true);
-    window.addEventListener('blur', () => this.fingers.clear());
+    const cancel=()=>{
+      if(this.edit)for(const pointerId of this.fingers.keys())this.up({pointerId,type:'pointercancel'});
+      this.fingers.clear();
+    };
+    window.addEventListener('blur',cancel);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});
     window.addEventListener('resize', () => { this.fit(); if (this.on && innerHeight > innerWidth) pauseLocalMatch(); });
     document.addEventListener('click', () => this.fill());
     document.querySelector('.my-status').addEventListener('pointerdown', () => { if (this.on) Input.triggerActionDown('reload', false); });
     Tutorial.elCard.addEventListener('pointerdown', () => { if (this.on) Tutorial.keyboard({ code: Tutorial.shortcut(Tutorial.canSkip()) }); });
     document.getElementById('pad-done').onclick = () => this.editing(false);
-    document.getElementById('pad-reset').onclick = () => { this.at = {}; this.redraw(); };
+    document.getElementById('pad-reset').onclick = () => { this.at = {}; this.thumbRoom(); this.redraw(); };
     document.getElementById('btn-pad-edit').onclick = () => this.editing(true);
     const el = id => document.getElementById('pad-' + id), show = () => {
       for (const id of ['help', 'fixed', 'auto']) el(id).checked = this[id];
@@ -19749,13 +19774,14 @@ this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto 
     for (const id of ['help', 'fixed', 'auto']) el(id).onchange = () => { this[id] = el(id).checked; this.save(); };
     for (const id of ['size', 'ink']) el(id).oninput = () => { this[id] = +el(id).value; show(); this.save(); };
     el('zoom').onchange = () => { this.zoom = el('zoom').value / 3; this.save(); };
-    el('default').onclick = () => { Object.assign(this, { help: true, size: 1, zoom: 5 / 3, ink: 1, fixed: false, auto: true, at: {} }); show(); this.save(); };
+    el('default').onclick = () => { Object.assign(this, { help: true, size: 1, zoom: 5 / 3, ink: 1, fixed: true, auto: true, at: {} }); show(); this.save(); };
     show();
     this.set(matchMedia('(hover: none) and (pointer: coarse)').matches);
   },
-  save() { this.seen = ''; try { localStorage.setItem('sf_touch', JSON.stringify({ size: this.size, help: this.help, cam: Math.round(this.zoom * 3), ink: this.ink, fixed: this.fixed, auto: this.auto, spots: this.at })); } catch {} },
+  save() { this.seen = ''; this.thumbRoom(); try { localStorage.setItem('sf_touch', JSON.stringify({ size: this.size, help: this.help, cam: Math.round(this.zoom * 3), ink: this.ink, fixed: this.fixed, auto: this.auto, spots: this.at })); } catch {} },
   set(on) {
     if (on === this.on) return;
+    this.fingers.clear();
     Input.clear();
     this.on = on;
     graphics.tier = vfxTier;
@@ -19767,6 +19793,7 @@ this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto 
     for (const img of tiltTextures.keys()) releaseTiltTexture(img);
     document.body.classList.toggle('touch', on);
     document.getElementById('touch-settings').open = on;
+    Input.updateRect();
     this.fit();
     syncKeybindHints();
   },
@@ -19779,6 +19806,7 @@ this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto 
   redraw() { this.seen = ''; this.sync(); },
   editing(on) {
     this.edit = on; this.fingers.clear();
+    this.dragLabel('');
     document.body.classList.toggle('pad-edit', on);
     if (on) { this.fit(); this.sync(); } else this.save();
   },
@@ -19789,11 +19817,52 @@ this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto 
     this.left = innerWidth - n('Right') - this.w * this.dot; this.top = innerHeight - n('Bottom') - this.h * this.dot;
     this.cv.width = this.w; this.cv.height = this.h;
     this.cv.style.cssText = `left:${this.left}px;top:${this.top}px;width:${this.w * this.dot}px;height:${this.h * this.dot}px;opacity:${this.ink}`;
+    this.thumbRoom();
     this.seen = '';
   },
+  // Stable margins, in camera dots. Moving the stick or showing a contextual button must not move the camera.
+  roomLeft:50,roomRight:170,
+  get buttonScale(){
+    // Leave room for the topmost pickup button even with browser bars or a bottom inset.
+    return Math.max(.65,Math.min(this.size,(this.h-2)/(PAD_AT.pickup[1]+PAD_AT.pickup[2]),(this.w-114)/190));
+  },
+  thumbRoom(){
+    this.layout=null;
+    // If a saved button would clip or collide after rotating, move only the buttons
+    // that conflict. Do not overwrite their preferred positions on the larger screen.
+    const ids=['stick',...PAD_MAIN,'drop'],placed={};
+    for(const id of ids){
+      const [x,y,r]=this.spot(id);
+      const others=Object.values(placed);
+      const fits=(a,b)=>others.every(([u,v,t])=>(a-u)**2+(b-v)**2>=(r+t)**2);
+      if(fits(x,y)){placed[id]=[x,y,r];continue}
+      let best=Infinity;
+      for(let b=r+1;b<this.h-r;b+=4)for(let a=r+1;a<this.w-r;a+=4){
+        const d=(a-x)**2+(b-y)**2;
+        if(d<best&&fits(a,b)){placed[id]=[a,b,r];best=d}
+      }
+    }
+    this.layout=placed;
+    const k=H/(Input._rect?.height||innerHeight);
+    const left=this.left+(this.spot('stick')[0]+PAD_STICK+10)*this.dot;
+    let edge=this.w;
+    for(const id of ['attack','spaceJump','dodge','swap']){
+      const [x,,r]=this.spot(id);
+      edge=Math.min(edge,x-r-8);
+    }
+    this.roomLeft=Math.min(W*.22,Math.ceil(k*left));
+    this.roomRight=Math.min(W*.30,Math.ceil(k*(innerWidth-this.left-edge*this.dot)));
+  },
   spot(id) {
-    const [x, y] = this.at[id] || PAD_AT[id], r = PAD_AT[id][2], k = this.size;
-    return [Math.round(this.w - x * k), Math.round(this.h - y * k), Math.round(r * k)];
+    if(this.layout?.[id])return this.layout[id];
+    if(id==='stick'){
+      const [x,y]=this.at.stick||PAD_REST;
+      return [Math.round(Math.max(43,Math.min(this.w*.42,x))),Math.round(Math.max(43,Math.min(this.h-43,this.h-y))),PAD_STICK];
+    }
+    const [x, y] = this.at[id] || PAD_AT[id], k=this.buttonScale, r=Math.round(PAD_AT[id][2]*k);
+    // A custom layout can be saved on a taller screen. Keep the saved coordinates intact.
+    return [Math.max(r+1,Math.min(this.w-r-1,Math.round(this.w-x*k))),
+      Math.max(r+1,Math.min(this.h-r-1,Math.round(this.h-y*k))),r];
   },
   asks(keys) { this.ask = keys; },
   fromWorld(v, down) {
@@ -19806,35 +19875,53 @@ this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto 
   // The button under a finger, or the closest one within `slack` dots of its rim.
   near(x, y, slack) {
     let best = '', gap = slack;
-    for (const id of this.edit ? PAD_MAIN : this.shown || []) {
+    for (const id of this.edit ? ['stick',...PAD_MAIN,'drop'] : this.shown || []) {
       const [bx, by, r] = this.spot(id), d = Math.hypot(x - bx, y - by) - r;
       if (d < gap) { gap = d; best = id; }
     }
     return best;
   },
+  available(id){
+    if((id==='attack'||id==='slot3')&&this.trigger)return false;
+    for(const f of this.fingers.values())if(f.act===id)return false;
+    return true;
+  },
   down(e) {
     if (e.target !== this.cv && e.target !== this.el) return;
     AudioEngine.init();
     const x = (e.clientX - this.left) / this.dot, y = (e.clientY - this.top) / this.dot;
-    const id = this.near(x, y, this.edit ? 4 : 10), f = { x, y, x0: x, y0: y, act: id };
+    const id = this.near(x, y, this.edit ? 4 : 12), f = { x, y, x0: x, y0: y, act: id };
+    if(this.edit&&this.fingers.size||id&&!this.available(id))return;
     if (!id) {
-      if (this.edit || x > this.w * .48 || [...this.fingers.values()].some(o => o.act === 'stick')) return;
+      if(this.edit)return;
+      // A thumb that lands just short may roll into a move without lifting.
+      if(x>this.w*.48){
+        if(y>this.h*.32)this.fingers.set(e.pointerId,f);
+        return;
+      }
+      if(!this.available('stick'))return;
       f.act = 'stick';
       if (this.fixed) {
-        [f.x0, f.y0] = [PAD_REST[0], this.h - PAD_REST[1]];
-        if (Math.hypot(x - f.x0, y - f.y0) > PAD_STICK * 2) return;
+        [f.x0, f.y0] = this.spot('stick');
+        if (Math.hypot(x - f.x0, y - f.y0) > PAD_STICK * 2.5) return;
       }
     }
     this.fingers.set(e.pointerId, f);
-    if (id && !this.edit) this.press(f, id);
+    if(this.edit){f.was=this.at[id];this.dragLabel(id);return}
+    if(id)this.press(f,id);
+    else this.steer(f);
   },
   move(e) {
     const f = this.fingers.get(e.pointerId);
     if (!f) return;
     f.x = (e.clientX - this.left) / this.dot; f.y = (e.clientY - this.top) / this.dot;
     if (this.edit) {
-      const r = PAD_AT[f.act][2] * this.size, keep = (v, top) => Math.max(r, Math.min(top - r, v)) / this.size;
-      this.at[f.act] = [keep(this.w - f.x, this.w), keep(this.h - f.y, this.h)].map(Math.round);
+      if(f.act==='stick')this.at.stick=[Math.min(this.w*.42,f.x),this.h-f.y].map(Math.round);
+      else{
+        const k=this.buttonScale,r = PAD_AT[f.act][2] * k, keep = (v, top) => Math.max(r+1, Math.min(top-r-1,v)) / k;
+        this.at[f.act] = [keep(this.w - f.x, this.w), keep(this.h - f.y, this.h)].map(Math.round);
+      }
+      delete this.layout[f.act];
       this.redraw();
     } else if (f.act === 'stick') this.steer(f);
     else if (f.act === 'attack' || f.act === 'drop') {
@@ -19843,8 +19930,12 @@ this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto 
       f.drag = d > PAD_DEAD * (f.drag ? .7 : 1);
       f.far ||= f.drag;
     } else { // roll the thumb from one button onto the next to chain moves without lifting it
-      const id = this.near(f.x, f.y, 1);
-      if (id && id !== f.act) { this.key(f.act, false); f.slid = true; this.press(f, id); }
+      const id=this.near(f.x,f.y,-3);
+      // Crossing a grenade, throw or pickup on the way to jump must not spend the item.
+      if(id&&id!==f.act&&id!=='slot3'&&id!=='drop'&&id!=='pickup'&&this.available(id)){
+        if(f.act)this.key(f.act,false);
+        f.slid=true;this.press(f,id);
+      }
     }
   },
   up(e) {
@@ -19853,14 +19944,20 @@ this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto 
     this.fingers.delete(e.pointerId);
     if (this.edit) { // two buttons may not share a place
       const [x, y, r] = this.spot(f.act);
-      if (PAD_MAIN.some(id => { const [a, b, c] = this.spot(id); return id !== f.act && Math.hypot(a - x, b - y) < r + c - 3; })) delete this.at[f.act];
+      if(e.type!=='pointerup'||['stick',...PAD_MAIN,'drop'].some(id => {
+        const [a,b,c]=this.spot(id);return id!==f.act&&Math.hypot(a-x,b-y)<r+c;
+      })){
+        if(f.was)this.at[f.act]=f.was;else delete this.at[f.act];
+      }
+      this.thumbRoom();
+      this.dragLabel('');
       this.redraw();
-    } else if (f.spent) return;
+    } else if (f.spent||!f.act) return;
     else if (f.act === 'stick') { for (const k in this.dirs) this.key(k, false); this.dirs = {}; }
     else if (f.act === 'attack') {
       this.trigger = null;
       // A quick tap, or a weapon that waits for the release. Pulling back to the middle calls the shot off.
-      if (f.drag) this.hold = { ...this.pulled(f), until: simClock + .16 }; // a grenade leaves the hand after the thumb does
+      if (f.drag&&e.type==='pointerup') this.hold = { ...this.pulled(f), until: simClock + .16 }; // a grenade leaves the hand after the thumb does
       const fire = !f.shot && e.type === 'pointerup' && (f.drag || !f.far);
       if (f.nade) {
         if (f.lit) this.stow(.3);
@@ -19875,6 +19972,11 @@ this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto 
         Input.triggerActionDown('drop', false);
       }
     } else this.key(f.act, false);
+  },
+  dragLabel(id){
+    const tools=document.getElementById('pad-tools'),label=tools.firstElementChild;
+    tools.classList.toggle('dragging',!!id);
+    label.textContent=id==='stick'?opText('MOVE','DI CHUYỂN'):id?this.word(id):opText(label.dataset.en,label.dataset.vi);
   },
   // Back to the weapon that was out before the grenade.
   stow(wait) { this.back = 'slot' + (this.from + 1); this.backAt = simClock + wait; },
@@ -19921,10 +20023,10 @@ this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto 
     if (down === Input.pressedCodes.has(code)) return;
     if (down) Input.pressedCodes.add(code); else Input.pressedCodes.delete(code);
     Input.syncHeldFromCodes();
-    if (down) { if (id === 'swap') this.back = ''; Input.triggerActionDown(act, false); }
+    if (down) { if (id === 'swap') this.back = ''; if (id !== 'up') Input.triggerActionDown(act, false); }
   },
   // A new round takes the keys away, but a thumb resting on the stick keeps running.
-  clear() { for (const [id, f] of this.fingers) if (f.act !== 'stick') this.fingers.delete(id); this.dirs = {}; this.trigger = this.cast = this.hold = null; this.back = ''; this.lobDue = 0; },
+  clear() { if(!this.edit)for (const [id, f] of this.fingers) if (f.act !== 'stick') this.fingers.delete(id); this.dirs = {}; this.trigger = this.cast = this.hold = null; this.back = ''; this.lobDue = 0; },
 
   /* ---- aiming */
   // Who can be hit from here, chest first, else the head over a box.
@@ -20012,20 +20114,24 @@ this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto 
   // Alone against bots: remember the last firm footing, and outside Survival get breath back up to half health.
   ease(me) {
     if (!me.alive || State.roundPhase !== 'fight') return;
-    if (me.onGround && !me.onStair && me.dropTimer <= 0 && this.floor(me.x, me.y)) this.safe = { x: me.x, y: me.y, map: State.mapId };
+    if (me.onGround && !me.onStair && me.dropTimer <= 0 && me.onLadder<0 && me.onZip<0) {
+      // Reuse one checkpoint while walking. Recheck the live map only when it is needed.
+      const last=this.safe??={};
+      last.x=me.x;last.y=me.y;last.map=State.mapId;
+    }
     if (State.op !== OP_ENDLESS && me.hp < MAX_HP / 2 && (simClock - me.lastHitTime > 5 || simClock < me.lastHitTime)) me.hp = Math.min(MAX_HP / 2, me.hp + 6 * FIXED_DT);
   },
-  floor: (x, y) => [...SOLIDS, ...ONEWAYS].find(o => !o._broken && o.kind !== 'fragile' && Math.abs(o.y - y) < 3 && x > o.x && x < o.x + o.w && o.w >= 40 && !inBreach(o, x, 8) &&
-    !(MAPS[State.mapId]?.rail && y > MAPS[State.mapId].rail.top) && !State.elevators.some(e => x > e.x - 20 && x < e.x + e.w + 20)),
   // A slip costs 40 health and puts me back where I stood. True when it did.
   rescue(me) {
     if (me.hp <= 40) return false;
-    let { x, y, map } = this.safe || {}; const o = map === State.mapId && this.floor(x, y);
-    if (o) x = Math.max(o.x + 18, Math.min(o.x + o.w - 18, x));
-    else { const s = SPAWNS.find(s => this.floor(s.x, s.y)) || SPAWNS[0]; x = s.x; y = s.y; }
+    const to=rescueSpot(me,this.safe);
+    if(!to)return false;
+    const {x,y}=to;
+    landRescue(me,to);
+    this.safe={x,y,map:State.mapId};
+    this.sunk=!!this.dirs.down;
     me.hp -= 40; me.hurt = true; me.hitFlash = .14; me.lastHitTime = simClock;
-    me.x = me.prevX = me.rx = x; me.y = me.prevY = me.ry = y; me.vx = me.vy = 0; me.iFrames = 1.2; me.onZip = me.onLadder = -1;
-    me.slideTimer = me.rollTimer = me.stunTimer = me.launchUntil = 0; me.dropBy = null;
+    me.iFrames = 1.2;
     emitEvent({ t: 'fx', k: 'pop', x, y: y - 34, text: '-40', color: '#e0635a', life: .9 });
     emitEvent({ t: 'burst', x, y: y - 10, n: 10, c: '#8fb6d9', sp: 90, sz: 2, l: .35 });
     emitEvent({ t: 'sfx', s: 'hit_heavy', x });
@@ -20197,22 +20303,28 @@ this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto 
       (it || box ? 4 : 0) | (me.slots[2]?.weapon ? 8 : 0);
     if (buttons !== this.buttons) {
       this.buttons = buttons;
-      this.shown = this.edit ? PAD_MAIN : !alive ? (buttons ? ['spaceJump'] : []) : ['attack','spaceJump','dodge','swap'];
+      this.shown = this.edit ? [...PAD_MAIN,'drop'] : !alive ? (buttons ? ['spaceJump'] : []) : ['attack','spaceJump','dodge','swap'];
       if (buttons & 1) this.shown.push('drop');
       if (buttons & 2) this.shown.push('alt');
       if (buttons & 4) this.shown.push('pickup');
       if (buttons & 8) this.shown.push('slot3');
     }
-    // The dodge button carries the stamina bar as a ring.
-    const st = me?.stamina ?? 100, breath = alive && !this.edit ? Math.floor(st / 5) / 20 : 1, dim = { dodge: alive && st < dodgeCost(me),
-      alt: w === 'katana' ? me.deflectCd > 0 : w === 'scythe' ? me.hookCd > 0 || st < SCYTHE_HOOK_COST : w === 'axe' && (me.axeHeavyCd > 0 || st < AXE_HEAVY_COST) };
+    const active=alive&&!this.edit,st=me?.stamina??100;
+    const wait=active?Math.max(me.slideTimer||0,me.rollTimer||0)+(me.dodgeCd||0):0;
+    const recovery=active?(w==='katana'?me.deflectCd/KATANA_DEFLECT_WHIFF_CD:
+      w==='scythe'?me.hookCd/SCYTHE_HOOK_CD:w==='axe'?me.axeHeavyCd/AXE_HEAVY_CD:0):0;
+    const dodgeWait=Math.min(20,Math.ceil(20*wait/(SLIDE_DUR+DODGE_CD))),altWait=Math.min(20,Math.ceil(20*recovery));
+    const breath=active?Math.floor(st/5):20,dim={
+      dodge:active&&(!dodgeReady(me)||st<dodgeCost(me)),
+      alt:active&&(altWait>0||(w==='katana'?st<KATANA_DEFLECT_COST:w==='scythe'?st<SCYTHE_HOOK_COST:w==='axe'?st<AXE_HEAVY_COST||me.atkCd>.06:false))
+    };
     const other = me?.slots ? me.slots[me.activeSlot === 1 || me.activeSlot === 2 ? 0 : 1].weapon || 'fists' : 'fists';
     const kind = WEAPONS[w]?.type === 'melee' ? w === 'fists' ? 'fists' : 'blade' : w === 'grenade' ? 'grenade' : 'gun';
     const f = this.cast?.drag ? this.cast : this.trigger, held = [], n = Math.round;
     let s;
     for (const finger of this.fingers.values()) {
       held.push(finger.act);
-      if (finger.act === 'stick') s = finger;
+      if (finger.act === 'stick'&&!this.edit) s = finger;
     }
     // Project each fighter once, even with all the contextual buttons showing.
     const xy = this.projected, under = [];
@@ -20232,31 +20344,55 @@ this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto 
       }
     }
     const dirs=(this.dirs.left?1:0)|(this.dirs.right?2:0)|(this.dirs.up?4:0)|(this.dirs.down?8:0);
-    const seen = [buttons, held, under, dim.dodge, dim.alt, breath, other, w, item, this.ask, me?.activeSlot,
-      s && n(s.x0), s && n(s.y0), dirs, f?.drag && n(f.x), f?.drag && n(f.y)].join('|');
-    const g = this.g;
-    if (seen === this.seen && (!s || (this.stickX === n(s.x) && this.stickY === n(s.y)))) return;
-    // The thumb can extend 12 dots beyond the ring. Custom layouts may overlap it.
-    if (s) {
-      this.stickX = n(s.x); this.stickY = n(s.y);
-      const reach = PAD_STICK + 13, x = n(s.x0), y = n(s.y0);
-      if (seen === this.seen && x + reach < edge) {
-        g.clearRect(x - reach, y - reach, reach * 2 + 1, reach * 2 + 1);
-        this.drawStick(s,dirs);
-        return;
-      }
+    const drag=f?.drag?f.act:'';
+    let shiftX=0,shiftY=0;
+    if(drag){
+      const p=this.pulled(f);
+      shiftX=n(Math.cos(p.a)*p.pull*16);shiftY=n(Math.sin(p.a)*p.pull*16);
     }
-    this.seen = seen;
-    g.clearRect(0, 0, this.w, this.h);
-    if (!this.edit) this.drawStick(s,dirs);
+    const seen = [buttons, held, under, dim.dodge, dim.alt, breath,dodgeWait,altWait, other, w, item, this.ask, me?.activeSlot,
+      s && n(s.x0), s && n(s.y0), dirs, drag, this.trigger?.nade].join('|');
+    const g = this.g;
+    const same=seen===this.seen,aimMoved=this.shiftX!==shiftX||this.shiftY!==shiftY;
+    const stickMoved=s&&(this.stickX!==n(s.x)||this.stickY!==n(s.y));
+    if(same&&!aimMoved&&!stickMoved)return;
+    this.shiftX=shiftX;this.shiftY=shiftY;
+    if(s){this.stickX=n(s.x);this.stickY=n(s.y)}
+    // While running and aiming only two small regions change. Custom controls can
+    // overlap, in which case repaint the entire pad in its original draw order.
+    const reach=PAD_STICK+13,sx=n(s?s.x0:this.spot('stick')[0]);
+    let partial=same&&!this.edit&&sx+reach<edge;
+    if(partial&&aimMoved){
+      const [x,y,r]=this.spot('attack');
+      partial=drag==='attack'&&r>=25&&this.shown.includes('attack');
+      if(partial)for(const id of this.shown)if(id!=='attack'){
+        const [a,b,c]=this.spot(id);
+        if(Math.abs(a-x)<=r+c+1&&Math.abs(b-y)<=r+c+1){partial=false;break}
+      }
+      if(partial)g.clearRect(x-r,y-r,2*r+1,2*r+1);
+    }
+    if(partial){
+      if(stickMoved){
+        g.clearRect(sx-reach,n(s.y0)-reach,reach*2+1,reach*2+1);
+        this.drawStick(s,dirs);
+      }
+      if(!aimMoved)return;
+    }else{
+      this.seen=seen;
+      g.clearRect(0,0,this.w,this.h);
+      this.drawStick(s,dirs);
+    }
     for (const id of this.shown) {
+      if(partial&&id!=='attack')continue;
       const [x, y, r] = this.spot(id), down = held.includes(id) || id === 'slot3' && !!this.trigger?.nade, hot = this.ask.includes(id), off = (dim[id] || under.includes(id)) && !down;
       this.disc(x, y, r, down ? id === 'attack' ? 'rgba(217,72,63,.55)' : 'rgba(238,241,234,.8)' : under.includes(id) ? 'rgba(7,9,12,.12)' : 'rgba(7,9,12,.42)');
       this.ring(x, y, r, hot || this.edit ? 2 : 1, hot ? '#e9b65c' : down ? '#eef1ea' : id === 'attack' ? '#d9483f' : off ? '#43525e' : '#8b99a3');
       if (id === 'attack') this.ring(x, y, r - 4, 1, down ? '#eef1ea' : 'rgba(217,72,63,.45)');
-      if (id === 'dodge' && breath < 1) for (let i = 0, a; i < 60 * breath; i++) { a = i * Math.PI / 30 - Math.PI / 2; g.fillStyle = off ? '#d9483f' : '#8fb6d9'; g.fillRect(n(x + Math.cos(a) * (r - 3)) - 1, n(y + Math.sin(a) * (r - 3)) - 1, 2, 2); }
+      const cooldown=id==='dodge'?dodgeWait:id==='alt'?altWait:0;
+      if(cooldown>0)this.arc(x,y,r-3,20-cooldown,'#ffc976');
+      else if(id==='dodge'&&breath<20)this.arc(x,y,r-3,breath,dim.dodge?'#d9483f':'#8fb6d9');
       let gx = x, gy = y;
-      if (f?.drag && id === f.act) { const p = this.pulled(f); gx += n(Math.cos(p.a) * p.pull * 16); gy += n(Math.sin(p.a) * p.pull * 16); }
+      if (drag===id) { gx+=shiftX;gy+=shiftY; }
       const col = down && id !== 'attack' ? '#07090c' : off ? '#55626c' : '#eef1ea', arm = id === 'swap' ? other : id === 'pickup' ? item : '';
       if (arm && arm !== 'fists' && SPRITES[arm]) drawCenteredWeapon(g, arm, gx, gy, 0);
       else this.glyph(PAD_GLYPHS[id === 'attack' ? kind : id === 'swap' ? 'fists' : id === 'slot3' ? 'grenade' : id === 'alt' ? PAD_GLYPHS[w] ? w : 'axe' : id] || PAD_GLYPHS.pickup, gx, gy, col);
@@ -20264,7 +20400,8 @@ this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto 
   },
   drawStick(s,dirs) {
     // Cache the base and arrows independently of the moving thumb.
-    const x=Math.round(s?s.x0:PAD_REST[0]), y=Math.round(s?s.y0:this.h-PAD_REST[1]);
+    const [rx,ry]=this.spot('stick');
+    const x=Math.round(s?s.x0:rx), y=Math.round(s?s.y0:ry);
     const key=dirs+'|'+!!s+'|'+this.ask;
     if (this.stickKey!==key) {
       const cv=this.stickBase ||= document.createElement('canvas');
@@ -20287,6 +20424,23 @@ this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto 
     }
   },
   span: (r, v) => Math.floor(Math.sqrt(Math.max(0, r * r + r * .8 - v * v))),
+  arcs:new Map(),
+  arc(x,y,r,steps,col){
+    if(!steps)return;
+    const key=r+'/'+steps+col;
+    let cv=this.arcs.get(key);
+    if(!cv){
+      cv=document.createElement('canvas');cv.width=cv.height=r*2+3;
+      const g=cv.getContext('2d');g.fillStyle=col;
+      for(let i=0;i<steps*6;i++){
+        const a=i*Math.PI/60;
+        g.fillRect(r+Math.round(Math.sin(a)*r),r-Math.round(Math.cos(a)*r),2,2);
+      }
+      if(this.arcs.size>=64)this.arcs.delete(this.arcs.keys().next().value);
+      this.arcs.set(key,cv);
+    }
+    this.g.drawImage(cv,x-r-1,y-r-1);
+  },
   circles: new Map(),
   disc(x, y, r, col) { this.ring(x, y, r, 0, col); },
   ring(x, y, r, n, col, target=this.g) {
@@ -20308,9 +20462,19 @@ this.help = s.help !== false; this.fixed = s.fixed === true; this.auto = s.auto 
     }
     target.drawImage(cv, x - r, y - r);
   },
+  glyphs:new Map(),
   glyph(rows, x, y, col) {
-    x -= rows[0].length >> 1; y -= rows.length >> 1; this.g.fillStyle = col;
-    rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') this.g.fillRect(x + i, y + j, 1, 1); });
+    let variants=this.glyphs.get(rows);
+    if(!variants)this.glyphs.set(rows,variants=new Map());
+    let cv=variants.get(col);
+    if(!cv){
+      cv=document.createElement('canvas');
+      cv.width=rows[0].length;cv.height=rows.length;
+      const g=cv.getContext('2d');g.fillStyle=col;
+      rows.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]==='#')g.fillRect(i,j,1,1)});
+      variants.set(col,cv);
+    }
+    this.g.drawImage(cv,x-(cv.width>>1),y-(cv.height>>1));
   }
 };
 // The easier rules of the phone: only alone against bots. A room with other people plays by one set of rules.
@@ -21308,6 +21472,14 @@ function spawnOperationAlly(p,returning=false){
  p.aim=p.dir>0?0:Math.PI;
  p.hp=getPlayerMaxHp(p);
  p.opRespawnAt=null;
+ if(returning&&State.op===OP_ENDLESS){
+  // During the five-second wait a crate can slide into the teammate's doorway.
+  const free=opFree(p.x,p.y,18,p);
+  if(!free||HANG_CRATE_STATE.active&&HANG_CRATE_STATE.state===1){
+   const to=rescueSpot(p);
+   if(to)opPlace(p,to.x,to.y);
+  }
+ }
  opEquip(p,['pistol','fists',null]);
  if(State.op===OP_ENDLESS)opArm(p);
 }
@@ -21320,6 +21492,8 @@ function opInit(){
    up:{},after:[],refused:{},draft:null,
    debugUsed:!!(opDebugGod&&isLocalOp())};
  State.players.forEach((p,i)=>{
+  // A rematch reuses the lobby player, including any timers left by the last build.
+  for(const key of Object.keys(p))if(/^op[A-Z]/.test(key))delete p[key];
   p.hurt=false;
   p.opSpawnIndex=i;
   opRun.squad.set(p.id,{passes:0,assists:0,held:0});
@@ -22586,26 +22760,44 @@ const OP_FEATS={
  smg:['wave',12,0,'12 kills in one wave','Bắn hạ 12 địch trong một đợt'],
  burst:['clean',12,0,'12 kills in a row without being hit','Bắn hạ 12 địch mà không trúng đòn nào'],
  pistol:['boss',1,0,'Finish a boss with it','Bắn phát cuối hạ một trùm'],
- sniper:['fast',2,.25,'2 kills with one bullet','Một viên hạ 2 địch'],
+ sniper:['round',2,0,'2 kills with one bullet','Một viên hạ 2 địch'],
  katana:['clean',8,0,'8 kills in a row without being hit','Chém hạ 8 địch mà không trúng đòn nào'],
  axe:['throw',5,0,'5 kills by throwing it','Ném rìu hạ 5 địch'],
- scythe:['fast',2,.1,'2 kills with one swing','Một nhát hạ 2 địch']
+ scythe:['swing',2,0,'2 kills with one swing','Một nhát hạ 2 địch']
 };
-function opFeat(r,p,target,cause=''){
+function opRecordFeat(r,p,id,n){
+ const stats=r.build[p.id].stats,key='feat_'+id,need=OP_FEATS[id][1];
+ if(n<=(stats[key]||0)||stats[key]>=need)return;
+ stats[key]=Math.min(need,n);
+ if(!r.debugUsed&&n*2>=need&&(n>1||need===1)){
+  const wave=r.feats??={};
+  (wave[p.id]??={})[id]=stats[key];
+ }
+}
+function opBreakClean(p){
+ if(!p.opFeats)return;
+ for(const id of ['burst','katana'])if(p.opFeats[id])p.opFeats[id].n=0;
+}
+function opFeat(r,p,target,cause='',bullet){
  const run=p&&r.build?.[p.id];if(!run)return;
  run.ko=(run.ko||0)+1;
  // Everything that fell to one blow, for the results screen.
  const b=p.opBlow&&simClock-p.opBlow.at<.12?p.opBlow:p.opBlow={at:simClock,n:0};
  if(++b.n>2&&b.n>(run.blow?.[0]||0))run.blow=[b.n,r.wave];
- const id=causeWeapon(cause),f=OP_FEATS[id],t=p.opFeats||(p.opFeats={});
- if(!f||!run.arms.includes(id)||/^BLASTED /.test(cause))return;
+ const id=causeWeapon(cause),f=OP_FEATS[id];
+ if(!f||!run.arms.includes(id)||/^BLASTED | BASH$/.test(cause))return;
  const [kind,need,sec]=f,key='feat_'+id;
- if((kind==='throw')!==/^THROWN /.test(cause)||kind==='hs'&&!/HS$/.test(cause)||kind==='boss'&&target.boss===undefined)return;
+ if(run.stats[key]>=need||kind==='swing'||(kind==='throw')!==/^THROWN /.test(cause)||kind==='hs'&&!/HS$/.test(cause)||kind==='boss'&&target.boss===undefined)return;
+ const t=(p.opFeats??={})[id]??={};
  if(kind==='wave'){if(t.w!==r.wave){t.w=r.wave;t.n=0}t.n++}
- else if(kind==='clean'){if(p.opHurtAt>(t.at??-1))t.n=0;t.at=simClock;t.n=(t.n||0)+1}
- else if(kind==='fast'){t.l=(t.l||[]).filter(x=>simClock-x<sec);t.l.push(simClock);t.n=t.l.length}
+ else if(kind==='clean')t.n=(t.n||0)+1;
+ else if(kind==='round'){
+  if(bullet?.wpn!==id)return;
+  t.n=bullet.opFeatKills=(bullet.opFeatKills||0)+1;
+ }
+ else if(kind==='fast'){t.l=(t.l||[]).filter(x=>simClock-x<=sec+1e-8);t.l.push(simClock);t.n=t.l.length}
  else t.n=(run.stats[key]||0)+1;
- run.stats[key]=Math.min(need,Math.max(run.stats[key]||0,t.n));
+ opRecordFeat(r,p,id,t.n);
 }
 /* From wave 4, one wave in each group of three breaks the pattern, never the commander's. The cards before it say so,
    which gives the pick a reason. [first wave, name, what changes, what it pays]. Nobody's health changes. */
@@ -22635,9 +22827,9 @@ function opTwistFor(r,w){
  return r.twistWas=r.twists.splice(fit(),1)[0];
 }
 const OP_CHAIN_TIME=3;
-function opChainKill(r,p,target,cause){
+function opChainKill(r,p,target,cause,bullet){
  if(!r.wave||r.draft||r.done)return;
- opFeat(r,p,target,cause);
+ opFeat(r,p,target,cause,bullet);
  const c=r.chain;
  if(!c)return;
  c.n=State.fightTime<c.until?c.n+1:1;
@@ -22656,9 +22848,9 @@ function opWinBack(p){
  const back=Math.min(p.opLost,opAt(l,[8,12,16])*(opEvolved(p,'comeback')&&p.hp<getPlayerMaxHp(p)/2?2:1));
  p.opLost-=back;return back;
 }
-function opUpKill(target,by,cause){
+function opUpKill(target,by,cause,bullet){
  const p=State.players.find(q=>q.id===by);
- if(target.isBot&&opRun.squad.has(by))opChainKill(opRun,p,target,cause);
+ if(target.isBot&&opRun.squad.has(by))opChainKill(opRun,p,target,cause,bullet);
  if(!p?.alive||p.isBot||!target.isBot||opRun.done)return;
  const id=causeWeapon(cause),type=/^(THROWN|BLASTED) /.test(cause)?'':WEAPONS[id]?.type;
  let l;
@@ -22775,6 +22967,7 @@ function opUpKill(target,by,cause){
 function opArm(p){
  const arms=opRun.build?.[p.id]?.arms;
  if(!arms?.length)return;
+ opBreakClean(p);
  opEquip(p,[arms[0],arms[1]||'fists',p.slots[2]?.weapon]);
  p.opLoad=p.opHot=0;p.opBack=null;
  Object.assign(p,{opPrime:0,opHydra:0,opCuts:0,opCutAt:-9,opSweepAt:-9,opPopAt:-9,opFrenzyUntil:0,opSwaps:0,opSide:null,opTriple:false,opCross:false,opLong:false,opDive:false,opSlideHits:new Set(),opPrey:null,opPreyAt:0,opLink:null,opTied:null,opTopY:null,opKills:[],opLost:0,opLostUntil:0,opRunUp:0,opBladeUntil:0,opLungeAt:0,opFiredAt:simClock,opHeld:false,opPaid:false,opWallAt:-9,opCloseAt:-9,opClockUntil:0,opFlagN:0,opKegN:0,opWind:false,opSpan:0,opShare:null});
@@ -22992,24 +23185,62 @@ function opUpTick(dt){
   if(w.t<=1e-8)b.opBleed=null;
  }
 }
-// Acid, a fall, the train and a lift take a third of a player's HP in Endless instead of the whole run. Under that they still kill.
+// Rescue uses live surfaces. A checkpoint or navigation node can still be under
+// a descending container, on a broken deck or inside a stack of crates.
+function rescueSpot(p,last){
+ const hc=HANG_CRATE_STATE,box=hc.active&&SOLIDS[hc.solidIdx];
+ const falling=box&&hc.state===1;
+ const endX=falling?cargoLandingX(hc,box):0;
+ const left=falling?Math.min(box.x,endX)-24:0,right=falling?Math.max(box.x,endX)+box.w+24:0;
+ let best=null,score=Infinity;
+ for(const list of [SOLIDS,ONEWAYS])for(const s of list){
+  if(s.noWalk||s._broken||s.kind==='fragile'||s.kind==='door'||s===box||s.w<36||s.y<32||s.y>WORLD_H)continue;
+  const lo=s.x+18,hi=s.x+s.w-18,steps=Math.ceil((hi-lo)/16);
+  const remembered=last?.map===State.mapId&&Math.abs(s.y-last.y)<3&&last.x>=s.x&&last.x<=s.x+s.w;
+  // Try the old footing first, then sample both edges and the intervening floor.
+  for(let i=remembered?-1:0;i<=steps;i++){
+   const x=i<0?Math.max(lo,Math.min(hi,last.x)):Math.min(hi,lo+i*16);
+   if(falling&&x>left&&x<right&&s.y>box.y&&s.y-24<hc.floorY)continue;
+   let d=i<0?-1:Math.hypot(x-p.x,(s.y-p.y)*.7);
+   if(d>=score||inBreach(s,x,14))continue;
+   const to=opFree(x,s.y,18,p);
+   if(!to||to.y!==s.y)continue;
+   // Prefer enough runway for a thumb still on the stick. Keep tight spots as a last resort.
+   if(x<s.x+32||x>s.x+s.w-32||inBreach(s,x,30)||
+      SOLIDS.some(o=>o!==s&&x>o.x-30&&x<o.x+o.w+30&&s.y-24<o.y+o.h&&s.y>o.y)||
+      State.props.some(o=>Math.abs(x-o.x)<o.w/2+30&&o.y>s.y-24&&o.y-o.h<s.y))d+=120;
+   if(State.props.some(o=>o.kind==='barrel'&&Math.hypot(x-o.x,s.y-o.y)<78))d+=100;
+   if(State.players.some(q=>q.isBot&&q.alive&&Math.hypot(q.x-x,q.y-s.y)<90))d+=160;
+   if(d<score){best=to;best.oneway=list===ONEWAYS;score=d}
+   if(score<0)return best;
+  }
+ }
+ return best;
+}
+function landRescue(p,to){
+ opPlace(p,to.x,to.y);
+ Object.assign(p,{onGround:true,onOneWay:to.oneway,onStair:false,h:24,crouch:false,
+  dropTimer:0,dropFloorY:0,dropBy:null,launchBy:null,launchUntil:0,rollTimer:0,slideTimer:0,stunTimer:0,
+  wallSide:0,wallCoyote:0,wallJumpLock:0,wallSolidIdx:-1,ladderDownTap:0,downTapTimer:0,
+  coverSide:0,coverHoldDir:0,peekTimer:0,coverExitCd:.22,
+  jumpBuf:0,spaceJumpBuf:0,dodgeBuf:0});
+ if(State.op===OP_ENDLESS){
+  p.opTopY=null;p.opDive=false;p.opHurtAt=simClock;
+  opBreakClean(p);
+ }
+}
+// The local phone assist and normal Endless use different costs, but the same safe landing.
 const OP_PIT_COST=.35;
 function opPulled(p,cause){
  if(p.isBot||!/^(ACID|FALL|TRAIN|CRUSHED)$/.test(cause))return false;
  const loss=Math.round(getPlayerMaxHp(p)*OP_PIT_COST);
  if(p.hp<=loss)return false;
- let to=null,far=Infinity;
- for(const n of activeNav?.nodes||[])if(n.kind!=='stair'&&!n.dynamicSolid&&n.y>40)for(let x=n.x1+14;x<=n.x2-14;x+=16){
-  let d=Math.hypot(x-p.x,(n.y-p.y)*.7);if(d>=far)continue;
-  const f=opFree(x,n.y,18,p);if(!f)continue;
-  if(State.players.some(q=>q.isBot&&q.alive&&Math.hypot(q.x-f.x,q.y-f.y)<90))d+=160;
-  if(d<far){far=d;to=f}
- }
+ const to=rescueSpot(p);
  if(!to)return false;
  const dy=Math.round(Math.min(p.y,(cause==='ACID'&&MAPS[State.mapId].acidY)||WORLD_H-6));
  emitEvent({t:'burst',x:p.x,y:dy-4,n:10,c:cause==='ACID'?'#9fc46a':'#b9c2cc',sp:90,sz:2,l:.4,g:160});
- opPlace(p,to.x,to.y);
- Object.assign(p,{hp:p.hp-loss,iFrames:1.3,opHurtAt:simClock,dropBy:null,launchBy:null,launchUntil:0,rollTimer:0,slideTimer:0,stunTimer:0,dropTimer:0,hitFlash:.2});
+ landRescue(p,to);
+ Object.assign(p,{hp:p.hp-loss,iFrames:1.3,hitFlash:.2});
  emitEvent({t:'fx',k:'pop',x:p.x,y:p.y-34,text:'-'+loss+' HP',color:'#d8695c',life:1.1});
  emitEvent({t:'sfx',s:'land',x:p.x});
  emitEvent({t:'feel',tier:'medium',x:Math.round(p.x)});
@@ -23296,7 +23527,7 @@ function opRecover(p){
 }
 function opWave(){
  const r=opRun;
- r.wave++;r.refused={};r.wing=null;r.pair=r.wave%3===2;
+ r.wave++;r.refused={};r.feats=null;r.wing=null;r.pair=r.wave%3===2;
  r.twist=r.ahead||null;r.ahead=r.hunted=r.paid=null;
  r.chain={n:0,until:0,goal:(r.wave<=3?4:5)+r.count,paid:r.wave%3!==1&&!!r.chain?.paid};
  if(r.wave===1){
@@ -26185,6 +26416,7 @@ function opSend(r,n,time,guards,cmd,total,waiting,dt){
   if(v.prep){
    v.ready=total-waiting;v.total=total;
    v.draft={...r.draft};v.rolls={...r.rolls};
+   if(r.feats&&!r.debugUsed)v.feats=r.feats;
   }
   for(const p of State.players)if(!p.isBot&&!p.alive&&p.opRespawnAt!=null){
     (v.respawn ||= Object.create(null))[p.id]=Math.max(1,Math.ceil(p.opRespawnAt-time));
@@ -28911,7 +29143,7 @@ function opDrawMission(v,camL,camT){
 const OP_ARM_STYLE={
  revolver:['Accurate shots','Bắn chính xác'],shotgun:['Close range','Bắn áp sát'],smg:['Full auto','Giữ để xả đạn'],
  burst:['3-shot bursts','Loạt 3 viên'],pistol:['Fast reload','Nạp nhanh'],sniper:['Pierces crates','Xuyên thùng'],
- katana:['Fast cuts','Chém nhanh'],axe:['Heavy hits','Bổ mạnh'],scythe:['Long reach','Tầm đánh xa']
+ katana:['Quick cuts · deflect shots','Chém nhanh · Phản đạn'],axe:['Heavy chop · launch foes','Bổ mạnh · Hất tung địch'],scythe:['Long reach · pull foes in','Tầm xa · Kéo địch lại']
 };
 const OpDraft={
  key:'',offer:null,at:0,done:'', // done: the offer just answered, until the host moves on
@@ -28931,11 +29163,15 @@ const OpDraft={
   this.mates(v);
   if(key===this.key)return;
   this.key=key;this.offer=offer;this.at=performance.now()+450; // a key still held from the fight picks nothing
+  const toast=document.getElementById('op-toast');
+  if(toast.dataset.evo)toast.hidden=true;
   this.el.firstElementChild.scrollTop=0;
   this.el.firstElementChild.setAttribute('aria-label',title);
   const rolls=v.rolls?.[State.myId]||0;
-  advice.textContent=blades?opText('Hold attack to keep swinging and lunge at enemies. Blade in hand: 10% less damage taken. A melee kill heals 4 HP and refills your gun. A gun kill heals 2 HP.','Giữ nút đánh để chém liền và lao tới địch. Cầm cận chiến thì chịu ít hơn 10% sát thương. Hạ địch bằng cận chiến thì hồi 4 máu và súng đầy đạn. Hạ bằng súng hồi 2 máu.'):
-    v.chainBonus&&mod?opText('KO chain · +1 reroll for upgrade cards','Chuỗi KO · +1 lượt đổi thẻ kỹ năng'):'';
+  advice.textContent=blades?opText('Fire, then press '+hintKey('swap')+' to switch. A melee kill reloads your gun and heals 4 HP.','Bắn rồi nhấn '+hintKey('swap')+' để đổi sang cận chiến. Chém hạ địch hồi 4 máu và nạp đầy súng.'):
+    !arm&&v.feats?.[State.myId]?this.feat(v.feats[State.myId]):'';
+  if(!arm&&advice.textContent)advice.insertAdjacentHTML('afterbegin',opStarIcon(1));
+  if(!advice.textContent&&v.chainBonus&&mod)advice.textContent=opText('KO chain · +1 reroll for upgrade cards','Chuỗi KO · +1 lượt đổi thẻ kỹ năng');
   advice.hidden=!advice.textContent;
   this.next(v,ahead,arm,offer);
   row.classList.toggle('arms',arm);
@@ -28947,6 +29183,15 @@ const OpDraft={
   Input.clear();document.activeElement?.blur?.();
   if(typeof EmoteUI!=='undefined')EmoteUI.close();
   syncPlayingCursor();
+ },
+ // Report only an improved personal best from this wave. Completed feats take priority.
+ feat(scores){
+  const book=endlessBook(),left=Object.keys(scores).filter(k=>OP_FEATS[k]&&!book.feats.includes(k));
+  const done=left.filter(k=>scores[k]>=OP_FEATS[k][1]),name=k=>WEAPONS[k].name;
+  if(done.length)return opText('Challenge cleared · ','Đạt thử thách · ')+done.map(name).join(' + ')+(done.length===1?' · '+opText(...OP_FEATS[done[0]].slice(3)):'');
+  if(!showHints||!left.length)return '';
+  const ratio=k=>scores[k]/OP_FEATS[k][1],k=left.sort((a,b)=>ratio(b)-ratio(a))[0];
+  return name(k)+opText(' · Best this run ',' · Tốt nhất ván này ')+scores[k]+'/'+OP_FEATS[k][1]+' · '+opText(...OP_FEATS[k].slice(3));
  },
  // What the others fight with, and the card each just took, so the squad can build together.
  mates(v){
@@ -30760,6 +31005,7 @@ function spawnRoundProps(m, isSoloTest = false) {
 }
 
 function resetRound(isSoloTest = false) {
+  TouchPad.safe=null;
   bladeContacts.length = 0;
   resetObjective();
   if (State.results) { State.results.round=State.roundNum; contributors.clear(); }
@@ -32872,6 +33118,7 @@ function damagePlayer(target, amount, kbX, kbY, attackerId, weaponName, isHeadsh
     armorHit = armorLoss > 0;
   }
   const armorBroken = armorHit && target.armor === 0;
+  if(State.op===OP_ENDLESS&&!target.isBot&&(armorHit||remDmg>0))opBreakClean(target);
   if(State.op&&remDmg>0)target.hurt=true;
   if(remDmg>0&&attackerId&&attackerId!==target.id&&opUp(target,'regain')){
     target.opLost=(target.opLostUntil>simClock?target.opLost:0)+Math.min(remDmg,target.hp)*opAt(opUp(target,'regain'),[.15,.25,.35])*(opEvolved(target,'comeback')&&target.hp<getPlayerMaxHp(target)/2?2:1);
@@ -33165,7 +33412,7 @@ function killPlayer(target, attackerId, cause, shotgunHeadshot=false, blast=fals
 
   let killerName = '';
   const kid = attackerId || (simClock - target.lastHitTime < 4.5 ? target.lastHitterId : null);
-  if(State.op===OP_ENDLESS && opRun)opUpKill(target,kid,cause);
+  if(State.op===OP_ENDLESS && opRun)opUpKill(target,kid,cause,bullet);
   if(State.op && target.isBot && opRun){
     if(!opRun.done && opRun.squad.has(kid)){
       contributors.get(target.id)?.forEach((time,id)=>{
@@ -35113,8 +35360,9 @@ function stepPlayer(p, inp, dt) {
       const gun=WEAPONS[p.weapon];
       if(p.drawStrikeAt>0 && !pressedAttack)p.atkBuf=0;
       p.drawStrikeAt=0;
-      if(!State.op&&State.role!=='tutorial'&&nextSlot===1&&gun?.type==='gun'&&p.atkType===p.weapon&&p.atkCd>0){
-        p.drawStrikeAt=simClock+Math.max(.05,.20-(gun.cd-p.atkCd));
+      const pair=State.op===OP_ENDLESS&&!p.isBot&&OP_BLADES.includes(p.slots[1]?.weapon);
+      if((!State.op||pair)&&State.role!=='tutorial'&&nextSlot===1&&gun?.type==='gun'&&p.atkType===p.weapon&&p.atkCd>0){
+        p.drawStrikeAt=pair?Math.max(simClock+.05,p.opCutReady||0):simClock+Math.max(.05,.20-(gun.cd-p.atkCd));
         p.atkAnim=0;
         if(!pressedAttack)p.atkBuf=0;
       }
@@ -35129,6 +35377,9 @@ function stepPlayer(p, inp, dt) {
     }
   }
 
+  // The gun keeps cooling while the blade is out, even if a kill fills the magazine.
+  if(State.op===OP_ENDLESS&&p.activeSlot===0&&p.opGunUntil>simClock+1e-8)
+    p.atkCd=Math.max(p.atkCd,p.opGunUntil-simClock);
   if (State.op !== OP_ENDLESS && (p.slots[0].reserve || p.gunLoad || p.loadRequested)) stepGunReload(p, dt);
   // Primary Attack / Shoot / Cook Grenade (works standing, crouching, cover-peeking, AND 2nd half of Slide!)
   if (p.burstLeft > 0) {
@@ -35346,7 +35597,10 @@ function stepPlayer(p, inp, dt) {
         p.atkBuf = 0;
         if (p.coverId !== 0) p.peekTimer = 0.24;
         performWeaponAction(p, wDef);
-        if(link){
+        if(link&&State.op===OP_ENDLESS){
+          // Keep the blade's own recovery so a lunge can actually connect on arrival.
+          p.opGunUntil=simClock+recovery;
+        }else if(link){
           p.atkCd=Math.max(recovery,p.atkCd);
           // The slide-pickup exception for bare punches must not cancel a gun's recovery.
           p.linkedPunch=p.atkType==='fists' && recovery>0;
@@ -36136,7 +36390,7 @@ function fireGunVolley(p, wDef) {
   const isRevolver = wDef.id === 'revolver';
   const isLastRevolver = isRevolver && !inWest() && p.ammo <= (wDef.last || 1) && !p.opPaid;
   const own = State.op === OP_ENDLESS && !p.isBot, shot = own ? opFire(p, wDef) : null, pellets = shot ? shot.n : wDef.pellets, fromBullet = State.bullets.length;
-  if (own) { p.opShotAt = simClock; p.opLoad = 0; }
+  if (own) { p.opShotAt = simClock; p.opLoad = 0; p.opCutReady=simClock+.20; }
   // Host-side lag compensation: a guest's bullets hit moving targets where the guest saw them.
   const lagSec = viewLag(p);
   const muzzleBlocked = BotAI.hitsShotScreen(ox, oy, mx, my);
@@ -36211,6 +36465,11 @@ function strikeBlade(s, o, delayed) {
   const hit = damagePlayer(o, dmg, (heavy ? dir : cx)*kb, upPop, p.id,
     heavy ? 'AXE CRIT' : WEAPONS[cut.wpn].name, heavy, false, heavy ? 0.26 : 0);
   if (!hit) return false;
+  // All contacts, including deferred clashes, share this exact swing.
+  if(State.op===OP_ENDLESS&&cut.wpn==='scythe'&&!o.alive&&o.isBot&&opRun?.build?.[p.id]?.arms.includes('scythe')){
+    s.kills=(s.kills||0)+1;
+    opRecordFeat(opRun,p,'scythe',s.kills);
+  }
   if (heavy) {
     queueTech(p, 'axe', o);
     if (o.alive && o.boss === undefined) {
@@ -42776,10 +43035,10 @@ ctx.imageSmoothingEnabled = false;
 // A restored context starts over with no transform, exactly like a resized one.
 canvas.addEventListener('contextrestored',()=>{artScale=0});
 function syncArtScale(){
-  const k=graphics.scale(Input._rect);
-  if(k===artScale)return;
+  const k=graphics.scale(Input._rect),width=Math.round(W*k);
+  if(k===artScale&&canvas.width===width)return;
   artScale=k;
-  canvas.width=W*k;canvas.height=H*k;
+  canvas.width=width;canvas.height=H*k;
   ctx.setTransform(k,0,0,k,0,0);
   ctx.imageSmoothingEnabled=false;
 }
@@ -47617,13 +47876,35 @@ function drawGunFlash(c,f,t) {
   c.globalAlpha=alpha;
 }
 
+// The cached art is framed for 640x360. Keep its centre when the screen widens.
+// Sample just the visible slice. Only a zoomed-out KO can outgrow the baked layer.
+function drawBackdropSlice(layer,fx,fy,dx,dy,shakeX,shakeY,life,scroll=0){
+  if(!layer?.width||!layer.height)return;
+  const w=W-2*dx,h=H-2*dy,k=Math.max(1,w/layer.width);
+  const sw=w/k,sh=h/k;
+  const cx=(Cam.x-BASE_W/2)*fx+BASE_W/2,cy=(Cam.y-H/2)*fy+H/2;
+  // On phones apply shake inside the clamp so the far layer always fills the screen.
+  const mobile=TouchPad.on;
+  const x=Math.max(0,Math.min(layer.width-sw,Math.round(cx-sw/2)-(mobile?shakeX:0)));
+  const y=Math.max(0,Math.min(layer.height-sh,Math.round(cy-sh/2)-(mobile?shakeY:0)));
+  const ox=dx+(mobile?0:shakeX),oy=dy+(mobile?0:shakeY);
+  const start=scroll?(x+scroll)%layer.width:x,part=scroll?Math.min(sw,layer.width-start):sw;
+  ctx.drawImage(layer,start,y,part,sh,ox,oy,part*k,h);
+  if(part<sw)ctx.drawImage(layer,0,y,sw-part,sh,ox+part*k,oy,w-part*k,h);
+  if(life){
+    if(k===1)life.call(backLife,ctx,ox-x,oy-y,simClock);
+    else{ctx.save();ctx.translate(ox,oy);ctx.scale(k,k);life.call(backLife,ctx,-x,-y,simClock);ctx.restore()}
+  }
+}
 function render() {
   syncArtScale();
   if (State.mapId==='warehouse' || State.mapId==='alley') sampleLamps();
   ctx.save();
   ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = (MAP_PALETTES[State.mapId] || MAP_PALETTES.rooftop).clear;
-  ctx.fillRect(0, 0, W, H);
+  if(!TouchPad.on||!farCanvas?.width){
+    ctx.fillStyle = (MAP_PALETTES[State.mapId] || MAP_PALETTES.rooftop).clear;
+    ctx.fillRect(0, 0, W, H);
+  }
 
   // Cinematic KO zoom. At 1.0x, straight art pixels cover integer blocks.
   if (Cam.zoom > 1.0005) {
@@ -47645,31 +47926,11 @@ function render() {
   const dx = Math.floor(W*crop), dy = Math.floor(H*crop);
   const left = camL+dx, right = camL+W-dx, top = camT+dy, bottom = camT+H-dy;
 
-  // 0. Pre-baked Far Parallax Plane (0.28x X, 0.20x Y) — 1 drawImage
-  const farY = Math.max(0, Math.min(Math.max(0, farCanvas.height - H), Math.round(camBaseY * FAR_PARALLAX_Y)));
-  const farH = Math.min(H, farCanvas.height - farY);
-  const farX = Math.max(0, Math.min(Math.max(0, farCanvas.width - W), Math.round(camBaseX * FAR_PARALLAX_X)));
-  const farW = Math.min(W, farCanvas.width - farX);
-  if (farW > 0 && farH > 0) {
-    ctx.drawImage(farCanvas, farX, farY, farW, farH, sxShake, syShake, farW, farH);
-    if (backLife && backLife.far && (!TouchPad.on || State.mapId==='subway' || inWest()))
-      backLife.far(ctx, sxShake - farX, syShake - farY, simClock);
-  }
-
-  // 0B. Pre-baked Mid Parallax Plane (0.58x X, 0.42x Y, optional per map) — 1 drawImage!
-  if (midCanvas) {
-    const midY = Math.max(0, Math.min(Math.max(0, midCanvas.height - H), Math.round(camBaseY * MID_PARALLAX_Y)));
-    const midH = Math.min(H, midCanvas.height - midY);
-    const midX = Math.max(0, Math.min(Math.max(0, midCanvas.width - W), Math.round(camBaseX * MID_PARALLAX_X)));
-    const midW = Math.min(W, midCanvas.width - midX);
-    if (midW > 0 && midH > 0) {
-      const start=State.mapId==='ironhorse'&&!fxCalm()?(midX+Math.floor(simClock*16))%midCanvas.width:midX;
-      const part=Math.min(midW,midCanvas.width-start);
-      ctx.drawImage(midCanvas,start,midY,part,midH,sxShake,syShake,part,midH);
-      if(part<midW)ctx.drawImage(midCanvas,0,midY,midW-part,midH,sxShake+part,syShake,midW-part,midH);
-      if (backLife && backLife.mid && (!TouchPad.on || inWest())) backLife.mid(ctx, sxShake - midX, syShake - midY, simClock);
-    }
-  }
+  const animate=!TouchPad.on||inWest();
+  drawBackdropSlice(farCanvas,FAR_PARALLAX_X,FAR_PARALLAX_Y,dx,dy,sxShake,syShake,
+    (animate||State.mapId==='subway')&&backLife?.far);
+  if(midCanvas)drawBackdropSlice(midCanvas,MID_PARALLAX_X,MID_PARALLAX_Y,dx,dy,sxShake,syShake,
+    animate&&backLife?.mid,State.mapId==='ironhorse'&&!fxCalm()?Math.floor(simClock*16):0);
 
   // Supports sit behind the play-plane architecture and follow the live spans.
   ctx.save();ctx.translate(-camL,-camT);
@@ -47681,12 +47942,12 @@ function render() {
   }
   ctx.restore();
   // 1. Pre-baked Play-Plane Architecture & Terrain (1.0x) — clamped 1 drawImage!
-  const bgSrcX = Math.max(0, camL);
-  const bgSrcY = Math.max(0, camT);
+  const bgSrcX = Math.max(0, left);
+  const bgSrcY = Math.max(0, top);
   const bgDstX = bgSrcX - camL;
   const bgDstY = bgSrcY - camT;
-  const bgCopyW = Math.min(bgCanvas.width - bgSrcX, W - bgDstX);
-  const bgCopyH = Math.min(bgCanvas.height - bgSrcY, H - bgDstY);
+  const bgCopyW = Math.min(bgCanvas.width,right)-bgSrcX;
+  const bgCopyH = Math.min(bgCanvas.height,bottom)-bgSrcY;
   if (bgCopyW > 0 && bgCopyH > 0 && !(simClock-deckPulse.at<0.23 &&
       drawFlexDeck(bgSrcX,bgSrcY,bgCopyW,bgCopyH,camL,camT))) {
     ctx.drawImage(bgCanvas, bgSrcX, bgSrcY, bgCopyW, bgCopyH, bgDstX, bgDstY, bgCopyW, bgCopyH);
@@ -47709,7 +47970,7 @@ function render() {
   if(State.mapId==='rooftop'){
     drawCraneBirds();
   }
-  renderHangingCrate(camL - 56, camL + W + 56);
+  renderHangingCrate(cullL,cullR);
   renderCrushMarks(State.players.find(p => p.id === State.myId));
   if (State.role === 'tutorial' && !Intro.on) Tutorial.renderDoors(cullL, cullR);
 
@@ -47760,6 +48021,7 @@ function render() {
   for (let i = 0; i < State.props.length; i++) {
     const pr = State.props[i];
     if (pr.x < cullL || pr.x > cullR) continue;
+    if (crop && (pr.y < top-24 || pr.y-pr.h > bottom+24)) continue;
     // Visual slide friction sparks (steel) / wood dust (wood) & lively zero-bandwidth barrel fuse sparks!
     const px=sceneCoord(pr,true), py=sceneCoord(pr,false);
     const prevVisX = pr._visX ?? pr.x;
@@ -47796,7 +48058,7 @@ function render() {
     }
     // Grounded baked-style contact shadow under prop base: only while resting, and only under the part it holds
     // (omitted while falling, thrown or tilted on a slope!)
-    if (!onSlope && !pr._fixedStairTilt && (pr.onGround || State.role === 'client')) { // snapshots carry no onGround for props: a guest goes by the floor alone
+    if (vfxTier<4 && !onSlope && !pr._fixedStairTilt && (pr.onGround || State.role === 'client')) { // snapshots carry no onGround for props: a guest goes by the floor alone
       const sp = pr.onStair ? [pr.x - pr.w / 2 - 1, pr.x + pr.w / 2 + 1] : restingShadowSpan(Math.round(pr.x - pr.w / 2) - 1, Math.round(pr.x + pr.w / 2) + 1, pr.y, pr);
       if (sp) {
         ctx.fillStyle = 'rgba(10, 12, 17, 0.45)';
