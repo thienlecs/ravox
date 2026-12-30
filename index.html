@@ -60,7 +60,7 @@ canvas#game.playing-cursor {cursor:none}
 .pad-edit #pad-tools.dragging span {color:var(--gold)}
 .touch {touch-action:manipulation;overscroll-behavior:none}
 .touch #st-row {display:none}
-.touch :is(#btn-shake,.hs-vol:has(#shake-level),#fun-open small,[data-rule=showdown]:not(.active),#btn-menu-keys,#btn-hud-keys,#btn-lobby-keys,.hs-option:has(#hold-fire),.hs-option:has(#aim-pan),.slot-key,.op-cards kbd),body:not(.touch) #touch-settings {display:none!important}
+.touch :is(#btn-shake,.hs-vol:has(#shake-level),#west-open,[data-rule=showdown]:not(.active),#btn-menu-keys,#btn-hud-keys,#btn-lobby-keys,.hs-option:has(#hold-fire),.hs-option:has(#aim-pan),.slot-key,.op-cards kbd),body:not(.touch) #touch-settings {display:none!important}
 .touch #btn-hud-settings {width:34px}
 .touch #btn-hud-full {grid-column:1/-1}
 .touch #touch-settings {display:flex;flex-direction:column}
@@ -122,8 +122,7 @@ input[type=range]::-moz-range-thumb {width:4px;height:10px;border:0;background:v
 .west-pocket {margin:5px 0}
 .west-pocket span,.west-gold {color:#eab878}
 .west-pocket .btn {flex:none;width:auto;padding:4px 10px;min-height:21px;background:#493329;color:#ffe1aa}
-.fun:has(.west-pocket) .op-list.fun-modes :is(img,canvas,small) {display:none}
-.fun:has(.west-pocket) .fun-modes b,.fun .op-list.west-maps b {text-align:center;margin:5px 2px}
+.fun .op-list.west-maps b {text-align:center;margin:5px 2px}
 .fun .op-list.west-maps img {height:36px;image-rendering:pixelated}
 .west-tip {color:var(--muted);margin:5px 0;line-height:14px}
 .fun:has(.west-pocket) .op-list.foes canvas {width:28px;height:32px;margin-top:3px}
@@ -151,9 +150,14 @@ input[type=range]::-moz-range-thumb {width:4px;height:10px;border:0;background:v
 #op-dialog.fun:has(.west-pocket,.west-plate) .op-foot button.primary:enabled {background:#edc38a;color:#241615}
 #op-dialog.fun:has(.west-pocket,.west-plate) .op-foot button:enabled:hover {background:#894326;color:#fff0d9}
 #op-dialog.fun > section {container:none;overflow:hidden auto}
-.fun .op-list.fun-modes,.fun .op-list.fun-picks {flex:none;grid-auto-rows:max-content;grid-template-columns:repeat(3,minmax(0,1fr))}
-.fun .op-list.fun-modes {grid-template-columns:repeat(2,minmax(0,1fr))}
-.fun .op-list.fun-modes :is(img,canvas) {display:block;width:100%;height:42px;object-fit:cover;background:var(--ink)}
+.fun .op-list.fun-picks {flex:none;grid-auto-rows:max-content;grid-template-columns:repeat(3,minmax(0,1fr))}
+.fun-daily {position:relative;display:flex;flex-direction:column;justify-content:center;gap:3px;width:100%;min-height:66px;padding:8px 12px;border:0;overflow:hidden;text-align:left;cursor:pointer;background:var(--ink);color:var(--text);box-shadow:inset 2px 0 var(--accent)}
+.fun-daily canvas {position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+.fun-daily > :not(canvas) {position:relative}
+.fun-daily small {font:16px/14px var(--body)}
+.fun-daily b {font:16px/18px var(--display);color:var(--bright)}
+.fun-daily:is(:hover,:focus-visible) {box-shadow:inset 2px 0 var(--accent),inset 0 0 0 1px var(--bright)}
+.fun-daily:is(:hover,:focus-visible) canvas {opacity:.8}
 .fun .op-list small {margin:0 6px 4px;color:var(--muted)}
 .fun .op-list.fun-picks {margin-top:5px}
 .fun .op-list.fun-picks img {height:34px}
@@ -164,7 +168,7 @@ input[type=range]::-moz-range-thumb {width:4px;height:10px;border:0;background:v
 .fun .op-list.foes canvas {display:block;width:42px;height:48px;margin:6px 0 0;image-rendering:pixelated}
 .fun .op-list.foes b {margin-inline:2px}
 .fun .op-list.foes canvas {max-width:100%;object-fit:contain}
-.short .fun .op-list.fun-modes :is(img,canvas) {height:26px}
+.short .fun-daily {min-height:54px;padding-block:4px}
 .fun .op-list.foes button:disabled canvas {filter:brightness(0) opacity(.45)}
 .fun-about {margin:7px 0 0;color:var(--bright)}
 .fun-keys {list-style:none;margin:5px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px 12px}
@@ -293,7 +297,7 @@ body:has(#win-overlay.show):has(#win-career:not(:empty)) #west-poster {right:cal
 #menu-overlay {background:var(--ink);overflow:hidden;container:title / size}
 #roof-art {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #menu-overlay > .card:has(#menu-title-panel:not(.hide)) {
-  --row:24px;--gap:8px;--lead:34px;--space:16px;--mark:184px;--foot:31px;
+  --row:22px;--gap:8px;--lead:34px;--space:14px;--mark:172px;--foot:31px;
   background:none;box-shadow:none;display:flex;align-items:safe center;width:100%;
   padding:var(--st) calc(12px + var(--sr)) var(--sb) calc(8% + var(--sl))
 }
@@ -336,14 +340,8 @@ body:is(.key-nav,.pad-nav) .title-actions #btn-quick:focus {box-shadow:inset 0 0
 .title-actions #quick-mode {letter-spacing:1px;color:inherit}
 #tut-tag {color:var(--gold)}
 :is(#tut-tag,#career-tag).done {color:var(--ok)}
-/* A first visit: the tutorial blinks until it has been opened once. */
-.title-actions #btn-tutorial.new {color:var(--gold);box-shadow:inset 2px 0 var(--gold),inset 0 0 0 1px color-mix(in srgb,var(--gold) 28%,transparent);
-  background-image:linear-gradient(105deg,transparent 42%,color-mix(in srgb,var(--gold) 24%,transparent) 42% 47%,color-mix(in srgb,var(--gold) 10%,transparent) 49% 58%,transparent 58%);
-  background-size:300% 100%;background-repeat:no-repeat;animation:tut-new 3.2s steps(30) infinite}
-@keyframes tut-new {0% {background-position:100% 0} 40%,100% {background-position:0 0}}
-.title-actions #btn-tutorial.new::before {color:inherit}
-body:is(.key-nav,.pad-nav) .title-actions #btn-tutorial.new:focus,.title-actions #btn-tutorial.new:focus-visible {box-shadow:inset 0 0 0 1px var(--bright)}
-@media(prefers-reduced-motion:reduce) {.title-actions #btn-tutorial.new {animation:none;color:var(--gold);box-shadow:inset 2px 0 var(--gold)}}
+.fresh :is(#op-open,#west-open,#btn-career,#op-arm,#btn-solo) {display:none!important}
+.fresh #btn-title-mp::after {display:none}
 .menu-head {position:fixed;z-index:1;right:calc(16px + var(--sr));top:calc(9px + var(--st))}
 .menu-tools {display:flex;align-items:center;gap:2px}
 .menu-tools .btn,#btn-credits {flex:none;min-width:23px;min-height:23px;padding:3px 6px;font:16px/13px var(--body);letter-spacing:1px;background:none;color:#c1cbd1;clip-path:none}
@@ -359,6 +357,7 @@ body:has(#op-dialog[open],#controls-overlay.show,#hud-settings-menu.from-menu.op
 #btn-quick {--glyph:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path fill-rule='evenodd' d='M2 1h2v1h2v1h2v1h2v1h2v2h-2v1H8v1H6v1H4v1H2Z'/></svg>")}
 #op-open {--glyph:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path fill-rule='evenodd' d='M1 1h2v1h2v1h2V2h2V1h2v3H9v1H7v1H5V5H3V4H1Zm0 5h2v1h2v1h2V7h2V6h2v3H9v1H7v1H5v-1H3V9H1Z'/></svg>")}
 #fun-open {--glyph:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M5 0h2v3h1v1h4v2h-2v1H9v2h1v3H8v-1H7v-1H5v1H4v1H2V9h1V7H2V6H0V4h4V3h1Z'/></svg>")}
+#west-open {--glyph:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M0 2h11v3H7v1H5v1H4v3H1V7h1V5H0Z'/></svg>")}
 #btn-title-mp {--glyph:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path fill-rule='evenodd' d='M2 1h4v4H2ZM1 6h6v1h1v4H0V7h1ZM8 2h3v3H8ZM8 6h3v1h1v4H9V7H8Z'/></svg>")}
 #btn-career {--glyph:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path fill-rule='evenodd' d='M2 0h8v1h1v11H1V0Zm1 2v8h6V2Zm1 1h4v1H4Zm0 2h4v1H4Zm0 2h2v1H4Z'/></svg>")}
 #op-arm {--glyph:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path fill-rule='evenodd' d='M3 1h2v1h2V1h2v1h2v1h1v4h-2v4H2V7H0V3h1V2h2Zm1 2v1h1v1h2V4h1V3Zm0 4v1h4V7Z'/></svg>")}
@@ -561,8 +560,17 @@ body:has(#op-dialog[open],#controls-overlay.show,#hud-settings-menu.from-menu.op
 #win-career .acts {display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
 #win-career :is(.use,.acts .btn) {min-height:18px;padding:2px 6px}
 #win-career .use:disabled {background:none;color:var(--ok)}
-#win-career .prog {display:flex;justify-content:space-between;gap:8px;margin-top:5px}
-#win-career .prog span:last-child {white-space:nowrap;color:var(--bright)}
+#win-career .next {display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 9px;align-items:center;width:100%;margin-top:7px;padding:7px 9px;border:0;text-align:left;cursor:pointer;background:var(--panel);color:var(--text)}
+#win-career .next:first-child {margin-top:0}
+#win-career .next:is(:hover,:focus-visible) {background:var(--raise)}
+#win-career .next canvas {justify-self:center;max-width:56px;image-rendering:pixelated}
+#win-career .next span > * {display:block}
+#win-career .next b {font:16px/18px var(--display);color:var(--bright)}
+#win-career .next small {font:16px/14px var(--body);color:var(--muted)}
+#win-career .next .xp {grid-column:1/-1;margin:1px 0}
+#win-career .prog {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:5px}
+#win-career .prog .xp {flex:1 0 100%;margin:0}
+#win-career .prog span:nth-child(2) {white-space:nowrap;color:var(--bright)}
 .lv {display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .lv b {font:16px/14px var(--display);color:var(--bright)}
 .xp {display:block;height:4px;margin:3px 0;background:linear-gradient(90deg,#8a6a33 var(--a),var(--gold) 0 var(--b),var(--line) 0)}
@@ -570,6 +578,8 @@ body:has(#op-dialog[open],#controls-overlay.show,#hud-settings-menu.from-menu.op
 #win-actions .btn {flex:1 1 auto}
 #win-actions #quick-next:not([hidden]) {flex-basis:100%}
 #win-actions:has(#quick-next:not([hidden])) #btn-rematch:not(:hover) {background:#1b242d;color:var(--text)}
+.narrow #win-overlay > .card:has(.op-build) > :is(#win-scores,#win-stats) {order:1}
+.narrow #win-overlay > .card:has(.op-build) > #win-actions {order:2}
 .narrow.short:not(.tall) body > #win-overlay {zoom:1}
 .narrow.short:not(.tall) #win-actions {bottom:calc(-10px - var(--sb));padding-bottom:calc(10px + var(--sb));margin-bottom:calc(-10px - var(--sb))}
 html:not(.narrow) #win-overlay > .card:has(#win-career:not(:empty)) {display:grid;width:calc(max(var(--page),min(100%,440px)) + var(--sl));padding-left:calc(24px + var(--sl));padding-right:16px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:20px;align-content:start;grid-template-rows:repeat(5,auto) 1fr}
@@ -1214,6 +1224,7 @@ body:has(#hud-settings-menu.open) #near-hint.warmup {display:none}
   <details id="touch-settings">
     <summary data-en="Touch controls" data-vi="Điều khiển cảm ứng">Touch controls</summary>
     <label class="hs-option"><input id="pad-help" type="checkbox"><span data-en="Aim help" data-vi="Hỗ trợ ngắm">Aim help</span></label>
+    <label class="hs-option"><input id="pad-fire" type="checkbox"><span data-en="Fire by itself at bots in sight" data-vi="Tự bắn khi thấy máy">Fire by itself at bots in sight</span></label>
     <label class="hs-option"><input id="pad-auto" type="checkbox"><span data-en="Auto pick up and reload" data-vi="Tự nhặt đồ và nạp đạn">Auto pick up and reload</span></label>
     <label class="hs-option"><input id="pad-fixed" type="checkbox"><span data-en="Stick stays in place" data-vi="Cố định cần di chuyển">Stick stays in place</span></label>
     <label class="hs-vol"><span data-en="Button size" data-vi="Cỡ nút">Button size</span><input id="pad-size" type="range" min="0.8" max="1.3" step="0.05"><output for="pad-size"></output></label>
@@ -1358,8 +1369,9 @@ body:has(#hud-settings-menu.open) #near-hint.warmup {display:none}
       <canvas id="wordmark" width="184" height="48" aria-hidden="true"></canvas>
       <div class="title-actions">
         <button class="btn primary ts-button current" id="btn-quick"><b id="quick-label">QUICK DUEL</b><i id="quick-mode">1v1 · BOT</i><small id="quick-sub"></small></button>
+        <button class="btn wide" id="fun-open"><b>SURVIVAL</b><i id="fun-tag"></i><small id="fun-sub"></small></button>
         <button class="btn wide" id="op-open"><b>OPERATIONS</b><small id="op-meta"></small></button>
-        <button class="btn wide" id="fun-open"><b data-en="SPECIAL MODES" data-vi="CHẾ ĐỘ ĐẶC BIỆT">SPECIAL MODES</b><small data-en="Survival, Showdown" data-vi="Survival, Đọ súng"></small></button>
+        <button class="btn wide" id="west-open"><b data-en="SHOWDOWN" data-vi="ĐỌ SÚNG">SHOWDOWN</b><i id="west-tag"></i><small data-en="Revolver duels. Draw when the bell rings" data-vi="Đấu súng lục, chuông reo mới được rút"></small></button>
         <button class="btn wide" id="btn-title-mp"><b id="mp-label">FRIENDS / BOTS</b><small data-en="Host, join or play against bots" data-vi="Tạo phòng, tham gia hoặc đấu với bot"></small></button>
         <button class="btn wide" id="btn-career"><b id="career-label">CONTRACTS</b><i id="career-tag"></i><small id="career-sub"></small></button>
         <button class="btn wide" id="op-arm"><b>ARMORY</b><small data-en="Weapons, outfits and save data" data-vi="Vũ khí, trang phục và file save"></small></button>
@@ -1540,6 +1552,7 @@ body:has(#hud-settings-menu.open) #near-hint.warmup {display:none}
       <button class="btn primary" id="btn-rematch">REMATCH</button>
       <button class="btn" id="btn-to-lobby">BACK TO LOBBY</button>
       <button class="btn" id="win-tutorial" hidden></button>
+      <button class="btn" id="win-share" hidden></button>
       <button class="btn" id="win-exit">BACK TO MENU</button>
     </div>
   </div>
@@ -5813,6 +5826,12 @@ const AudioEngine = (() => {
           addSub(o,s,{dur:.12,f0:168,f1:66,gain:.8});
           addModalMetal(o,s,r,{t0:.002,dur:.4,modes:[[287+v*9,1],[463,.8],[811,.5],[1390,.26]],baseDecay:13,dampExp:.9,gain:.42});
         },{lpHz:6200,drive:1.5,peak:.85,fadeOut:.04});
+      case 'chain': // felt and thin steel on D4; play() climbs from here
+        return mk(2,.7,(o,s,r)=>{
+          addFeltPianoNote(o,s,r,62,.002,.62,.52);
+          addModalMetal(o,s,r,{t0:.004,dur:.42,modes:[[587.33,.7],[1174.7,.34],[1768,.16]],baseDecay:8,dampExp:.9,gain:.2});
+          addNoise(o,s,r,{dur:.012,f0:3200,f1:1900,q:1,gain:.16,atk:.0004});
+        },{lpHz:8200,drive:1.2,peak:.8,fadeOut:.1});
       case 'ee_toll': // a girder struck once, far down the hall
         return mk(2,1.5,(o,s,r,v)=>{
           addNoise(o,s,r,{dur:.04,f0:1500,f1:500,q:.8,gain:.8});
@@ -6208,6 +6227,13 @@ const AudioEngine = (() => {
 
   // Hybrid Full-Bandwidth: 48kHz for guns/metal/impacts/blades, 32kHz for explosions & bronze cymbals, 24kHz for low-end/multi-zone orchestra/stingers!
   const bakeRate = id => Math.min(isLowSrPool(id) ? 24000 : id === 'explode' ? 32000 : Infinity, ctx.sampleRate);
+  // A phone speaker plays little under 300 Hz, yet that weight still pushed the limiter down on everything else.
+  function tune() {
+    if (!masterDeHarsh) return;
+    masterWarmLow.gain.value = TouchPad.on ? -2.5 : 1.4;
+    masterDeHarsh.gain.value = TouchPad.on ? 1.2 : -1.6;
+  }
+
   function ensurePool(id) {
     if (!ctx) return null;
     if (!sfxPools) sfxPools = Object.create(null);
@@ -6352,6 +6378,8 @@ const AudioEngine = (() => {
     masterDeHarsh.frequency.value = 340;
     masterDeHarsh.Q.value = 0.9;
     masterDeHarsh.gain.value = -1.6; // scoops boxiness/mud so mix sounds wide, crisp & expensive!
+
+    tune();
 
     masterWarmHigh = ctx.createBiquadFilter();
     masterWarmHigh.type = 'highshelf';
@@ -6556,7 +6584,7 @@ const AudioEngine = (() => {
       'zip_grab', 'zip_slide', 'zip_detach', 'ladder_grab', 'ladder_step', 'elev_brake_0', 'elev_brake_1',
       'prop_land_0', 'prop_land_1', 'prop_land_2', 'drop_land_0', 'drop_land_1', 'crush', 'door_open', 'step_ok',
       'lobby_join', 'lobby_leave', 'acid_sizzle', 'train_horn', 'train_pass', 'arty_call', 'arty_fall', 'arty_siren', 'lev_shot', 'tide_axe', 'tide_hit', 'gemini_blade', 'gemini_hit', 'gemini_smg', 'gemini_guard', 'gemini_parry', 'bloodmoney_shot', 'bloodmoney_last', 'butcher_blade', 'butcher_hit', 'coffin_shot', 'coffin_lob',
-      'ee_thud','ee_ice','ee_arc','ee_cut','ee_plate','ee_toll','ee_swell','ee_card','ee_cloth','ee_tick','ee_zip','ee_breath'].filter(id => !recorded.has(id));
+      'chain','ee_thud','ee_ice','ee_arc','ee_cut','ee_plate','ee_toll','ee_swell','ee_card','ee_cloth','ee_tick','ee_zip','ee_breath'].filter(id => !recorded.has(id));
     const rooms = Object.keys(MAP_IR_CONFIGS).filter(id => id !== currentMapId);
     // Browsers that disallow workers bake one sound at a time between frames.
     const warmHere = () => {
@@ -7341,6 +7369,9 @@ const AudioEngine = (() => {
         duckMusic(0.40, 0.24, 0.44, true);
         playPool('ko', worldX, 0.86, 0.02, 'sfx', 3, 1800, 420);
         break;
+      case 'chain': // param: kills in a row before this one
+        playPool('chain', null, 0.3 + 0.018 * Math.min(8, param), 0, 'ui', 3, 0, 0, 2 ** ([0, 0, 3, 5, 7, 10, 12, 15, 17][Math.min(8, param)] / 12));
+        break;
       case 'fall_ko':
         markContact();
         duckMusic(0.42, 0.24, 0.42, true);
@@ -7424,7 +7455,7 @@ const AudioEngine = (() => {
 
   return {
     init, setVolume, getVolume, toggleBgm, isBgmOn,
-    setBgmMode, setMap, updateState, setPaused, play, ambient, setMix, getMix:key=>mix[key],
+    setBgmMode, setMap, updateState, setPaused, tune, play, ambient, setMix, getMix:key=>mix[key],
     isReady: () => !!ctx && ctx.state === 'running'
   };
 })();
@@ -7495,7 +7526,13 @@ const Feel = {
   addTrauma(amount) {
     this.trauma = Math.min(1, this.trauma + amount);
   },
+  stopAt: 0,
   triggerHitStop(dur) {
+    if (TouchPad.on) {
+      const now = performance.now();
+      if (now - this.stopAt < 450) return;
+      this.stopAt = now; dur *= .7;
+    }
     if (dur > this.hitStopTimer) this.hitStopTimer = dur;
   },
   get slowRate() { return this.slowMoTimer > this.deepAt ? 0.12 : 0.32; },
@@ -7510,6 +7547,13 @@ const Feel = {
     }
     this.hmKind = kind;
     this.hmTimer = this.hmMax;
+  },
+  // Each kill soon after the last sounds one step higher, for as long as Survival's own chain bar runs. The first has only the KO's own sound.
+  chain: 0, chainAt: -9,
+  kill() {
+    this.chain = simClock - this.chainAt < (State.op === OP_ENDLESS ? OP_CHAIN_TIME : 3) && simClock >= this.chainAt ? this.chain + 1 : 0;
+    this.chainAt = simClock;
+    if (this.chain) AudioEngine.play('chain', null, this.chain);
   },
   updateRealTime(realDt) {
     // Trauma decays in real time so shake never freezes off-center during hit-stop
@@ -7697,8 +7741,8 @@ const Cam = {
         else if (w === 'burst' || w === 'revolver' || w === 'launcher') { maxLookX = 104; maxLookY = 48; }
         targetLookX = nx * maxLookX;
         targetLookY = ny * maxLookY;
-      }
-      const lookAlpha = 1 - Math.exp(-5.0 * dt);
+      } else if (TouchPad.on && !inWest() && Math.abs(me.vx) > 40) targetLookX = Math.max(-1, Math.min(1, me.vx / 170)) * 40;
+      const lookAlpha = 1 - Math.exp(-(TouchPad.on ? 3.2 : 5) * dt);
       this.lookX += (targetLookX - this.lookX) * lookAlpha;
       this.lookY += (targetLookY - this.lookY) * lookAlpha;
 
@@ -14888,7 +14932,8 @@ function trainBeam(x,dir,len,power){
 }
 function drawTrain(cullL,cullR){
   const T=trainPose(State.role==='client'?0:(1-sceneMix)*FIXED_DT),rail=T.rail;
-  if(!rail||(!T.on&&!T.warn))return;
+  if(!rail)return;
+  if(!T.on&&!T.warn)return void trainArt(); // painted while the track is empty
   if(T.warn){ // its lamps reach the station first
     const k=1+T.u/1.5;
     if(k>0)trainBeam(T.dir>0?0:WORLD_W,T.dir,Math.round(60+300*k*k),k);
@@ -15216,9 +15261,11 @@ const MapBaker = {
     for (const p of this.list || []) p.close?.();
     this.id = ''; this.worker = this.list = null;
   },
-  want(id) {
-    if (this.off || !MAPS[id] || BACKDROP_CACHE[id] || id === this.id) return;
+  bare: false,
+  want(id, bare = false) {
+    if (this.off || !MAPS[id] || BACKDROP_CACHE[id] || id === this.id && bare === this.bare) return;
     this.drop();
+    this.bare = bare;
     let url;
     try {
       const shell = `const nothing = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => '' : nothing, apply: () => nothing, set: () => true });
@@ -15229,14 +15276,14 @@ self.document = { body: nothing, documentElement: nothing, addEventListener() {}
       url = URL.createObjectURL(new Blob([shell, PAGE_SCRIPT.textContent], { type: 'text/javascript' }));
       const w = this.worker = new Worker(url);
       this.id = id;
-      w.onmessage = ({ data }) => { w.terminate(); this.worker = null; this.list = data; if (State.screen !== 'playing') backdropOf(MAPS[id]); };
+      w.onmessage = ({ data }) => { w.terminate(); this.worker = null; this.list = data; if (State.screen !== 'playing' && !bare) backdropOf(MAPS[id]); };
       w.onerror = e => { e.preventDefault(); this.drop(); this.off = true; };
-      w.postMessage(id);
+      w.postMessage([id, bare]);
     } catch { this.drop(); this.off = true; }
     if (url) URL.revokeObjectURL(url);
   },
-  take(id) {
-    const list = id === this.id ? this.list : null;
+  take(id, bare) {
+    const list = id === this.id && bare === this.bare ? this.list : null;
     if (list) { this.list = null; this.id = ''; } else if (id === this.id) this.drop();
     return list;
   },
@@ -15246,12 +15293,16 @@ self.document = { body: nothing, documentElement: nothing, addEventListener() {}
     if (State.screen === 'playing') return this.want(State.mapChoice === 'random' ? roundMap : '');
     if (State.screen === 'lobby') return this.want(State.op ? opDef(State.op)[1] : State.mapChoice === 'random' ? roundMap ||= randomMap() : State.mapChoice);
     if (State.screen !== 'menu') return;
-    this.want(startStep ? duelPlan ||= pickDuelMap() : 'range'); // the first visit starts with the lesson
+    const box = document.getElementById('op-dialog');
+    if (box.open && box.classList.contains('fun')) return this.want(this.pick || (dailyBest() ? State.endlessMap || 'warehouse' : dailyPlan().map));
+    this.pick = '';
+    this.want(startStep ? duelPlan ||= pickDuelMap() : 'range', !startStep); // the first visit starts with the lesson
   }
 };
 const randomMap = () => MAP_ORDER[Math.floor(Math.random() * MAP_ORDER.length)];
 let roundMap = '';
-if (globalThis.__RAVOX_BAKER__) onmessage = ({ data: id }) => {
+if (globalThis.__RAVOX_BAKER__) onmessage = ({ data: [id, bare] }) => {
+  if (bare) State.role = 'tutorial';
   PLATE.tape = { out: [] };
   backdropOf(MAPS[id]);
   const list = PLATE.tape.out.map(p => p.img ? p : p.transferToImageBitmap());
@@ -15272,7 +15323,7 @@ function backdropOf(m) {
   const bare = bareRange(m.id);
   let cached = BACKDROP_CACHE[m.id];
   if (cached && !!cached.bare !== bare) cached = null;
-  const list = cached || bare ? null : MapBaker.take(m.id);
+  const list = cached ? null : MapBaker.take(m.id, bare);
   if (list) {
     const tape = PLATE.tape = { list, at: 0, bad: false };
     cached = bakeBackdrop(m);
@@ -17842,6 +17893,11 @@ function buildSpriteAtlas() {
   repaint('revolver','bone',{'#dfdbce':'#76818f','#abaeae':'#525c69','#626773':'#2b323c','#b36f40':'#e2e5df','#693f2d':'#8f9490'});
   repaint('katana','snow',{'#e3f1f6':'#ffffff','#849fb2':'#a9bcd8','#dfa956':'#c23f4d','#8e5e36':'#6d1f2c','#485369':'#7a2c38','#272e3a':'#3a1820'});
   repaint('sniper','whiteout',{'#98916a':'#e4eaee','#656147':'#98a6b2','#a7b6c0':'#cddae2','#657586':'#76879a','#343e49':'#3b4654','#e3aa55':'#7fd0e8'});
+  repaint('pistol','brass',{'#bfceda':'#ecc77c','#64798c':'#9a6a34','#343f50':'#33241f'});
+  repaint('pistol','ember',{'#bfceda':'#4a505c','#64798c':'#262b34','#343f50':'#d8622a'});
+  repaint('shotgun','cold',{'#acb9c3':'#d8ecf4','#485563':'#4d7a94','#cb874a':'#3d4b5c','#844829':'#232d3a'});
+  repaint('katana','dawn',{'#e3f1f6':'#fff1da','#849fb2':'#e0a184','#dfa956':'#f0cf7a','#8e5e36':'#93632f','#485369':'#7a4a5c','#272e3a':'#40283a'});
+  repaint('scythe','dusk',{'#91a7b9':'#6a5a92','#495d73':'#2e2548','#e0edf1':'#d9c8f6','#d5a964':'#9a94b4','#916132':'#4e4966','#a98a67':'#474058','#644d3e':'#282334','#526071':'#3a3450','#303745':'#1f1b2c'});
   // Boss finishes. The hand keeps its grip and the bore stays one pixel above it, but the outline is the boss's own.
   // Their cut, tracer, flash and idle are in FINISH_FX.
   const trophy=(key,ox,oy,rows,pal)=>{const w=Math.max(...rows.map(r=>r.length));SPRITES[key]={img:bakeGridSprite(rows.map(r=>r.padEnd(w,'.')),pal),ox,oy,skin:true}};
@@ -17922,6 +17978,20 @@ function buildSpriteAtlas() {
     '.........GhhhhGGWW..',
     '..........WWWWWW....'
   ],{k:'#08090c',d:'#373f4c',s:'#596372',m:'#8b96a2',h:'#c3ccd0',g:'#b78b28',G:'#f2ca60',W:'#fff0c6',R:'#b2322e',r:'#6d1f24',a:'#8c5a3a',c:'#b98457',b:'#4a2d24'});
+  // The last Survival prize: a black iron reaper with a red-hot edge and a bone socket.
+  trophy('scythe@reaper',5,4,[
+    '................h.........',
+    '...............YYkkkkk....',
+    '.........h....YYkddddkkk..',
+    'KRKKwwwwwwwwwwYYeeeEddskk.',
+    'kRkkbbbbbbbbbby....eEddsk.',
+    '..r..................EddsK',
+    '....................eEdsk.',
+    '...................eEdsk..',
+    '.................eeEds....',
+    '...............eeEE.......',
+    '............eeE...........'
+  ],{Y:'#e9dcc0',y:'#a08f70',h:'#c9b996',k:'#0c0d12',d:'#2b2f3a',s:'#4a505f',K:'#3c4250',w:'#5a3a34',b:'#2f1e20',R:'#c4313a',r:'#7a1d28',E:'#d8343c',e:'#ffb08a'});
   // Broker: nickel and gold over ivory, with a channel of red cut down the barrel.
   trophy('revolver@bloodmoney',3,3,[
     '..G..........h',
@@ -18843,13 +18913,8 @@ function buildSpriteAtlas() {
     const headNorm = makeHead(false);
     const headFlash = makeHead(true);
 
-    // Pre-bake norm & flash strips at startup; lazy-bake red/blue team strips only if 2v2 is played!
-    const sheets = {
-      norm:  { r: bakeFighterVariantStrip(pal, headNorm, headFlash, 'norm', false),  l: bakeFighterVariantStrip(pal, headNorm, headFlash, 'norm', true) },
-      flash: { r: bakeFighterVariantStrip(pal, headNorm, headFlash, 'flash', false), l: bakeFighterVariantStrip(pal, headNorm, headFlash, 'flash', true) },
-      red:   null,
-      blue:  null
-    };
+    // Painted the first time they are drawn: 34 outfits at startup cost half the loading time and 28 MB, a match shows a few.
+    const sheets = Object.create(null);
 
     const koParts=Object.create(null);
     const bareSheets=Object.create(null), bareHead=pal.westBare?makeHead(false,pal.westBare):null, bareFlash=pal.westBare?makeHead(true,pal.westBare):null;
@@ -18860,13 +18925,13 @@ function buildSpriteAtlas() {
         return koParts[variant] || (koParts[variant]=bakeKoParts(pal,variant));
       },
       getSheet(variant, faceKey) {
-        if (!sheets[variant]) {
-          sheets[variant] = {
-            r: bakeFighterVariantStrip(pal, headNorm, headFlash, variant, false),
-            l: bakeFighterVariantStrip(pal, headNorm, headFlash, variant, true)
-          };
-        }
-        return sheets[variant][faceKey];
+        const pair = sheets[variant] ||= {};
+        return pair[faceKey] ||= bakeFighterVariantStrip(pal, headNorm, headFlash, variant, faceKey === 'l');
+      },
+      // One missing picture of those this fighter will need: both sides, both sides lit by a hit, the parts of a fall. True when it painted something.
+      warm(variant) {
+        for (const v of [variant, 'flash']) for (const f of ['r', 'l']) if (!sheets[v]?.[f]) { this.getSheet(v, f); return true; }
+        return !koParts[variant] && !!this.getKoParts(variant);
       }
     };
   });
@@ -19519,8 +19584,8 @@ const Input = {
         if((n||e.code==='KeyR')&&!e.repeat){e.preventDefault();OpDraft.pick(n?n[1]-1:'reroll')}
         return;
       }
-      if(State.screen==='matchover'&&e.code==='KeyR'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&opReplayPair(I18N.lastMatchOver)){
-        e.preventDefault();document.getElementById('quick-next').click();return;
+      if(State.screen==='matchover'&&e.code==='KeyR'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&playOnButton()&&performance.now()-overAt>700){
+        e.preventDefault();playOnButton().click();return;
       }
       if(State.role==='tutorial'&&Tutorial.keyboard(e)){e.preventDefault();return}
       AudioEngine.init();
@@ -19748,7 +19813,7 @@ const PAD_GLYPHS = {
   grenade:['......###.......','.....#####.###..','......###.#...#.','....#######...#.','...#########.#..','..###.##.####...','..###########...','..###.##.####...','..###########...','..###.##.####...','...#########....','....#######.....']
 };
 const TouchPad = {
-  on:false, edit:false, help:true, size:1, zoom:5 / 3 /* the one touch camera, not a setting */, ink:1, fixed:true, auto:true, at:{},
+  on:false, edit:false, help:true, size:1, zoom:5 / 3 /* the one touch camera, not a setting */, ink:1, fixed:true, auto:true, fire:false, at:{},
   fingers:new Map(), dirs:{}, hits:new Map(), w:0, h:0, dot:1, left:0, top:0,
   trigger:null, cast:null, castAt:-1, castTo:null, foe:null, foes:[], track:null, hold:null, face:1, grabAt:0, from:0, lobDue:0, sunk:false, safe:null, back:'', backAt:0, swungAt:0, calmAt:0, lobAt:-1, lobAim:0, ask:[], seen:'',
 
@@ -19756,7 +19821,7 @@ const TouchPad = {
     this.el = document.getElementById('pad'); this.cv = this.el.querySelector('canvas'); this.g = this.cv.getContext('2d');
     try {
       const s = JSON.parse(localStorage.getItem('sf_touch') || '{}') || {};
-this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto !== false;
+this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto !== false; this.fire = s.fire === true;
       this.size = Math.max(.8, Math.min(1.3, +s.size || 1)); this.ink = Math.max(.3, Math.min(1, +s.ink || 1));
       for (const id of [...PAD_MAIN,'drop','stick']) if (Array.isArray(s.spots?.[id]) && s.spots[id].length===2 && s.spots[id].every(Number.isFinite)) this.at[id] = s.spots[id].slice();
     } catch {}
@@ -19783,17 +19848,17 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     document.getElementById('pad-reset').onclick = () => { this.at = {}; this.thumbRoom(); this.redraw(); };
     document.getElementById('btn-pad-edit').onclick = () => this.editing(true);
     const el = id => document.getElementById('pad-' + id), show = () => {
-      for (const id of ['help', 'fixed', 'auto']) el(id).checked = this[id];
+      for (const id of ['help', 'fire', 'fixed', 'auto']) el(id).checked = this[id];
       for (const id of ['size', 'ink']) { el(id).value = this[id]; el(id).nextElementSibling.value = Math.round(this[id] * 100) + '%'; }
       this.cv.style.opacity = this.ink;
     };
-    for (const id of ['help', 'fixed', 'auto']) el(id).onchange = () => { this[id] = el(id).checked; this.save(); };
+    for (const id of ['help', 'fire', 'fixed', 'auto']) el(id).onchange = () => { this[id] = el(id).checked; this.save(); };
     for (const id of ['size', 'ink']) el(id).oninput = () => { this[id] = +el(id).value; show(); this.save(); };
-    el('default').onclick = () => { Object.assign(this, { help: true, size: 1, ink: 1, fixed: true, auto: true, at: {} }); show(); this.save(); };
+    el('default').onclick = () => { Object.assign(this, { help: true, size: 1, ink: 1, fixed: true, auto: true, fire: false, at: {} }); show(); this.save(); };
     show();
     this.set(matchMedia('(hover: none) and (pointer: coarse)').matches);
   },
-  save() { this.seen = ''; this.thumbRoom(); try { localStorage.setItem('sf_touch', JSON.stringify({ size: this.size, help: this.help, ink: this.ink, fixed: this.fixed, auto: this.auto, spots: this.at })); } catch {} },
+  save() { this.seen = ''; this.thumbRoom(); try { localStorage.setItem('sf_touch', JSON.stringify({ size: this.size, help: this.help, ink: this.ink, fixed: this.fixed, auto: this.auto, fire: this.fire, spots: this.at })); } catch {} },
   set(on) {
     if (on === this.on) return;
     this.fingers.clear();
@@ -19807,6 +19872,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     vfxLoad.raisedAt = -1e9;
     for (const img of tiltTextures.keys()) releaseTiltTexture(img);
     document.body.classList.toggle('touch', on);
+    AudioEngine.tune();
     document.getElementById('touch-settings').open = on;
     Input.updateRect();
     this.fit();
@@ -20059,7 +20125,10 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
         if (!open(x, y)) return;
       }
       const f = { q, x, y, vx: q.vx || 0, d: Math.hypot(x - px, y - py) }; this.foes.push(f);
-      const cost = f.d + extra - (this.foe?.q === q ? 40 : 0) + (this.dirs.left && x > px || this.dirs.right && x < px ? 30 : 0);
+      this.ahead(me, f);
+      // Nearest first. Another deck counts as farther, one almost down as nearer, and the thumb on the stick says which side.
+      const cost = f.d + extra + Math.abs(y - py) * .4 - (this.foe?.q === q ? 45 : 0) - (q.isBot && q.hp <= 30 ? 35 : 0) +
+        (this.dirs.left && x > px || this.dirs.right && x < px ? 45 : 0);
       if (cost < low) { low = cost; best = f; }
     };
     const teams = State.op || State.mode === '2v2';
@@ -20070,6 +20139,15 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     // Against a person the help trails a moving target, so footwork still beats it.
     const t = this.track?.q === best.q ? this.track : this.track = { q: best.q, x: best.x, y: best.y };
     t.x += (best.x - t.x) * .2; t.y += (best.y - t.y) * .2;
+  },
+  // Where the round meets them: their run, and the arc of a jump or a fall. A person gets no such help.
+  ahead(me, f) {
+    const q = f.q, w = WEAPONS[me.weapon];
+    f.ax = f.x; f.ay = f.y;
+    if (!q.isBot || !(w.type === 'gun' || w.type === 'rocket')) return;
+    const t = Math.min(.7, Math.max(0, f.d - 12) / w.spd * (w.type === 'rocket' ? 1.15 : 1)), fall = q.onGround || q.onLadder >= 0 || q.onZip >= 0 ? 0 : (q.vy || 0) * t + GRAVITY * t * t / 2;
+    f.ax += (q.vx || 0) * t;
+    f.ay += Math.max(-60, Math.min(60, fall));
   },
   // Runs before each simulation step reads the keys.
   tick(me) {
@@ -20093,17 +20171,27 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
       this.sunk = true; Input.triggerActionDown('spaceJump', false);
     }
     if (f && State.roundPhase === 'fight') {
-      const late = f.nade || w.type === 'throw' || me.weapon === 'sniper' || me.weapon === 'launcher' || inWest();
+      const slow = me.weapon === 'sniper' || me.weapon === 'launcher', far = foe && foe.d > (w.radius || 0) + 20;
+      const easy = slow && !f.nade && !f.far && far && foe.q.isBot && performance.now() - f.t > 180;
+      const late = f.nade || w.type === 'throw' || slow && !easy || inWest();
       const aimed = f.drag || foe || w.type === 'melee';
       const quiet = on => { if (Input.pressedCodes.has('Touch:attack') !== on) { Input.pressedCodes[on ? 'add' : 'delete']('Touch:attack'); Input.syncHeldFromCodes(); } };
       const glide = opUp(me, 'float') > 0 && !me.onGround && me.vy > 0;
-      if (late) { if (!f.lit) quiet(this.gliding = glide); }
+      if (late) { if (slow && f.drag) f.shot = false; if (!f.lit) quiet(this.gliding = glide); }
       else if (!f.shot) { if (aimed || performance.now() - f.t > 90) { f.shot = true; this.swungAt = now; this.key('attack', true); } }
       else if (w.type === 'gun') { // nobody left to shoot: save the magazine
         quiet(!!aimed || glide);
-      } else if (w.type === 'melee' && !w.auto && (State.role === 'client' ? me._predAtkCd || 0 : me.atkCd) < .06 && (now < this.swungAt || now - this.swungAt > .07)) {
+      } else if ((w.type === 'melee' && !w.auto || easy) && (State.role === 'client' ? me._predAtkCd || 0 : me.atkCd) < .06 && (now < this.swungAt || now - this.swungAt > .07)) {
         this.swungAt = now; Input.triggerActionDown('attack', false); // a held thumb swings again as each blow ends
       }
+    }
+    if (this.fire && !f && !this.cast && State.roundPhase === 'fight' && !inWest()) {
+      const q = foe?.q.isBot ? foe.q : null, ready = (State.role === 'client' ? me._predAtkCd || 0 : me.atkCd) < .06;
+      if (q !== this.eye) { this.eye = q; this.eyeAt = now; }
+      const go = q && (now - this.eyeAt > .14 || now < this.eyeAt), near = q && foe.d < (w.range || 0) + 16;
+      const on = go && w.type === 'gun' && !dryGun(me);
+      if (Input.pressedCodes.has('Touch:attack') !== !!on) { Input.pressedCodes[on ? 'add' : 'delete']('Touch:attack'); Input.syncHeldFromCodes(); }
+      if (go && ready && (now - this.swungAt > .07 || now < this.swungAt) && (near && w.type === 'melee' || me.weapon === 'launcher' && foe.d > w.radius + 20)) { this.swungAt = now; Input.triggerActionDown('attack', false); }
     }
     if (!this.back && me.activeSlot === 2 && !f && !this.lobDue && !inWest() && !Tutorial.active && now > this.backAt + .5) { this.from = me.slots[0].weapon ? 0 : 1; this.stow(0); }
     if (this.back && now > this.backAt) {
@@ -20136,18 +20224,19 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     }
     if (State.op !== OP_ENDLESS && me.hp < MAX_HP / 2 && (simClock - me.lastHitTime > 5 || simClock < me.lastHitTime)) me.hp = Math.min(MAX_HP / 2, me.hp + 6 * FIXED_DT);
   },
-  // A slip costs 40 health and puts me back where I stood. True when it did.
+  // A slip costs 40 health, or whatever leaves 10, and puts me back where I stood. True when it did.
   rescue(me) {
-    if (me.hp <= 40) return false;
+    if (me.hp <= 10) return false;
     const to=rescueSpot(me,this.safe);
     if(!to)return false;
     const {x,y}=to;
     landRescue(me,to);
     this.safe={x,y,map:State.mapId};
     this.sunk=!!this.dirs.down;
-    me.hp -= 40; me.hurt = true; me.hitFlash = .14; me.lastHitTime = simClock;
+    const cost = Math.min(40, Math.ceil(me.hp - 10));
+    me.hp -= cost; me.hurt = true; me.hitFlash = .14; me.lastHitTime = simClock;
     me.iFrames = 1.2;
-    emitEvent({ t: 'fx', k: 'pop', x, y: y - 34, text: '-40', color: '#e0635a', life: .9 });
+    emitEvent({ t: 'fx', k: 'pop', x, y: y - 34, text: '-' + cost, color: '#e0635a', life: .9 });
     emitEvent({ t: 'burst', x, y: y - 10, n: 10, c: '#8fb6d9', sp: 90, sz: 2, l: .35 });
     emitEvent({ t: 'sfx', s: 'hit_heavy', x });
     return true;
@@ -20155,10 +20244,14 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
   // Near a fighter the barrel turns slower than the thumb, and never jumps.
   steady(px, py, a) {
     if (!this.help || inWest()) return a;
-    const most = .17; let off = most;
-    for (const f of this.foes) { let d = a - Math.atan2(f.y - py, f.x - px); d -= Math.round(d / Math.PI / 2) * Math.PI * 2; if (Math.abs(d) < Math.abs(off)) off = d; }
-    const u = Math.abs(off) / most;
-    return u >= 1 ? a : a - off + off * (.35 + .65 * u * u);
+    // Closest to the thumb's own line wins. Bots pull harder than people, more so up close where they fill more of the view.
+    let u = 1, off = 0, core = .35;
+    for (const f of this.foes) {
+      const bot = f.q.isBot, most = bot ? Math.max(.2, Math.min(.38, 22 / f.d)) : .17;
+      let d = a - Math.atan2(f.ay - py, f.ax - px); d -= Math.round(d / Math.PI / 2) * Math.PI * 2;
+      if (Math.abs(d) / most < u) { u = Math.abs(d) / most; off = d; core = bot ? .1 : .35; }
+    }
+    return u >= 1 ? a : a - off + off * (core + (1 - core) * u * u);
   },
   // Puts the cursor where the barrel should point. False leaves it to the mouse.
   point(p) {
@@ -20177,7 +20270,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     } else if (inWest()) { a = Math.PI / 2 - .1 * this.face; d = 40; show = false; }
     else if (foe) {
       const w = WEAPONS[me.weapon], t = this.track;
-      x = t ? t.x : foe.q.x + (w.type === 'gun' ? foe.vx * foe.d / w.spd : 0); y = t ? t.y : foe.y;
+      x = t ? t.x : foe.ax; y = t ? t.y : foe.ay;
       if (w.type === 'throw') { a = this.lob(me, foe); x = undefined; }
       this.face = foe.q.x < px ? -1 : 1;
     } else { a = this.face > 0 ? 0 : Math.PI; show = !!f && ['throw', 'rocket'].includes(WEAPONS[me.weapon].type); }
@@ -20531,6 +20624,37 @@ const ENDLESS_MAPS=['warehouse','subway','alley','rooftop','crypt','dockyard'];
 function getEndlessBest(){
  try{const v=parseInt(localStorage.getItem(ENDLESS_BEST_KEY)||'0',10);return Number.isFinite(v)&&v>0?v:0}catch{return 0}
 }
+/* Today's run: one map, one pair of weapons and the same first cards for everybody on that date.
+   A day missed costs nothing. Days played only count towards one contract. */
+const DAILY_KEY='ravox.daily.v1';
+const dayNumber=(d=new Date())=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+function dailyPlan(n=dayNumber()){
+ return {n,map:ENDLESS_MAPS[n%6],gun:OP_GUNS[(n*5+Math.floor(n/6))%6],blade:OP_BLADES[(n+Math.floor(n/3))%3]};
+}
+// The best wave of that day, 0 when it has not been played.
+function dailyBest(n=dayNumber()){
+ try{const d=JSON.parse(localStorage.getItem(DAILY_KEY)||'{}');return d.day===n&&Number.isSafeInteger(d.best)&&d.best>0?d.best:0}catch{return 0}
+}
+function settleDaily(run){
+ const was=dailyBest(run.daily);
+ if(run.daily!==dayNumber())return;
+ run.dayBest=Math.max(was,run.w);
+ try{localStorage.setItem(DAILY_KEY,JSON.stringify({day:run.daily,best:run.dayBest}))}catch{}
+ if(!was)Career.step('daily');
+}
+const dailyArms=d=>WEAPONS[d.gun].name+' + '+WEAPONS[d.blade].name;
+function startSurvival(daily=0){
+ opPending=OP_ENDLESS;
+ if(daily)State.endlessMap=dailyPlan(daily).map;
+ openLocalLobby(getPlayerName());startHostMatch();
+ if(daily)armSurvival(dailyPlan(daily).gun,dailyPlan(daily).blade,daily);
+}
+// Straight into wave 1 with a pair already chosen.
+function armSurvival(gun,blade,daily=0){
+ const p=State.players[0];
+ if(State.screen!=='playing'||!opRun?.draft?.[p?.id])return;
+ opTake(p,gun);opTake(p,blade);delete opRun.draft[p.id];opRun.daily=daily;
+}
 function setEndlessBest(w){
  if(!Number.isFinite(w)||w<=getEndlessBest())return;
  try{localStorage.setItem(ENDLESS_BEST_KEY,String(Math.floor(w)))}catch{}
@@ -20550,6 +20674,7 @@ function parseEndlessBook(b){
 function endlessMarks(w,book){const b=book.best[w]||0;return +(b>6)|(b>12)<<1|book.feats.includes(w)<<2}
 const endlessAim=(w,book)=>{const g=endlessGoal(w,endlessMarks(w,book));return g&&opText('Next star: ','Sao tới: ')+g[0].toLowerCase()+g.slice(1)};
 const endlessGoal=(w,got)=>got&1?got&4?got&2?'':opText('Clear wave 12','Qua đợt 12'):opText(...OP_FEATS[w].slice(3)):opText('Clear wave 6','Qua đợt 6');
+const endlessStars=book=>Object.keys(OP_ARMS).reduce((n,w)=>n+[1,2,4].filter(m=>endlessMarks(w,book)&m).length,0);
 function saveEndlessBook(b){try{localStorage.setItem(ENDLESS_BOOK_KEY,JSON.stringify(b))}catch{}}
 function opDef(n){
  return n===OP_ENDLESS?['Survival',MAPS[State.endlessMap]?State.endlessMap:'warehouse','One gun, one melee, endless waves','Một súng, một cận chiến, đợt địch vô tận']:OPS[n];
@@ -20591,15 +20716,19 @@ let debugOwn=null;
 try{const raw=localStorage.getItem(DEBUG_OWN_KEY);if(raw)debugOwn=JSON.parse(raw)}catch{}
 // Text is [English, Vietnamese]. prize: ['skin',weapon,id] | ['outfit',name] | ['emote',code]
 const CONTRACTS=[
- {id:'viking',group:'weapon',goal:100,name:['DEAD DROP','CÚ NÉM CHÍ MẠNG'],act:['KOs with a thrown axe','Hạ địch bằng rìu ném'],prize:['skin','axe','viking']},
- {id:'fate',group:'weapon',goal:50,name:['LAST BULLET','VIÊN CUỐI'],act:['Headshot KOs with the last Revolver round','Headshot bằng viên cuối Revolver'],prize:['skin','revolver','judgment']},
- {id:'turncoat',group:'weapon',goal:50,name:['TURNCOAT','PHẢN CHỦ'],act:['KOs with bullets your Katana sent back','Hạ địch bằng đạn bị Katana của bạn phản lại'],prize:['skin','katana','mirror']},
- {id:'corner',group:'weapon',goal:100,name:['DEAD ANGLE','GÓC CHẾT'],act:['KOs with ricocheted Revolver rounds','Hạ địch bằng đạn Revolver nảy tường'],prize:['skin','revolver','corner']},
- {id:'wreck',group:'craft',goal:20,name:['DEMOLISHER','THỢ PHÁ DỠ'],act:['Break a structure and let an enemy fall to their death','Phá chỗ địch đứng cho nó rơi chết'],prize:['outfit','SAPPER']},
- {id:'coldblood',group:'craft',goal:50,name:['COLD BLOOD','MÁU LẠNH'],act:['KOs while you have 10 HP or less','Hạ địch khi bạn chỉ còn 10 HP trở xuống'],prize:['emote',4]},
- {id:'purist',group:'craft',goal:10,name:['NO GUNS','KHÔNG CẦN SÚNG'],act:['Win matches using melee weapons only','Thắng trận chỉ dùng vũ khí cận chiến'],prize:['outfit','RONIN']},
- {id:'bombed',group:'silly',goal:10,name:['BLOWN UP','ĂN BOM'],act:['Die to an explosion','Chết vì một vụ nổ'],prize:['emote',5]},
- {id:'backfire',group:'silly',goal:5,name:['BOOMERANG','GẬY ÔNG ĐẬP LƯNG ÔNG'],act:['Die to your own Revolver round coming back','Chết vì đạn Revolver của mình bật ngược lại'],prize:['emote',6]},
+ {id:'first',group:'craft',goal:3,name:['WARM HANDS','VÀO GUỒNG'],act:['Win Quick Duel matches','Thắng trận Đấu Nhanh'],prize:['skin','pistol','brass']},
+ {id:'daily',group:'survival',goal:5,name:['REGULAR','KHÁCH QUEN'],act:["Survival: play today's run on 5 different days",'Survival: chơi ván hôm nay trong 5 ngày khác nhau'],prize:['skin','katana','dawn']},
+ ...[[3,'NIGHTFALL','CHẠNG VẠNG','scythe','dusk'],[9,'LIT FUSE','TÀN LỬA','pistol','ember'],[18,'LONG WINTER','ĐÊM ĐÔNG','shotgun','cold'],[27,'LAST ONE STANDING','KẺ CUỐI CÙNG','scythe','reaper']].map(([n,en,vi,gun,id])=>
+  ({id:'stars'+n,group:'survival',star:true,goal:n,name:[en,vi],act:['Survival weapon stars','Sao vũ khí trong Survival'],prize:['skin',gun,id]})),
+ {id:'viking',group:'weapon',goal:40,name:['DEAD DROP','CÚ NÉM CHÍ MẠNG'],act:['KOs with a thrown axe','Hạ địch bằng rìu ném'],prize:['skin','axe','viking']},
+ {id:'fate',group:'weapon',goal:25,name:['LAST BULLET','VIÊN CUỐI'],act:['Headshot KOs with the last Revolver round','Headshot bằng viên cuối Revolver'],prize:['skin','revolver','judgment']},
+ {id:'turncoat',group:'weapon',goal:15,name:['TURNCOAT','PHẢN CHỦ'],act:['KOs with bullets your Katana sent back','Hạ địch bằng đạn bị Katana của bạn phản lại'],prize:['skin','katana','mirror']},
+ {id:'corner',group:'weapon',goal:50,name:['DEAD ANGLE','GÓC CHẾT'],act:['KOs with ricocheted Revolver rounds','Hạ địch bằng đạn Revolver nảy tường'],prize:['skin','revolver','corner']},
+ {id:'wreck',group:'craft',goal:10,name:['DEMOLISHER','THỢ PHÁ DỠ'],act:['Break a structure and let an enemy fall to their death','Phá chỗ địch đứng cho nó rơi chết'],prize:['outfit','SAPPER']},
+ {id:'coldblood',group:'craft',goal:15,name:['COLD BLOOD','MÁU LẠNH'],act:['KOs while you have 10 HP or less','Hạ địch khi bạn chỉ còn 10 HP trở xuống'],prize:['emote',4]},
+ {id:'purist',group:'craft',goal:5,name:['NO GUNS','KHÔNG CẦN SÚNG'],act:['Win matches using melee weapons only','Thắng trận chỉ dùng vũ khí cận chiến'],prize:['outfit','RONIN']},
+ {id:'bombed',group:'silly',goal:5,name:['BLOWN UP','ĂN BOM'],act:['Die to an explosion','Chết vì một vụ nổ'],prize:['emote',5]},
+ {id:'backfire',group:'silly',goal:3,name:['BOOMERANG','GẬY ÔNG ĐẬP LƯNG ÔNG'],act:['Die to your own Revolver round coming back','Chết vì đạn Revolver của mình bật ngược lại'],prize:['emote',6]},
  ...[['FIREMAN','shotgun','engine'],['MERCENARY','smg','hired'],['OFFICER','burst','order'],['STALKER','revolver','bone'],['RONIN','katana','snow'],['GHOST','sniper','whiteout']].map(([who,gun,id])=>
   ({id:'rival_'+who.toLowerCase(),group:'rival',goal:3,name:[who,who],act:['Beat '+who+' in Quick Duel','Thắng '+who+' trong Đấu Nhanh'],prize:['skin',gun,id]}))
 ];
@@ -20616,10 +20745,12 @@ const BOSS_FILES={
 const WEAPON_SKINS={
  axe:{viking:'DEAD DROP',butcher:'BUTCHER\'S EDGE',captain:'BLACK TIDE'},
  revolver:{judgment:'LAST JUDGMENT',corner:'DEAD ANGLE',bloodmoney:'BLOOD MONEY',bone:'BONE GRIP'},
- katana:{mirror:'MIRROR STEEL',gemini:'GEMINI',snow:'RED SNOW'},
+ pistol:{brass:'BRASS',ember:'EMBER'},
+ katana:{mirror:'MIRROR STEEL',gemini:'GEMINI',snow:'RED SNOW',dawn:'DAWN'},
+ scythe:{dusk:'DUSK',reaper:'REAPER'},
  smg:{gemini:'GEMINI',hired:'HIRED GOLD'},
  sniper:{widow:'BLACK WIDOW',whiteout:'WHITEOUT'},
- shotgun:{gravekeeper:'GRAVEKEEPER',engine:'ENGINE RED'},
+ shotgun:{gravekeeper:'GRAVEKEEPER',engine:'ENGINE RED',cold:'COLD STORAGE'},
  launcher:{gravekeeper:'GRAVEKEEPER'},
  burst:{leviathan:'LEVIATHAN',order:'RED ORDER'}
 };
@@ -20651,7 +20782,7 @@ const PIN_IDS=[...CONTRACTS.map(c=>c.id),...Object.keys(BOSS_FILES).map(n=>'boss
 function parseContracts(s){
  if(!s||s.v!==1||!s.n||typeof s.n!=='object')throw Error('Invalid contracts');
  const d=blankContracts(),int=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
- for(const c of CONTRACTS)if(int(s.n[c.id],c.goal))d.n[c.id]=s.n[c.id];
+ for(const c of CONTRACTS)if(int(s.n[c.id],1e6))d.n[c.id]=Math.min(c.goal,s.n[c.id]); // goals came down once; old saves may hold more
  if(int(s.boss,63))d.boss=s.boss;
  d.wear=cleanWear(s.wear,d);
  const wheel=s.wheel;
@@ -20671,6 +20802,8 @@ const wornSprite=(id,weapon)=>{const skin=wearOf(id)?.[weapon];return skin?SPRIT
 const GRAVE_INK={deep:'#11160d',shadow:'#3a4a24',body:'#93a84e',flare:'#c6e84a',edge:'#f4ffd0'};
 const BUTCHER_INK={deep:'#08090c',shadow:'#4b4b50',body:'#b78b28',flare:'#f2ca60',edge:'#fff0c6'};
 const FINISH_FX={
+ pistol:{ember:{ink:{length:21,nose:2,core:11,tail:'#8a2f1a',body:'#ff7a33',hot:'#ffe2a8'},flash:{length:12,wing:4,rim:'#c2481f',core:'#ffd58a'}}},
+ scythe:{dusk:{ramp:['#1c1630','#4a3a78','#a48fe0','#f3ecff'],smear:['#a48fe0','#f3ecff']},reaper:{ramp:['#23070b','#8a1f2a','#f0554a','#fff0e0'],smear:['#d8343c','#ffd9bc']}},
  axe:{viking:{cut:'rune',ramp:['#14233a','#3d6b96','#9fd8f0','#f4fdff'],smear:['#63d8f5','#f4fdff']},butcher:{cut:'cleave',pose:'butcher',ramp:[BUTCHER_INK.deep,BUTCHER_INK.shadow,BUTCHER_INK.body,BUTCHER_INK.edge],smear:[BUTCHER_INK.body,BUTCHER_INK.edge],idle:'drip'},
  // The Captain's: the same great swing, thrown as a breaking wave.
  captain:{cut:'cleave',pose:'butcher',slash:{deep:'#07131f',shadow:'#14405a',body:'#2f9fb4',flare:'#f2c562',edge:'#eafffb'},ramp:['#07131f','#14405a','#2f9fb4','#eafffb'],smear:['#2f9fb4','#eafffb']}},
@@ -20893,6 +21026,28 @@ const Career={
   if(++contractSave.n[id]===c.goal){this.run?.news.push(id);this.cheer(prizeName(c.prize))}
   this.save();
  },
+ // Survival stars live in the book. The prizes only read how many there are.
+ stars(total,loud=true){
+  for(const c of CONTRACTS)if(c.star&&contractSave.n[c.id]<Math.min(c.goal,total)){
+   contractSave.n[c.id]=Math.min(c.goal,total);
+   if(loud&&total>=c.goal){this.run?.news.push(c.id);this.cheer(prizeName(c.prize))}
+  }
+  this.save();
+ },
+ // The prize nearest to hand. What this mode or this match feeds comes first, and a pinned one before all.
+ next(moved=[]){
+  const star=CONTRACTS.find(c=>c.star&&!contractDone(c.id)),list=[];
+  for(const c of CONTRACTS){
+   if(contractDone(c.id)||c.star&&c!==star||TouchPad.on&&c.id==='viking'||c.id==='daily'&&dailyBest())continue; // today's day is already counted
+   const have=contractSave.n[c.id],mode=State.op===OP_ENDLESS?c.group==='survival':State.quickDuel&&(c.id==='first'||c.id===duelRival?.id);
+   list.push({id:c.id,have,goal:c.goal,act:opText(...c.act),prize:c.prize,at:have/c.goal+(moved.includes(c.id)?.3:0)+(mode?.3:0)+(contractSave.pins.includes(c.id)?2:0)});
+  }
+  const fit=(i,have,goal,act,at=0)=>{if(!skinEarned(i))list.push({id:'fit'+i,have,goal,act,prize:['outfit',SLOTS[i].name],at:have/goal+at})};
+  fit(4,profile.kills,100,opText('Enemy KOs','Hạ địch'));
+  if(getEndlessBest()<6)fit(5,Math.max(0,getEndlessBest()-1),5,opText('Clear Survival waves','Qua đợt Survival'),State.op===OP_ENDLESS?.3:0);
+  if(profile.pvp)fit(6,profile.pvp,10,opText('PvP wins against real players','Thắng PvP với người thật'));
+  return list.sort((a,b)=>b.at-a.at)[0];
+ },
  boss(n){
   if(!BOSS_FILES[n]||bossSkinWon(n))return;
   contractSave.boss|=1<<(n-1);this.save();this.run?.news.push('boss'+n);this.cheer(bossSkinName(n));
@@ -20905,8 +21060,9 @@ const Career={
   if(IS_HEADLESS_SERVER||!run)return;
   const toast=document.getElementById('op-toast');
   if(toast.textContent===this.note)toast.hidden=true; // the sheet lists the same news
-  const moved=CONTRACTS.filter(c=>contractSave.n[c.id]>run.from[c.id]).map(c=>[c.id,run.from[c.id],contractSave.n[c.id]]);
-  if(moved.length||run.news.length)payload.career={moved,news:run.news};
+  const star=CONTRACTS.find(c=>c.star&&run.from[c.id]<c.goal);
+  const moved=CONTRACTS.filter(c=>contractSave.n[c.id]>run.from[c.id]&&(!c.star||c===star)&&!run.news.includes(c.id)).map(c=>[c.id,run.from[c.id],contractSave.n[c.id]]);
+  payload.career={moved,news:run.news};
  },
  // ---- result sheet: only what this match moved
  drawSheet(payload){
@@ -20915,7 +21071,6 @@ const Career={
   const got=payload.career;
   if(!got)return;
   const el=(tag,cls,text,to=box)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;to.appendChild(e);return e};
-  el('div','lv',opText('CONTRACTS','HỢP ĐỒNG'));
   for(const id of got.news){
    const boss=id.startsWith('boss')?+id.slice(4):0,card=el('div','up','');
    const prizes=boss?BOSS_FILES[boss].skins.map(s=>['skin',...s]):[CONTRACT_BY[id].prize];
@@ -20933,7 +21088,16 @@ const Career={
    const see=el('button','use',opText('VIEW IN ARMORY','XEM TRONG KHO'),bar);
    see.onclick=()=>{AudioEngine.play('ui_click');this.armory(this.key(prizes[0]))};
   }
-  for(const [id,from,to] of got.moved){
+  const goal=this.next(got.moved.map(m=>m[0]));
+  if(goal){
+   const card=el('button','next',''),was=got.moved.find(m=>m[0]===goal.id)?.[1]??goal.have;
+   card.type='button';card.appendChild(prizeCanvas(goal.prize,false));
+   const body=el('span','','',card);
+   el('small','',opText('NEXT UNLOCK','SẮP MỞ')+' · '+goal.have+'/'+goal.goal,body);el('b','',prizeName(goal.prize),body);el('small','',goal.act,body);
+   const bar=el('i','xp','',card);bar.style.setProperty('--a',was/goal.goal*100+'%');bar.style.setProperty('--b',goal.have/goal.goal*100+'%');
+   card.onclick=()=>{AudioEngine.play('ui_click');this.armory(this.key(goal.prize))};
+  }
+  for(const [id,from,to] of got.moved.filter(m=>m[0]!==goal?.id).sort((a,b)=>b[2]/CONTRACT_BY[b[0]].goal-a[2]/CONTRACT_BY[a[0]].goal).slice(0,3)){
    const c=CONTRACT_BY[id],row=el('div','prog','');
    el('span','',opText(...c.name),row);
    el('span','',from+' → '+to+'/'+c.goal,row);
@@ -20947,7 +21111,11 @@ const Career={
   const tag=document.getElementById('career-tag');
   const all=CONTRACTS.length+12;
   tag.textContent=(done+wanted)+'/'+all;tag.className=done+wanted===all?'done':'';
-  document.getElementById('career-sub').textContent=opText('Contracts ','Hợp đồng ')+done+'/'+CONTRACTS.length+' · '+opText('Wanted ','Truy nã ')+wanted+'/12';
+  const goal=this.next();
+  document.getElementById('career-sub').textContent=goal?opText('Next: ','Sắp mở: ')+prizeName(goal.prize)+' '+goal.have+'/'+goal.goal:'';
+  syncSurvivalMenu();
+  // Nobody needs nine doors on the first visit. The rest open once anything has been played.
+  document.getElementById('menu-title-panel').classList.toggle('fresh',startStep===0&&!getEndlessBest()&&!profile.clear);
  },
  // ---- the dialog both pages use
  open(cls,title,body){
@@ -20963,13 +21131,14 @@ const Career={
  key([kind,a,b]){return kind==='skin'?a+'@'+b:kind==='outfit'?'fit:'+outfitSlot(a):'emote:'+a},
  // ---- contracts board
  panel(focus){
-  const t=opText,tabs=[['all',t('ALL','TẤT CẢ')],['weapon',t('WEAPONS','VŨ KHÍ')],['craft',t('SKILL','KỸ NĂNG')],['silly',t('SILLY','NGỚ NGẨN')],['rival',t('RIVALS','ĐỐI THỦ')],['boss',t('WANTED','TRUY NÃ')]];
+  const t=opText,tabs=[['all',t('ALL','TẤT CẢ')],['weapon',t('WEAPONS','VŨ KHÍ')],['craft',t('SKILL','KỸ NĂNG')],['survival','SURVIVAL'],['silly',t('SILLY','NGỚ NGẨN')],['rival',t('RIVALS','ĐỐI THỦ')],['boss',t('WANTED','TRUY NÃ')]];
   if(focus)this.filter='all';
   const d=this.open('board',t('CONTRACTS','HỢP ĐỒNG'),'<div class="ct-tabs">'+tabs.map(([k,n])=>'<button data-f="'+k+'" class="'+(k===this.filter?'active':'')+'">'+n+'</button>').join('')+'</div><section class="ct-list"></section>');
   const list=d.querySelector('section'),pins=contractSave.pins;
   const el=(tag,cls,text,to)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;to.appendChild(e);return e};
   // Pinned first, then the nearest to done. Finished ones sink.
-  const items=[...CONTRACTS.map(c=>({id:c.id,group:c.group,c,part:contractSave.n[c.id]/c.goal,done:contractDone(c.id)})),
+  const star=CONTRACTS.find(c=>c.star&&!contractDone(c.id));
+  const items=[...CONTRACTS.map(c=>({id:c.id,group:c.group,c,part:c.star&&c!==star?0:contractSave.n[c.id]/c.goal,done:contractDone(c.id)})),
    ...OP_ORDER.map(n=>({id:'boss'+n,group:'boss',n,part:(bossOutfits(n).every(i=>skinEarned(i))+bossSkinWon(n))/2,done:bossDone(n)}))];
   const rank=i=>pins.includes(i.id)?0:i.done?2:1;
   items.sort((a,b)=>rank(a)-rank(b)||(rank(a)===1?b.part-a.part:0));
@@ -21345,6 +21514,8 @@ function paintCase(cv,it){
  if(it.worn)box('#e9b65c',cx-5,H-3,10,2);
 }
 
+// The debug row is for the machine the game is made on: opened from disk, or on localhost. Players online never see it.
+const OP_DEBUG=!IS_HEADLESS_SERVER&&(location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 let opRun=null, opView=null, opPending=0, opDebugGod=false;
 const isLocalOp=()=>!!(State.op&&State.role==='host'&&State.myId==='local_host'&&State.roomCode==='LOCAL');
 const opGodActive=p=>!!(opDebugGod&&isLocalOp()&&p&&!p.isBot&&p.id===State.myId);
@@ -21352,7 +21523,7 @@ function syncOpDebugUI(){
  if(IS_HEADLESS_SERVER)return;
  const box=document.getElementById('op-debug'),bossBtn=document.getElementById('btn-op-boss'),godBtn=document.getElementById('btn-op-god'),tag=document.getElementById('op-god-tag');
  if(!box||!bossBtn||!godBtn||!tag)return;
- const show=isLocalOp()&&State.screen==='playing';
+ const show=OP_DEBUG&&isLocalOp()&&State.screen==='playing';
  box.hidden=!show;
  tag.hidden=!(show&&opDebugGod);
  tag.textContent=opText('GOD MODE','BẤT TỬ');
@@ -21776,7 +21947,7 @@ const OP_UPS={
  regain:['blade',3,['Take It Back','Nợ máu'],l=>{const n=opAt(l,[8,12,16]),k=opAt(l,[15,25,35]);return ['Within 4s of losing HP: a melee hit or gun kill heals '+n+' HP, up to '+k+'% of the loss','Trong 4 giây sau khi mất máu: chém trúng hoặc bắn hạ địch thì hồi '+n+' máu, tối đa '+k+'% số vừa mất']}],
  drink:['blade',3,['Bloodthirst','Khát máu'],l=>{const n=opAt(l,[7,10,13]);return ['Kill by melee or bleeding: heal '+n+' HP. By gun: heal '+Math.ceil(n/2)+' HP','Hạ địch bằng chém hoặc chảy máu: hồi '+n+' máu. Bằng súng: hồi '+Math.ceil(n/2)+' máu']}],
  guard:['blade',3,['Steel Wall','Tường thép'],l=>{const n=opAt(l,[30,45,60]);return ['Melee weapon in hand: '+n+'% chance to block bullets from the front','Khi cầm vũ khí cận chiến: '+n+'% cơ hội gạt đạn từ phía trước']}],
- gift:['blast',3,['Parting Gift','Quà chia tay'],l=>{const n=opAt(l,[20,30,40]);return ['Kill: the body explodes for '+n+' damage to enemies nearby','Hạ địch: xác nổ, gây '+n+' sát thương cho địch gần đó']}],
+ gift:['blast',3,['Parting Gift','Quà chia tay'],l=>{const n=opAt(l,[20,30,40]);return ['Kill: the body explodes for '+n+' damage nearby. Hits nobody: leaves a mine','Hạ địch: xác nổ, gây '+n+' sát thương gần đó. Không trúng ai: để lại mìn']}],
  satchel:['blast',2,['Deep Pockets','Kho lựu đạn'],l=>['Start of each wave: '+l+' more grenade'+(l>1?'s':''),'Đầu mỗi đợt: nhận thêm '+l+' lựu đạn']],
  veil:['shadow',3,['From The Dark','Từ bóng tối'],l=>{const n=opAt(l,[40,65,90]);return ['First hit after a dodge (shot or melee): '+n+'% stronger','Đòn đầu sau khi né (bắn hoặc chém): mạnh hơn '+n+'%']}],
  glide:['shadow',2,['Light Step','Làn khói'],l=>{const n=opAt(l,[30,50]);return ['Dodging costs '+n+'% less stamina','Né tốn ít hơn '+n+'% thể lực']}],
@@ -21800,12 +21971,12 @@ const OP_UPS={
  crowd:['blood',2,['Surrounded','Giữa vòng vây'],l=>{const n=opAt(l,[6,10]);return ['Each enemy near you makes shots and melee '+n+'% stronger, up to 5 enemies','Mỗi địch đứng gần: bắn và chém mạnh thêm '+n+'%, tính tối đa 5 địch']}],
  revenge:['blood',2,['Payback','Trả đũa'],l=>{const n=opAt(l,[25,40]);return ['After you are hit: shots and melee are '+n+'% stronger for 3s','Sau khi trúng đòn: bắn và chém mạnh hơn '+n+'% trong 3 giây']}],
  regen:['blood',2,['Catch Your Breath','Lấy lại hơi'],l=>{const n=opAt(l,[4,7]);return ['5s without being hit: heal '+n+' HP each second','5 giây không trúng đòn: mỗi giây hồi '+n+' máu']}],
- shield:['blood',2,['Bubble','Khiên chặn'],l=>{const n=opAt(l,[14,9]);return ['A shield blocks 1 hit completely. Back after '+n+'s','Khiên chặn trọn 1 đòn. Có lại sau '+n+' giây']}],
+ shield:['blood',2,['Bubble','Khiên chặn'],l=>{const n=opAt(l,[10,6]);return ['A shield blocks 1 hit completely. Back after '+n+'s','Khiên chặn trọn 1 đòn. Có lại sau '+n+' giây']}],
  boot:['blade',2,['Steel Boot','Cú đá thép'],l=>{const n=opAt(l,[30,55]);return ['Kicks deal '+n+' more damage and throw the enemy back','Đá gây thêm '+n+' sát thương và hất văng địch']}],
  trapper:['blast',2,['Trapper','Rải mìn'],l=>{const n=opAt(l,[28,44]);return ['Each dodge leaves a mine: '+n+' damage. 2 mines at most','Mỗi lần né để lại 1 quả mìn, gây '+n+' sát thương. Tối đa 2 quả']}],
  barrage:['blast',3,['Artillery','Pháo dội'],l=>{const n=opAt(l,[8,6,4]);return ['Every '+n+' kills: a shell hits the enemy with the most HP for 50 damage','Cứ hạ '+n+' địch: pháo rơi trúng địch nhiều máu nhất, gây 50 sát thương']}],
  spoils:['blast',2,['Spoils','Chiến lợi phẩm'],l=>{const n=opAt(l,[6,4]);return ['Every '+n+' kills: get 1 grenade','Cứ hạ '+n+' địch: nhận 1 lựu đạn']}],
- amp:['blast',3,['Amplifier','Khuếch đại'],l=>{const n=opAt(l,[30,50,75]);return ['Explosions, lightning, ghosts and bleeding from cards are '+n+'% stronger','Nổ, sét, hồn ma và chảy máu từ thẻ: mạnh hơn '+n+'%']}],
+ amp:['blast',3,['Amplifier','Khuếch đại'],l=>{const n=opAt(l,[30,50,75]);return ['Explosions, lightning, fire, bleeding and extra hits from cards are '+n+'% stronger','Nổ, sét, lửa, chảy máu và đòn phụ từ thẻ: mạnh hơn '+n+'%']}],
  drone:['field',3,['Drone','Drone hộ tống'],l=>{const n=opAt(l,['1.6','1.1','0.8']);return ['A drone follows you and shoots the closest enemy every '+n+'s for 10 damage','Drone bay theo, cứ '+n.replace('.',',')+' giây bắn địch gần nhất, gây 10 sát thương']}],
  // Fifteen about places, objects on the floor, whom to hit first and when to hold back.
  prey:['field',2,['Wanted','Treo thưởng'],l=>{const h=opAt(l,[20,35]),a=opAt(l,[15,25]);return ['Every 10s, 1 enemy is wanted. Kill them within 8s: heal '+h+' HP and gain '+a+' armor','Cứ 10 giây, 1 địch bị treo thưởng. Hạ trong 8 giây: hồi '+h+' máu và nhận '+a+' giáp']}],
@@ -21825,7 +21996,7 @@ const OP_UPS={
  trail:['blast',2,['Trail Of Fire','Gót lửa'],l=>{const n=opAt(l,[14,22]);return ['Run for 1.5s: your feet leave fire for 3s. Enemies in it lose '+n+' HP a second','Chạy liền 1,5 giây: chân để lại lửa trong 3 giây. Địch giẫm vào mất '+n+' máu mỗi giây']}],
  // Four ways to take a hit.
  brace:['blood',2,['Dig In','Lì đòn'],l=>{const n=opAt(l,[15,25]);return ['Under half HP: take '+n+'% less damage','Khi còn dưới nửa máu: chịu ít hơn '+n+'% sát thương']}],
- tough:['blood',2,['Thick Skin','Da dày'],l=>{const n=opAt(l,[28,20]);return ['No single hit can take more than '+n+' HP from you','Mỗi đòn chỉ làm bạn mất tối đa '+n+' máu']}],
+ tough:['blood',2,['Thick Skin','Da dày'],l=>{const n=opAt(l,[24,16]);return ['No single hit can take more than '+n+' HP from you','Mỗi đòn chỉ làm bạn mất tối đa '+n+' máu']}],
  evade:['shadow',2,['Hard To Hit','Khó trúng'],l=>{const n=opAt(l,[25,40]);return ['For 1.5s after a dodge: take '+n+'% less damage','Trong 1,5 giây sau khi né: chịu ít hơn '+n+'% sát thương']}],
  rebuff:['blade',2,['Get Off Me','Đẩy ra'],l=>{const n=opAt(l,[5,3]);return ['Blocks 1 melee hit completely, throws back and stuns the attacker. Back after '+n+'s','Chặn trọn 1 đòn đánh gần, hất văng và làm choáng địch. Có lại sau '+n+' giây']}],
  // Five for a squad. Alone they are never offered.
@@ -21875,7 +22046,7 @@ const OP_MODS={
   leech:['Leech Rounds','Đạn hút máu','Every 3 bullets that hit bleeding enemies: heal 1 HP','Cứ 3 viên trúng địch đang chảy máu: hồi 1 máu',{leech:1},'drink','shred'],
   skip:['Skipping Rounds','Đạn thia lia','Bullets that hit jump to 1 more enemy','Đạn trúng địch bay tiếp sang 1 địch khác',{seek:1,grow:1},'bounce'],
   tesla:['Tesla Coil','Cuộn sét','Every 10 hits: lightning strikes 3 enemies for 9 damage','Cứ bắn trúng 10 viên: sét đánh 3 địch, gây 9 sát thương',{tesla:[10,3,9]},'static','skip'],
-  swarm:['Hornets','Ong vò vẽ','Bullets seek the enemy nearest your aim, but are 25% weaker','Đạn tự bay vào địch gần hướng ngắm nhất, nhưng yếu hơn 25%',{home:.4,dmg:.75},'home','skip']},
+  swarm:['Hornets','Ong vò vẽ','Bullets seek the enemy nearest your aim, but are 15% weaker','Đạn tự bay vào địch gần hướng ngắm nhất, nhưng yếu hơn 15%',{home:.4,dmg:.85},'home','skip']},
  burst:{
   five:['Five Round Burst','Loạt năm viên','5 bullets a burst, each a little weaker. 25% more in the magazine','Mỗi loạt 5 viên, mỗi viên yếu hơn một chút. Băng đạn thêm 25%',{burstCount:2,ammo:1.25,dmg:.85},'rhythm'],
   sweep:['Broadside','Rẽ quạt','The burst leaves at once in a wide fan. Each bullet goes through 1 enemy','Cả loạt bay ra cùng lúc theo hình quạt. Mỗi viên xuyên 1 địch',{fanout:true,pierce:1},'split','five'],
@@ -22164,8 +22335,16 @@ const opEvolved=(p,k)=>!!opRun?.build?.[p?.id]?.evolved.includes(k);
 // ---- What the cards and mods do. Host only, unless a guest needs the same number to predict its own movement.
 const opWho=id=>State.players.find(p=>p.id===id);
 // Marks and cold are shared by the team: the stronger one stays while it lasts.
-const opTag=(t,n,sec=6)=>{t.opMark=Math.max(n,t.opMarkUntil>simClock?t.opMark||0:0);t.opMarkUntil=Math.max(simClock+sec,t.opMarkUntil||0)};
-const opCool=(t,n,sec=2)=>{t.opChill=Math.max(n,t.opChillUntil>simClock?t.opChill||0:0);t.opChillUntil=Math.max(simClock+sec,t.opChillUntil||0)};
+// A weaker one waits underneath (Low) and takes over when the strong one ends: it must not keep the strong one alive.
+const opLayer=k=>(t,n,sec)=>{
+ const now=t[k+'Until']>simClock?t[k]||0:0,end=simClock+sec,low=(v,e)=>{if(e>simClock&&(v>=t[k+'Low']||!(t[k+'LowUntil']>simClock))){t[k+'LowUntil']=v===t[k+'Low']?Math.max(e,t[k+'LowUntil']||0):e;t[k+'Low']=v}};
+ if(n<now)return low(n,end);
+ if(n>now&&now)low(now,t[k+'Until']);
+ t[k+'Until']=n===now?Math.max(end,t[k+'Until']):end;t[k]=n;
+};
+const opTagLayer=opLayer('opMark'),opCoolLayer=opLayer('opChill');
+const opTag=(t,n,sec=6)=>opTagLayer(t,n,sec),opCool=(t,n,sec=2)=>opCoolLayer(t,n,sec);
+const opUnlayer=b=>{for(const k of ['opMark','opChill'])if(b[k+'LowUntil']>simClock&&!(b[k+'Until']>simClock)){b[k]=b[k+'Low'];b[k+'Until']=b[k+'LowUntil'];b[k+'LowUntil']=0}};
 const opFrenzied=p=>State.role==='client'?opView?.live?.[p.id]?.fz>0:p.opFrenzyUntil>simClock;
 const opFreeDodge=p=>opUp(p,'frenzy')>0&&opUp(p,'swift')>0&&(State.role==='client'?opView?.live?.[p.id]?.fz>1:p.opWind&&opFrenzied(p));
 const opBots=(x,y,r,not)=>State.players.filter(q=>q.isBot&&q.alive&&q!==not&&Math.hypot(q.x-x,q.y-12-y)<r);
@@ -22297,7 +22476,7 @@ function opRoundHit(b,t,head){
  if(opEvolved(p,'freeze')&&t.opChillUntil>simClock){t.opCold=(t.opCold||0)+1;if(t.opCold>=10&&applyStun(t,1)){t.opCold=0;opProc(p,'freeze',t)}}
  if(a.rupture&&(t.opHoles=(t.opHoles||0)+1)>=a.rupture[0]){t.opHoles=0;opRun.after.push({look:'gore',by:p.id,x:t.x,y:t.y-12,r:62,d:a.rupture[1],cause:'BLAST ROUND'})}
  if(a.tesla&&(p.opCoil=(p.opCoil||0)+1)>=a.tesla[0]){p.opCoil=0;opZap(p,t,a.tesla[1]-1,a.tesla[2]);opRun.after.push({by:p.id,to:t,d:a.tesla[2],cause:'SPARK'})}
- if(head&&a.headFree){opGive(p,1);if(p.opHeadAt!==p.opShotAt){p.opHeadAt=p.opShotAt;p.atkCd=Math.max(0,p.atkCd-a.cd*opAttackCd(p)/2)}opUfx('spark',p.x+Math.cos(p.aim)*14,p.y-getAimOffY(p)+Math.sin(p.aim)*14)}
+ if(head&&a.headFree){if(p.opHeadAt!==p.opShotAt){p.opHeadAt=p.opShotAt;opGive(p,1);p.atkCd=Math.max(0,p.atkCd-a.cd*opAttackCd(p)/2)}opUfx('spark',p.x+Math.cos(p.aim)*14,p.y-getAimOffY(p)+Math.sin(p.aim)*14)}
  if(b.pull){
   if(t.opPullId!==b.pull){t.opPullId=b.pull;t.opPullHits=0}
   t.opPullHits++;
@@ -22336,7 +22515,7 @@ function opGust(p,far,d,cause,wide=24){
   if(!o.isBot||!o.alive)continue;
   const dx=o.x-p.x,dy=o.y-12-oy,f=dx*cx+dy*sy;
   if(f<30||f>far||Math.abs(dy*cx-dx*sy)>wide||visualWallBetween(p.x,oy,dx,dy))continue;
-  opRun.after.push({by:p.id,to:o,d,cause});n++;
+  opRun.after.push({by:p.id,to:o,d,cause,cut:true});n++;
  }
  return n;
 }
@@ -22347,7 +22526,7 @@ function opSwing(p){
  if(w==='katana'){
   if(opUp(p,'flash'))opUfx('dash',p.x,p.y,{id:p.id});
   if(opUp(p,'zan')&&opDrawCut(p)||p.opLineAt===simClock)opGust(p,260,p.opLineAt===simClock?50:40,'BLADE WAVE',30);
-  if(opUp(p,'after'))opRun.after.push({by:p.id,x:p.x+Math.cos(p.aim)*24,y:p.y-12+Math.sin(p.aim)*24,r:52,d:18,wait:.5,shade:p.aim,dir:p.dir,cause:'BLADE WAVE'});
+  if(opUp(p,'after'))opRun.after.push({by:p.id,x:p.x+Math.cos(p.aim)*24,y:p.y-12+Math.sin(p.aim)*24,r:52,d:18,wait:.5,shade:p.aim,dir:p.dir,cause:'BLADE WAVE',cut:true});
  }
  if(w==='axe'&&opUp(p,'meteor')&&p.atkType==='axe_heavy'&&!p.onGround){p.opDive=true;p.vy=Math.max(p.vy,430)}
  if(w==='scythe'&&opUp(p,'whirl')){p.opWhirl=simClock-(p.opWhirlAt??-9)<.9?Math.min(8,p.opWhirl+1):0;p.opWhirlAt=simClock}
@@ -22511,19 +22690,15 @@ function opStomp(p){
 function opUpDamage(target,amount,by,wpn,head,blast,impact={},bullet=null){
  // Loose gear is neither a shot nor a melee attack. Don't proc stun or hand-throw upgrades.
  if(wpn.startsWith('BLASTED '))return amount*opPlate(target);
+ // What a parry lets through is no hit: it wakes no card, spends no shield and breaks no calm.
+ if(impact.chip)return amount*opPlate(target);
+ target.opExec=false; // a boss that outlived his execution must not count as executed later
  const src=State.players.find(p=>p.id===by),thrown=wpn.startsWith('THROWN');
  if(OP_FLAT.test(wpn))return amount*opPlate(target)*(target.isBot?opGrow()*(wpn!=='DRONE'&&opUp(src,'amp')?1+opAt(opUp(src,'amp'),[.3,.5,.75]):1):1); // the card states their numbers
  const type=blast||thrown?'':WEAPONS[causeWeapon(wpn)]?.type;
  if(wpn==='WALL SLAM'&&target.isBot&&src&&opUp(src,'slam')){opUfx('slam',target.x+(target.wallSlamDir||1)*9,target.y-14,{d:target.wallSlamDir||1});return opArmDef(src,'shotgun').slam*opGrow()}
  if(!target.isBot){
   if((wpn==='BARREL'||wpn==='GRENADE'&&by===target.id)&&opEvolved(target,'suit'))return null;
-  const saver=src?.isBot&&(opShieldUp(target)?target:opMates(target,130).find(q=>opEvolved(q,'umbrella')&&opShieldUp(q)));
-  if(saver){
-   saver.opShieldAt=simClock+opAt(opUp(saver,'shield'),[14,9]);target.iFrames=Math.max(target.iFrames,.15);opCount(saver,'shield');if(saver!==target)opProc(saver,'umbrella',target);
-   if(opEvolved(saver,'brotherhood')){opProc(saver,'brotherhood',target);for(const q of State.players)if(!q.isBot&&q.alive)opHeal(q,15,true)}opUfx('crack',target.x,target.y-14,{id:target.id});
-   if(opEvolved(saver,'bubble')){opProc(saver,'bubble',target);opRun.after.push({look:'plates',by:saver.id,x:target.x,y:target.y-12,r:92,d:45,cause:'BLAST ROUND'})}
-   return null;
-  }
   const l=opUp(target,'guard');
   if(l&&src?.isBot&&type==='gun'&&WEAPONS[target.weapon].type==='melee'&&target.weapon!=='fists'&&(src.x-target.x)*target.dir>0&&Math.random()<.15+.15*l){
    emitEvent({t:'sfx',s:'e_guard',x:target.x});emitEvent({t:'burst',x:target.x+target.dir*9,y:target.y-14,n:5,c:'#dfe5e4',sp:110,sz:1,l:.2,g:80});opCue(target,'guard');
@@ -22531,18 +22706,26 @@ function opUpDamage(target,amount,by,wpn,head,blast,impact={},bullet=null){
    if(opEvolved(target,'backfire')){opProc(target,'backfire',src);opUfx('streak',target.x,target.y-14,{x2:src.x,y2:src.y-14});opRun.after.push({by:target.id,to:src,d:30,cause:'SPIKES'})}
    return null;
   }
-  const thorn=opUp(target,'spikes');
-  if(src?.isBot)target.opHurtAt=simClock;
-  if(thorn&&src?.isBot&&type==='melee'){opRun.after.push({by:target.id,to:src,d:opAt(thorn,[25,45]),cause:'SPIKES'});opCount(target,'spikes')}
-  // Guards trade pistols for revolvers, shotguns and rifles from wave 7 to 12, more of them at a time. Each bullet weighs less, or a firefight is over in ten seconds.
-  if(src?.isBot&&src.boss===undefined&&type==='gun')amount*=1-.0625*Math.min(8,Math.max(0,opRun.wave-6));
+  const thorn=opUp(target,'spikes'),prick=()=>{if(thorn&&src?.isBot&&type==='melee'){opRun.after.push({by:target.id,to:src,d:opAt(thorn,[25,45]),cause:'SPIKES'});opCount(target,'spikes')}};
   let r;
   if((r=opUp(target,'rebuff'))&&type==='melee'&&src?.isBot&&src.boss===undefined&&!(simClock<target.opRebuffAt)){
-   target.opRebuffAt=simClock+opAt(r,[5,3]);opCount(target,'rebuff');const d=Math.sign(src.x-target.x)||1;opUfx('boot',src.x-d*5,src.y-13,{d,v:0,id:src.id});
+   prick();target.opRebuffAt=simClock+opAt(r,[5,3]);opCount(target,'rebuff');const d=Math.sign(src.x-target.x)||1;opUfx('boot',src.x-d*5,src.y-13,{d,v:0,id:src.id});
    src.vx=d*320;src.vy=-110;src.kbLock=.25;applyStun(src,.5);
    if(opEvolved(target,'billiard')){opProc(target,'billiard',src);src.opThrown={by:target.id,until:simClock+.6}}
    return null;
   }
+  // The slow shield goes last: a hit that the push or the steel wall stops must not spend it.
+  const saver=src?.isBot&&(opShieldUp(target)?target:opMates(target,130).find(q=>opEvolved(q,'umbrella')&&opShieldUp(q)));
+  if(saver){
+   saver.opShieldAt=simClock+opAt(opUp(saver,'shield'),[10,6]);target.iFrames=Math.max(target.iFrames,.15);opCount(saver,'shield');if(saver!==target)opProc(saver,'umbrella',target);
+   if(opEvolved(saver,'brotherhood')){opProc(saver,'brotherhood',target);for(const q of State.players)if(!q.isBot&&q.alive)opHeal(q,15,true)}opUfx('crack',target.x,target.y-14,{id:target.id});
+   if(opEvolved(saver,'bubble')){opProc(saver,'bubble',target);opRun.after.push({look:'plates',by:saver.id,x:target.x,y:target.y-12,r:92,d:45,cause:'BLAST ROUND'})}
+   return null;
+  }
+  if(src?.isBot)target.opHurtAt=simClock;
+  prick();
+  // Guards trade pistols for revolvers, shotguns and rifles from wave 7 to 12, more of them at a time. Each bullet weighs less, or a firefight is over in ten seconds.
+  if(src?.isBot&&src.boss===undefined&&type==='gun')amount*=1-.0625*Math.min(8,Math.max(0,opRun.wave-6));
   // Everything that softens a hit multiplies, but a third of it always gets through.
   let keep=opPlate(target)*(src?.isBot&&OP_BLADES.includes(target.weapon)?OP_BLADE_GUARD:1);
   if((r=opUp(target,'brace'))&&target.hp<getPlayerMaxHp(target)/2){keep*=1-opAt(r,[.15,.25]);opCount(target,'brace')}
@@ -22550,8 +22733,8 @@ function opUpDamage(target,amount,by,wpn,head,blast,impact={},bullet=null){
   if(opEvolved(target,'unstoppable')&&opFlowing(target)){keep*=.85;opCount(target,'unstoppable')}
   if((r=opUp(target,'cover'))&&opMates(target,130).length){keep*=1-opAt(r,[.12,.2]);opCount(target,'cover')}
   amount*=Math.max(1/3,keep);
-  if((r=opUp(target,'tough'))&&amount>opAt(r,[28,20])){
-   amount=opAt(r,[28,20]);opCount(target,'tough');opCue(target,'tough');
+  if((r=opUp(target,'tough'))&&amount>opAt(r,[24,16])){
+   amount=opAt(r,[24,16]);opCount(target,'tough');opCue(target,'tough');
    if(opEvolved(target,'aftershock')&&!(simClock<target.opShockwaveAt)){target.opShockwaveAt=simClock+4;opProc(target,'aftershock');opArmorBlast(target)}
   }
   return amount;
@@ -22563,7 +22746,7 @@ function opUpDamage(target,amount,by,wpn,head,blast,impact={},bullet=null){
   if(bullet?.opHot&&bullet.boom&&opEvolved(src,'encore'))target.opEncoreAt=simClock;
   if(bullet?.lastRound&&bullet.arm?.gold)target.opGoldAt=simClock;
   (target.opShots||={})[by]=simClock;
-  if(opUp(src,'link')&&!(src.opLink?.until>simClock)){
+  if(opUp(src,'link')&&!(src.opLink?.until>simClock&&src.opLink.ids.every(id=>opWho(id)?.alive))){
    const o=src.opTied;
    if(o&&o.id!==target.id&&simClock-o.at<2&&opWho(o.id)?.alive){
     const q=opWho(o.id);src.opLink={ids:[o.id,target.id],until:simClock+6};opCount(src,'link');opUfx('tie',q.x,q.y-14,{x2:target.x,y2:target.y-14});
@@ -22640,7 +22823,7 @@ function opUpDamage(target,amount,by,wpn,head,blast,impact={},bullet=null){
  if(blade){
   // Every melee hit pushes the reload on, so an empty gun is a reason to step in.
   src.opLoad=(src.opLoad||0)+.34;
-  if(l=opUp(src,'third')){
+  if((l=opUp(src,'third'))&&wpn!=='KICK'){
    // One step a swing, however many it hits.
    if(src.opCutAt!==simClock){src.opCuts=simClock-(src.opCutAt??-9)<2?(src.opCuts||0)%3+1:1;src.opCutAt=simClock}
    if(src.opCuts===3){
@@ -22650,7 +22833,7 @@ function opUpDamage(target,amount,by,wpn,head,blast,impact={},bullet=null){
   }
   if(src.opSwingAt!==simClock){ // healing is counted once a swing, however many it hits
    src.opSwingAt=simClock;
-   let n=(l=opUp(src,'sip'))?l*(src.opCuts===3&&opEvolved(src,'gorge')?3:1):0;
+   let n=(l=opUp(src,'sip'))?l*(src.opCuts===3&&src.opCutAt===simClock&&opEvolved(src,'gorge')?3:1):0;
    n+=opWinBack(src);
    if(n&&src.hp<getPlayerMaxHp(src)){opHeal(src,n);opCount(src,opUp(src,'sip')?'sip':'regain');opUfx('motes',target.x,target.y-14,{id:src.id,v:'heal',n:n>6?3:1})}
   }
@@ -22662,7 +22845,7 @@ function opUpDamage(target,amount,by,wpn,head,blast,impact={},bullet=null){
    emitEvent({t:'sfx',s:'e_blast',x:target.x});
   }
   if(opEvolved(src,'shatter')&&target.opChillUntil>simClock){
-   target.opChillUntil=0;opProc(src,'shatter',target);
+   target.opChillUntil=target.opChillLowUntil=0;opProc(src,'shatter',target);
    emitEvent({t:'burst',x:target.x,y:target.y-14,n:12,c:'#bfeaff',sp:170,sz:2,l:.3,g:240});
    const all=opEvolved(src,'absolute'),big=target.stunTimer>0&&opEvolved(src,'avalanche');if(all)opProc(src,'absolute',target);if(big)opProc(src,'avalanche',target);
    opRun.after.push({look:'frost',by,x:target.x,y:target.y-12,r:big?100:66,d:big?70:35,cause:'QUAKE',...(all&&{not:target,chill:opAt(opUp(src,'chill'),[.25,.4]),wound:opAt(opUp(src,'cut'),[8,13,18])})});
@@ -22687,7 +22870,7 @@ function opUpDamage(target,amount,by,wpn,head,blast,impact={},bullet=null){
   if(opUp(src,'hop')&&!(simClock-src.opHopAt<.5)){src.opHopAt=simClock;opZap(src,target,4,28,'BLADE WAVE')}
   if(opEvolved(src,'magnet')){opLoadGun(src);opProc(src,'magnet',target)}
  }
- if(type==='melee'&&src.opRiposteUntil>simClock&&(l=opUp(src,'riposte'))){
+ if(type==='melee'&&wpn!=='KICK'&&src.opRiposteUntil>simClock&&(l=opUp(src,'riposte'))){
   k+=opAt(l,[.8,1.4]);src.opRiposteUntil=0;
   if(opEvolved(src,'turn')){impact.push=245;opProc(src,'turn',target)}
   if(opEvolved(src,'sunder')){src.opLineAt=simClock;opProc(src,'sunder')}
@@ -22834,10 +23017,11 @@ function opTwistWon(r){
  if(r.hunted)emitEvent({t:'sfx',s:'return'});
 }
 function opTwistFor(r,w){
- if(w<4||w%3===0||w%3===2&&r.twistAt===w-1||w%3===1&&Math.random()<.5)return null;
+ const rand=r.daily?PXB.rng(r.daily*31+w):Math.random; // today's run brings the same waves to everybody
+ if(w<4||w%3===0||w%3===2&&r.twistAt===w-1||w%3===1&&rand()<.5)return null;
  // Every kind comes round before any returns.
  const fit=()=>(r.twists||[]).findIndex(k=>w>=OP_TWISTS[k][0]);
- if(fit()<0)r.twists=[...(r.twists||[]),...Object.keys(OP_TWISTS).filter(k=>k!==r.twistWas).sort(()=>Math.random()-.5)];
+ if(fit()<0)r.twists=[...(r.twists||[]),...Object.keys(OP_TWISTS).filter(k=>k!==r.twistWas).map(k=>[rand(),k]).sort((a,b)=>a[0]-b[0]).map(a=>a[1])];
  r.twistAt=w;
  return r.twistWas=r.twists.splice(fit(),1)[0];
 }
@@ -22869,6 +23053,8 @@ function opUpKill(target,by,cause,bullet){
  if(!p?.alive||p.isBot||!target.isBot||opRun.done)return;
  const id=causeWeapon(cause),type=/^(THROWN|BLASTED) /.test(cause)?'':WEAPONS[id]?.type;
  let l;
+ // The sword's own waves and shadows are cuts too: they must not take a cut's reward away.
+ const cut=type==='melee'||cause==='BLADE WAVE'&&target.opCutBy===simClock;
  p.opFrenzyUntil=simClock+3;p.opWind=true;
  if(!p.onGround&&opEvolved(p,'skydance')){p.opAirUsed=0;p.stamina=Math.min(100,p.stamina+30);opProc(p,'skydance')}
  if(p.opPrey?.id===target.id){
@@ -22879,7 +23065,8 @@ function opUpKill(target,by,cause,bullet){
  if((l=opUp(p,'orb')))opLeave('orb',p,target.x,target.y,6,opAt(l,[7,12]));
  if((l=opUp(p,'flag'))&&(p.opFlagN=(p.opFlagN||0)+1)>=opAt(l,[7,5])){p.opFlagN=0;opRaise(p,target.x,target.y)}
  if((l=opUp(p,'keg'))&&(p.opKegN=(p.opKegN||0)+1)>=opAt(l,[7,4])&&State.props.filter(q=>q.keg).length<3){
-  const at=[0,-28,28,-56,56].map(dx=>opFree(target.x+dx,target.y-12,22,target)).find(Boolean);
+  // Out of its own blast (78) when there is room: it must not stand between him and the next enemy.
+  const at=[0,-28,28,-56,56,-84,84].map(dx=>opFree(target.x+dx,target.y-12,22,target)).filter(Boolean).reduce((a,b)=>a&&Math.min(a.far,88)>=Math.min(b.far,88)?a:b,null);
   if(at){p.opKegN=0;State.props.push({id:nextEntityId++,kind:'barrel',keg:true,x:at.x,y:at.y,w:14,h:19,vx:0,vy:0,hp:BARREL_HP,fuse:0,lastDmgBy:null});opCount(p,'keg');opUfx('keg',at.x,at.y)}
  }
  if(l=opUp(p,'spree')){
@@ -22915,7 +23102,7 @@ function opUpKill(target,by,cause,bullet){
   if(ice&&opEvolved(p,'icefall')){opProc(p,'icefall',target);opRun.after.push({look:'frost',by,x:target.x,y:target.y-12,r:90,d:35,cause:'QUAKE',chill:opAt(opUp(p,'chill'),[.25,.4])})}
   if(opUp(p,'terror')){opUfx('terror',target.x,target.y-12,{r:130});for(const q of opBots(target.x,target.y-12,130,target))applyStun(q,1)}
  }
- if((l=opUp(p,'drink'))&&(type==='melee'||cause==='BLEED'||type==='gun')){
+ if((l=opUp(p,'drink'))&&(cut||cause==='BLEED'||type==='gun')){
   const hp=p.hp,full=opAt(l,[7,10,13]);opHeal(p,(type==='gun'&&!opEvolved(p,'mercy')?Math.ceil(full/2):full)*(id==='scythe'&&opEvolved(p,'feast')?1.5:1));
   if(p.hp>hp){
    opCount(p,'drink',p.hp-hp);opUfx('motes',target.x,target.y-14,{id:p.id,v:'heal',n:id==='scythe'&&opEvolved(p,'feast')?8:4});
@@ -22940,8 +23127,11 @@ function opUpKill(target,by,cause,bullet){
   opRun.after.push({by,x:target.x,y:target.y-12,r:56,d:opAt(l,[20,30,40]),again});
   if(again)opProc(p,'domino',target);
  }
- if(type==='melee'){
+ if(cut){
   if(p.hp<getPlayerMaxHp(p)){opHeal(p,OP_BLADE_HEAL);opUfx('motes',target.x,target.y-14,{id:p.id,v:'heal',n:2})}
+  if(type!=='melee')opLoadGun(p);
+ }
+ if(type==='melee'){
   if(opUp(p,'relay')){
    const q=opMates(p,2000).filter(q=>q.slots[0].weapon).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
    if(q){opLoadGun(q);opCount(p,'relay');opUfx('motes',target.x,target.y-14,{id:q.id,v:'ammo',n:3});if(opEvolved(p,'handoff')){q.opHot=Math.max(q.opHot||0,3);opProc(p,'handoff',q)}}
@@ -23132,8 +23322,9 @@ function opArmGift(a){
  const mines=opRun.mines;
  const mine={by:a.by,x:a.x,y:y-4,r:56,d:a.d,daze:a.daze||0,until:simClock+6,cause:'MINE BLAST'};
  const own=mines.filter(m=>m.by===a.by);
- // Replace an overlapping mine first. Two live mines per player at most.
- const replace=own.find(m=>Math.hypot(m.x-mine.x,m.y-mine.y)<32)||(own.length>=2&&own[0]);
+ // Replace an overlapping mine first, then the weakest. Two live mines per player at most, and a weak one never throws out a strong one.
+ const replace=own.find(m=>Math.hypot(m.x-mine.x,m.y-mine.y)<32)||(own.length>=2&&own.reduce((a,m)=>m.d<a.d?m:a));
+ if(replace&&replace.d>mine.d)return;
  if(replace)mines.splice(mines.indexOf(replace),1);
  mines.push(mine);opRun.send=0;
 }
@@ -23163,7 +23354,7 @@ function opUpTick(dt){
   }
   if(a.to){
    emitEvent({t:'burst',x:a.to.x,y:a.to.y-14,n:7,c:'#f2d89b',sp:150,sz:1,l:.22,g:60});
-   damagePlayer(a.to,a.d,0,0,a.by,a.cause||'SECOND SHOT');continue;
+   if(a.cut)a.to.opCutBy=simClock;damagePlayer(a.to,a.d,0,0,a.by,a.cause||'SECOND SHOT');continue;
   }
   if(a.shade!=null)opUfx('shade',a.x-Math.cos(a.shade)*24,a.y,{x2:a.x-Math.cos(a.shade)*12,y2:a.y+12-Math.sin(a.shade)*24,d:Math.cos(a.shade)<0?-1:1,id:a.by});
   else{
@@ -23176,6 +23367,7 @@ function opUpTick(dt){
   for(let i=0;i<(a.cluster||0);i++)opRun.after.push({by:a.by,x:a.x+(i-1)*46,y:a.y-(i%2?22:6),r:44,d:9,wait:.1+.07*i,cause:'BLAST ROUND'});
   let hits=0;
   for(const b of State.players)if(opGiftTarget(b,a)){
+   if(a.cut)b.opCutBy=simClock;
    if(damagePlayer(b,a.d,b.x<a.x?-90:90,-70,a.by,a.cause||'PARTING GIFT',false,true,0,true)){
     hits++;
     if(a.daze)applyStun(b,a.daze);
@@ -23194,6 +23386,7 @@ function opUpTick(dt){
  }
  for(const b of State.players){
   const w=b.opBleed;
+  if(b.isBot)opUnlayer(b);
   if(!w||!b.alive)continue;
   if((w.next-=dt)<=1e-8){w.next+=.5;damagePlayer(b,w.dps/2*(b.opChillUntil>simClock&&opEvolved(opWho(w.by),'rot')?2:1),0,0,w.by,'BLEED',false,false)}
   opBled(w,dt);
@@ -23469,8 +23662,10 @@ const PAD_NO_CARDS=['boot','bowl','plant','snap']; // kicks, and a reload tapped
 const OP_PLAIN=['loader','mag','quick','swift','lining']; // only numbers: never two of them in one offer
 function opCards(p,not=[],mod=opModWave(opRun.wave)){
  const own=opRun.up[p.id]||{},[gun,blade]=opRun.build[p.id].arms,out=[];
+ // Today's run deals the same cards to everyone who has made the same choices.
+ const rand=opRun.daily?PXB.rng(opRun.daily*7919+opRun.wave*131+opRun.build[p.id].cards.length*17+(opRun.rolls[p.id]||0)*3):Math.random;
  const squad=State.players.some(q=>!q.isBot&&q!==p);
- const pick=list=>list[Math.floor(Math.random()*list.length)];
+ const pick=list=>list[Math.floor(rand()*list.length)];
  const add=k=>{if(k&&out.length<3&&!out.includes(k)&&!not.includes(k))out.push(k)};
  if(mod){
   const steps=Object.keys(own).filter(k=>OP_MOD_OF[k]).length;
@@ -23478,25 +23673,25 @@ function opCards(p,not=[],mod=opModWave(opRun.wave)){
   if(mods)return mods;
  }
  const pool=Object.keys(OP_UPS).filter(k=>OP_UPS[k][0]!=='forge'&&opUp(p,k)<OP_UPS[k][1]&&!not.includes(k)&&(k!=='riposte'||blade==='katana')&&!(TouchPad.on&&p.id===State.myId&&PAD_NO_CARDS.includes(k))&&(!opTeamUp(k)||squad)&&
-  (k!=='amp'||Object.keys(own).some(o=>o!=='amp'&&OP_NUMBERS.test(OP_UPS[o][3](1)[0])))&&(k!=='share'||OP_HEALS.some(o=>own[o])));
+  (k!=='amp'||Object.keys(own).some(o=>!/^(amp|drone|slam)$/.test(o)&&OP_NUMBERS.test(OP_UPS[o][3](1)[0])))&&(k!=='share'||OP_HEALS.some(o=>own[o])));
  const open=()=>pool.filter(k=>!out.includes(k)&&!(OP_PLAIN.includes(k)&&out.some(o=>OP_PLAIN.includes(o))));
  const fresh=()=>open().filter(k=>!own[k]);
  const half=fresh().filter(k=>opWould(own,k).length),great=half.filter(k=>opWould(own,k).some(opGreat));
  // On this machine the book is known: two times in three, a combo its owner has never made comes first.
- const known=p.id===State.myId&&!IS_HEADLESS_SERVER?endlessBook().evos:[],pair=list=>{const fresh=list.filter(k=>opWould(own,k).some(c=>!known.includes(c)));return pick(fresh.length&&Math.random()<.67?fresh:list)};
+ const known=p.id===State.myId&&!IS_HEADLESS_SERVER?endlessBook().evos:[],pair=list=>{const fresh=list.filter(k=>opWould(own,k).some(c=>!known.includes(c)));return pick(fresh.length&&rand()<.67?fresh:list)};
  // The first card teaches the pair: something that ties the gun to the blade. The next slot already fits the chosen way.
  const early=opRun.wave<3;
  if(early)add(pick(['hot','follow','third','switchup','primer','sip','regain','cut','drink','charge','frenzy','finisher'].filter(k=>pool.includes(k))));
- else if(great.length&&Math.random()<.6)add(pair(great));
- else if(half.length&&Math.random()<.75)add(pair(half));
+ else if(great.length&&rand()<.6)add(pair(great));
+ else if(half.length&&rand()<.75)add(pair(half));
  else add(pick(open().filter(k=>own[k])));
  if(early&&half.length)add(pair(half.filter(k=>!out.includes(k))));
  add(pick(fresh().filter(k=>OP_UPS[k][0]!==OP_UPS[out[0]]?.[0]))||pick(fresh()));
  // Nobody should reach wave 3 without a way to win health back.
- if(!early&&!OP_HEALS.some(k=>own[k])&&(opRun.wave===3||Math.random()<.5))add(pick(OP_HEALS.filter(k=>pool.includes(k))));
+ if(!early&&!OP_HEALS.some(k=>own[k])&&(opRun.wave===3||rand()<.5))add(pick(OP_HEALS.filter(k=>pool.includes(k))));
  if(p.alive&&p.hp<getPlayerMaxHp(p)*.45)add('heal');
  // The pool is wide: half the time the last slot goes to a card already owned, or to the missing half of a combo.
- if(out.length<3&&Math.random()<.5)add(pick(open().filter(k=>own[k]||half.includes(k))));
+ if(out.length<3&&rand()<.5)add(pick(open().filter(k=>own[k]||half.includes(k))));
  while(out.length<3){const k=pick(open());if(!k)break;add(k)}
  while(out.length<3)out.push('heal');
  return out;
@@ -26156,7 +26351,9 @@ function opAudio(v,old) {
   else if(v.w>old.w){
    AudioEngine.play('wave',null,.56);
    if(v.cmd)AudioEngine.play('e_cmd');
-   if(getEndlessBest()>2&&v.w===getEndlessBest()+1)AudioEngine.play('e_record');
+   const best=getEndlessBest();
+   if(best>2&&v.w===best+1){AudioEngine.play('e_record');opToast(opText('NEW RECORD · WAVE ','KỶ LỤC MỚI · ĐỢT ')+v.w)}
+   else if(best>2&&v.w===best)opToast(opText('Clear this wave for a new record','Qua đợt này là phá kỷ lục'));
   }else if(foes(v)===1&&foes(old)>1)AudioEngine.play('e_last');
   if(v.live?.[mine]?.sh&&old.live?.[mine]&&!old.live[mine].sh&&!v.prep)AudioEngine.play('e_ready');
   if(v.respawn&&Object.keys(v.respawn).some(id=>id!==String(mine)&&!old.respawn?.[id]))AudioEngine.play('e_down');
@@ -26223,6 +26420,16 @@ function opLabel(v){
 }
 // Playing alone, every loss on a mission gives more health and a slower boss for the next try, until it is won.
 const opFails={};
+/* Survival eases off after runs that end early, and stops once wave 6 is cleared: 12% less damage for each short run in a row, three at most.
+   Alone only, and never in today's run, where everyone plays by the same rules. */
+const EASE_KEY='ravox.endless.ease';
+let survivalEase=0;
+if(!IS_HEADLESS_SERVER)try{survivalEase=Math.max(0,Math.min(3,Number(localStorage.getItem(EASE_KEY))|0))}catch{}
+function settleEase(w){
+ survivalEase=w<=3?Math.min(3,survivalEase+1):w>6?0:survivalEase;
+ try{localStorage.setItem(EASE_KEY,String(survivalEase))}catch{}
+}
+const survivalMercy=p=>survivalEase&&State.op===OP_ENDLESS&&isLocalOp()&&p.id===State.myId&&!opRun?.daily?1-.12*survivalEase:1;
 const opAid=()=>isLocalOp()&&State.op!==OP_ENDLESS?55*Math.min(4,(opFails[State.op]||0)+(TouchPad.on?1:0)):0;
 const opMercy=()=>1+opAid()/550;
 function opFinish(win){
@@ -26259,7 +26466,7 @@ function opComplete(){
   if(!r.debugUsed)setEndlessBest(w);
   const best=r.debugUsed?getEndlessBest():Math.max(w,getEndlessBest());
   const bossLeft=r.boss?.some(b=>b.dead==null)?Math.ceil(100*r.boss.reduce((s,b)=>s+(b.dead==null?Math.max(0,b.hp):0),0)/r.boss.reduce((s,b)=>s+b.max,0)):0;
-  endMatch('SURVIVAL OVER','WAVE '+w+' / BEST '+best,{k:'operation',p:{win:false,n:OP_ENDLESS,w,best,squad,chain:r.bestChain||0,chainAt:r.bestChainAt||0,time:Math.round(State.fightTime),bossLeft,debugUsed:r.debugUsed}});
+  endMatch('SURVIVAL OVER','WAVE '+w+' / BEST '+best,{k:'operation',p:{win:false,n:OP_ENDLESS,w,best,squad,chain:r.bestChain||0,chainAt:r.bestChainAt||0,time:Math.round(State.fightTime),bossLeft,debugUsed:r.debugUsed,daily:r.daily||0}});
   return;
  }
  const left=r.kind==='boss'?Math.ceil(100*r.boss.reduce((a,q)=>a+(q.dead==null?Math.max(0,q.hp):0),0)/r.boss.reduce((a,q)=>a+q.max,0)):0;
@@ -29400,7 +29607,7 @@ function drawOpZoneDecks(){
 }
 // Endless, behind the fighters: what lies on the floor, explosions and everything the cards do.
 function opDrawUnder(v){
- if(v.draft&&upBooms.size<3)upBoomArt([20,27,35].find(R=>!upBooms.has(R))); // one size a frame, while the cards are up
+ if(upBooms.size<3)upBoomArt([20,27,35].find(R=>!upBooms.has(R))); // one size a frame, before anything can blow up
  if(!v.draft){
   for(const [x,y,seconds] of v.mines||[])upMine(x,y,seconds);
   for(const f of v.field||[])upField(...f);
@@ -30909,10 +31116,12 @@ function westDress(on) {
     }
   });
 }
+let westWas = true; // `remove` writes the class even when nothing changes, and that restyles the page
 function westFrame(dt) {
   const on = inWest() && (State.screen === 'playing' || State.screen === 'matchover');
   if (!IS_HEADLESS_SERVER) document.body.classList.toggle('west', on);
-  if (!on) document.body.classList.remove('west-drill', 'west-last');
+  if (!on && westWas) document.body.classList.remove('west-drill', 'west-last');
+  westWas = on;
   if (!on || State.roundPhase === 'countdown') westUnpin();
   if (!on) { if (State.players[0]?.homeSlot !== undefined) westDress(false); return; }
   westDress(true);
@@ -31555,6 +31764,7 @@ function handleEventLocal(ev, bullet = null) {
     }
     case 'kill':
       addKillFeed(I18N.formatKill(ev), ev);
+      if (ev.by && ev.by === State.myId) Feel.kill();
       if (ev.victimId && ev.victimId === State.myId) { HUD.lastKO = ev; HUD.koAt = simClock; }
       break;
   }
@@ -31655,7 +31865,7 @@ const Intro = {
       if (me.x >= TUT_CHECKPOINTS[0].x + 28) this.moved = true;
       if (!this.moved) { keys = ['right']; text = opText('Move right', 'Đi sang phải'); }
       else if (me.x < 436) { keys = ['right', 'spaceJump']; text = opText('Jump over the crate', 'Nhảy qua thùng'); }
-      else { keys = ['attack']; text = TouchPad.on ? opText('Hold to shoot. Drag it to aim yourself', 'Giữ để bắn. Kéo nút để tự ngắm') : opText('Aim with the mouse and fire', 'Ngắm bằng chuột và bắn'); this.cue = [target.x, target.y - 40]; }
+      else { keys = ['attack']; text = TouchPad.on ? opText('Hold: it aims for you. Drag: aim yourself', 'Giữ để bắn, máy tự ngắm. Kéo để ngắm tay') : opText('Aim with the mouse and fire', 'Ngắm bằng chuột và bắn'); this.cue = [target.x, target.y - 40]; }
       if (me.x < 436) target.hp = 60;
     } else if (this.stage === 1) {
       if (this.slideStep === 'dodge' && me.slideTimer > 0) this.slideStep = 'sliding';
@@ -33100,9 +33310,11 @@ function checkPerfectDodge(p, b, px, py) {
 }
 
 function applyStun(target, duration) {
+  if (State.op === OP_ENDLESS && target.boss !== undefined && simClock < target.opStunAt) return false; // cards stun a boss now and then, never for good
   const remaining = MAX_STUN_CHAIN - (target.stunChainDur || 0);
   if (target.stunImmuneTimer > 0 || remaining <= 0.02) return false;
   target.stunTimer = Math.max(target.stunTimer, Math.min(duration, remaining));
+  if (State.op === OP_ENDLESS && target.boss !== undefined) target.opStunAt = simClock + 4;
   return true;
 }
 
@@ -33111,6 +33323,7 @@ function damagePlayer(target, amount, kbX, kbY, attackerId, weaponName, isHeadsh
   if (target.iFrames > 0) return;
   if (opGodActive(target)) return;
   if (attackerId !== target.id && touchEase(target)) amount *= .75;
+  if (survivalEase) amount *= survivalMercy(target);
   if (inFree() && westFree.hp && !target.isBot) amount = Math.min(amount, target.hp - 1); // free practice: he feels it, he does not fall
   if (isFriendly(attackerId,target)&&!(State.op&&target.team==='red'&&blast))return;
   if(State.op&&!target.isBot&&opBossRow(attackerId)?.look===0&&/^(CHARGE|AXE THROW|EXECUTION|SHOCKWAVE|AXE)$/.test(weaponName))amount*=1.2;
@@ -33138,7 +33351,7 @@ function damagePlayer(target, amount, kbX, kbY, attackerId, weaponName, isHeadsh
 
   let breaker;
   if(State.op===OP_ENDLESS){
-    const impact={};
+    const impact={chip:nonLethal};
     amount=opUpDamage(target,amount,attackerId,weaponName,isHeadshot,blast,impact,bullet);
     if(impact.breaker){breaker=impact.breaker;stunDur=Math.max(stunDur,.32)}
     if(impact.stun)stunDur=Math.max(stunDur,impact.stun);
@@ -33170,7 +33383,7 @@ function damagePlayer(target, amount, kbX, kbY, attackerId, weaponName, isHeadsh
     armorHit = armorLoss > 0;
   }
   const armorBroken = armorHit && target.armor === 0;
-  if(State.op===OP_ENDLESS&&!target.isBot&&(armorHit||remDmg>0))opBreakClean(target);
+  if(State.op===OP_ENDLESS&&!target.isBot&&!nonLethal&&(armorHit||remDmg>0))opBreakClean(target);
   if(State.op&&remDmg>0)target.hurt=true;
   if(remDmg>0&&attackerId&&attackerId!==target.id&&opUp(target,'regain')){
     target.opLost=(target.opLostUntil>simClock?target.opLost:0)+Math.min(remDmg,target.hp)*opAt(opUp(target,'regain'),[.15,.25,.35])*(opEvolved(target,'comeback')&&target.hp<getPlayerMaxHp(target)/2?2:1);
@@ -33522,6 +33735,7 @@ function killPlayer(target, attackerId, cause, shotgunHeadshot=false, blast=fals
                 ? { t: 'kill', k: 'self', p: { victim: target.name, cause }, msg: `${target.name} [${cause}] self` }
                 : { t: 'kill', k: 'fall', p: { victim: target.name }, msg: `${target.name} fell off the arena!` })));
   killEv.victimId = target.id;
+  if (killerName && !isFriendly(kid, target)) killEv.by = kid;
   if(State.op===OP_ENDLESS&&target.isBot&&!target.commander&&target.boss==null&&killerName)killEv.mobBy=kid;
   emitEvent(killEv);
   checkRoundEnd(target,attackerId,cause,bullet);
@@ -42822,12 +43036,14 @@ function drawMatchStats(payload,lost){
   if(row && !State.rule){
     const [ko,deaths,shots,hits,heads,damage,gun,gunKo]=row,grid=add('div','cells','');
     const cell=(label,value)=>{const c=add('div','cell','',grid);add('b','',value,c);add('small','',label,c)};
-    cell(opText('KOs','Hạ gục'),ko);
-    cell(opText('Times down','Bị hạ'),deaths);
+    if(!State.quickDuel){
+      cell(opText('KOs','Hạ gục'),ko);
+      cell(opText('Times down','Bị hạ'),deaths);
+    }
     cell(opText('Accuracy','Chính xác'),shots?Math.min(100,Math.round(hits/shots*100))+'%':'—');
     cell(opText('Headshot KOs','Hạ bằng headshot'),heads);
     cell(opText('Damage','Sát thương'),damage);
-    cell(opText('Time','Thời gian'),Math.floor(st.time/60)+':'+String(st.time%60).padStart(2,'0'));
+    if(!State.quickDuel)cell(opText('Time','Thời gian'),Math.floor(st.time/60)+':'+String(st.time%60).padStart(2,'0'));
     if(gun){
       const line=add('div','best',''),icon=document.createElement('canvas'),id=causeWeapon(gun);
       icon.width=26;icon.height=12;
@@ -42836,23 +43052,14 @@ function drawMatchStats(payload,lost){
       add('span','',gun+' · '+gunKo+' KO',line);
     }
   }
-  // Progress towards the next skin, so every match leaves something behind.
   if(inWest()){
     const line=add('div','goal',''),s=westSave,next=[25,75,125,200].find(n=>n>s.rep);
     add('span','',westRank()+' · $'+s.cash,line);
     add('small','',opText('Reputation ','Danh tiếng ')+s.rep+(next?' / '+next:''),line);
     add('i','bar','',line).style.setProperty('--p',(next?s.rep/next*100:100)+'%');
-  }else if(State.role!=='tutorial' && !payload.career){
-    const goal=!skinEarned(4)?[4,profile.kills,100]:!skinEarned(6)?[6,profile.pvp,10]:!skinEarned(5)?[5,0,0]:null;
-    if(goal){
-      const [i,have,need]=goal,line=add('div','goal','');
-      add('span','',opText('Next skin','Trang phục kế tiếp')+' · '+(SLOTS[i].name||OP_SKINS[i-4][0]),line);
-      add('small','',skinGoal(i),line);
-      if(need){const bar=add('i','bar','',line);bar.style.setProperty('--p',Math.min(100,have/need*100)+'%')}
-    }
   }
   const tip=document.getElementById('win-tutorial');
-  tip.hidden=!(lost && !inWest() && !tutorialDone() && State.role==='host' && State.roomCode==='LOCAL');
+  tip.hidden=!(lost && !inWest() && State.op!==OP_ENDLESS && !tutorialDone() && State.role==='host' && State.roomCode==='LOCAL');
   tip.textContent=opText('LEARN THE MOVES','HỌC CÁC ĐÒN');
 }
 function sendResults() {
@@ -43808,12 +44015,22 @@ function drawCrosshair(me) {
     cx = Math.round(Math.max(8, Math.min(W - 8, (burst.x - Cam.x) * Cam.zoom + W / 2)));
     cy = Math.round(Math.max(8, Math.min(H - 8, (burst.y - Cam.y) * Cam.zoom + H / 2)));
   }
+  let close = 0;
+  if (TouchPad.on && !inWest()) {
+    const at = TouchPad.mark ||= { x: cx, y: cy, t: 0, q: null, since: 0 }, now = performance.now(), gap = now - at.t, q = TouchPad.foe?.q || null;
+    if (gap > 200 || TouchPad.trigger?.drag || lob || burst) { at.x = cx; at.y = cy; }
+    else { const k = 1 - Math.exp(-gap / 32); at.x += (cx - at.x) * k; at.y += (cy - at.y) * k; }
+    at.t = now;
+    if (q !== at.q) { at.q = q; at.since = now; }
+    if (q && !lob) close = Math.round(7 * Math.max(0, 1 - (now - at.since) / 150) ** 2);
+    cx = Math.round(at.x); cy = Math.round(at.y);
+  }
   const wDef = aliveMe ? WEAPONS[me.weapon] : null;
   const isMelee = !!(wDef && wDef.type === 'melee');
   const isEmptyMelee = !!(isMelee && wDef.ammo > 0 && me.ammo <= 0);
   const isEmptyGun = !!(wDef && (wDef.type === 'gun' || wDef.type === 'rocket') && wDef.ammo > 0 && me.ammo <= 0);
   const precision = !!(aliveMe && !isMelee && !isEmptyGun && me.weapon === 'sniper');
-  const g = Math.round((precision ? 2 : 3) + crosshairBloom * 9);
+  const g = Math.round((precision ? 2 : 3) + crosshairBloom * 9) + close;
   const shadow = 'rgba(10, 12, 17, 0.78)';
   let block = null;
   if (wDef && wDef.type === 'gun' && !isEmptyGun) {
@@ -49240,6 +49457,7 @@ function setStartStep(n) {
   startStep = n;
   try { localStorage.setItem('sf_start', String(n)); } catch {}
   syncQuickSub();
+  Career.syncMenu();
 }
 // What each guided match asks for, and how its bot plays.
 const LESSON_GOALS = [[], [], ['pickup', 'cover', 'kick'], ['crate', 'bounce']];
@@ -49325,7 +49543,6 @@ function syncNewcomer() {
   Career.syncMenu();
   const tag = document.getElementById('tut-tag'), done = tutorialDone();
   if (!tag) return;
-  document.getElementById('btn-tutorial').classList.toggle('new', !done && startStep < 4 && !localStorage.getItem('sf_tut_seen'));
   tag.className = done ? 'done' : '';
   tag.innerHTML = done ? tutorialCheck() : tutBays ? tutBays.toString(2).replaceAll('0', '').length + '/' + (TUT_ROOMS.length-1) : '';
 }
@@ -49457,7 +49674,8 @@ const Hints = {
     this.el.classList.toggle('hot', hot);
     if (Intro.on) return;
     if (!Input._rect) Input.updateRect();
-    const r = Input._rect, zoom = this.el.currentCSSZoom || parseFloat(document.documentElement.style.getPropertyValue('--zoom')) || 1;
+    if (this.zoomAt !== key + innerWidth) { this.zoomAt = key + innerWidth; this.zoom = this.el.currentCSSZoom || parseFloat(document.documentElement.style.getPropertyValue('--zoom')) || 1; } // reading it restyles the page
+    const r = Input._rect, zoom = this.zoom;
     const x = r.left + ((me.rx - Cam.x) * Cam.zoom + W / 2) * r.width / W, y = r.top + ((me.ry + 9 - Cam.y) * Cam.zoom + H / 2) * r.height / H;
     const half = this.wide / 2 + 4, room = innerWidth / zoom, tall = innerHeight / zoom;
     const row=y/zoom>tall-46?y/zoom-((96*Cam.zoom*r.height/H)/zoom)-18:y/zoom;
@@ -49816,22 +50034,39 @@ function opNextTry(run,build,own,book){
  const w=build.arms.find(w=>endlessGoal(w,endlessMarks(w,book)));
  return w?[pre(w)+endlessGoal(w,endlessMarks(w,book)),'']:null;
 }
+// A line for friends: same day, same map, same weapons, how far did you get?
+async function shareDaily(run,button){
+ const d=dailyPlan(run.daily),day=new Date(run.daily*864e5),link=/^https?:$/.test(location.protocol)?'\n'+location.origin+location.pathname:'';
+ const text='RAVOX · '+opText("Today's run ",'Ván hôm nay ')+day.getUTCDate()+'/'+(day.getUTCMonth()+1)+'\n'+MAPS[d.map].name.toUpperCase()+' · '+dailyArms(d)+'\n'+
+  Array.from({length:Math.min(20,run.w)},(_,i)=>opBossWave(i+1)?'🟨':'🟥').join('')+' '+opText('wave ','đợt ')+run.w+link;
+ try{
+  if(TouchPad.on&&navigator.share)await navigator.share({text});
+  else{await navigator.clipboard.writeText(text);button.textContent=opText('COPIED','ĐÃ CHÉP')}
+ }catch(e){if(e?.name!=='AbortError')opToast(opText('Could not copy','Không chép được'))}
+}
+// Writes a finished run into the book once. What is new stays on the payload: the sheet is redrawn on a language change.
+function settleEndless(run){
+ const build=run.squad?.find(row=>row.id===State.myId)?.build;
+ if(!build?.arms?.length||run.fresh)return;
+ const {arms,cards,evolved}=build,book=endlessBook();
+ run.fresh=run.debugUsed?[]:evolved.filter(k=>!book.evos.includes(k));
+ if(run.debugUsed)return;
+ const old=arms.map(w=>endlessMarks(w,book));
+ for(const w of arms){
+  book.best[w]=Math.max(book.best[w]||0,run.w);
+  if((build.stats?.['feat_'+w]||0)>=OP_FEATS[w][1]&&!book.feats.includes(w))book.feats.push(w);
+ }
+ run.marks=arms.map((w,i)=>endlessMarks(w,book)&~old[i]);
+ book.evos.push(...run.fresh);
+ book.mods.push(...new Set(cards.filter(k=>OP_MOD_OF[k]&&!book.mods.includes(k))));saveEndlessBook(book);
+ Career.stars(endlessStars(book));
+ if(run.daily)settleDaily(run);else if(isLocalOp())settleEase(run.w);
+}
 function drawEndlessBuild(box,run){
  const build=run.squad?.find(row=>row.id===State.myId)?.build;
  if(!build?.arms?.length)return;
+ settleEndless(run);
  const {arms,cards,evolved}=build,book=endlessBook();
- // Kept on the payload: the screen redraws on a language change.
- run.fresh??=run.debugUsed?[]:evolved.filter(k=>!book.evos.includes(k));
- if(!run.debugUsed){
-  const old=arms.map(w=>endlessMarks(w,book));
-  for(const w of arms){
-   book.best[w]=Math.max(book.best[w]||0,run.w);
-   if((build.stats?.['feat_'+w]||0)>=OP_FEATS[w][1]&&!book.feats.includes(w))book.feats.push(w);
-  }
-  run.marks??=arms.map((w,i)=>endlessMarks(w,book)&~old[i]);
-  book.evos.push(...run.fresh.filter(k=>!book.evos.includes(k)));
-  book.mods.push(...new Set(cards.filter(k=>OP_MOD_OF[k]&&!book.mods.includes(k))));saveEndlessBook(book);
- }
  const pane=document.createElement('div');pane.className='op-build';
  const line=(tag,text,cls='')=>{const el=document.createElement(tag);el.textContent=text;el.className=cls;pane.appendChild(el);return el};
  const levels=new Map();
@@ -49873,6 +50108,13 @@ function opReplayPair(payload){
   const arms=payload.p.squad?.find(row=>row.id===State.myId)?.build?.arms;
   if(OP_GUNS.includes(arms?.[0])&&OP_BLADES.includes(arms[1]))return arms;
 }
+let overAt=0; // a reload pressed in the last exchange must not skip the result
+// The button that goes straight on. Rooms wait for each other, so only a local match has one.
+function playOnButton(){
+  if(State.role!=='host'||State.roomCode!=='LOCAL')return null;
+  const next=document.getElementById('quick-next'),again=document.getElementById('btn-rematch');
+  return !next.hidden?next:again.style.display!=='none'?again:null;
+}
 function renderMatchOverUI(payload) {
   if (IS_HEADLESS_SERVER) return;
   const isEndlessOp = payload.k === 'operation' && payload.p?.n === OP_ENDLESS;
@@ -49884,7 +50126,7 @@ function renderMatchOverUI(payload) {
   const fmt = payload.k==='operation'
     ? (isEndlessOp
         ? { title: payload.p.bossLeft?opText('BOSS AT ','TRÙM CÒN ')+payload.p.bossLeft+'%':opText('SURVIVAL OVER','KẾT THÚC'),
-            sub: opText('WAVE ','ĐỢT ')+(payload.p.w||1)+'  /  '+(payload.record?opText('NEW RECORD','KỶ LỤC MỚI'):opText('BEST ','KỶ LỤC ')+Math.max(getEndlessBest(),payload.p.debugUsed?0:payload.p.w||0))+
+            sub: opText('WAVE ','ĐỢT ')+(payload.p.w||1)+'  /  '+(payload.p.dayBest?opText('TODAY ','HÔM NAY ')+payload.p.dayBest+'  /  ':'')+(payload.record?opText('NEW RECORD','KỶ LỤC MỚI'):opText('BEST ','KỶ LỤC ')+Math.max(getEndlessBest(),payload.p.debugUsed?0:payload.p.w||0))+
               (payload.p.chain>1?opText('  /  BEST CHAIN ','  /  CHUỖI DÀI NHẤT ')+payload.p.chain:'') }
         : { title: payload.p.win?opText('MISSION CLEAR','THÀNH CÔNG'):opText('MISSION FAILED','THẤT BẠI'), sub: opDef(payload.p.n)[0] })
     : I18N.formatMatchOver(payload);
@@ -49908,7 +50150,7 @@ function renderMatchOverUI(payload) {
     payload.p.scores.length === 2 && Number.isInteger(payload.p.n) && payload.p.n > 0 && payload.p.n <= 10;
   scores.classList.toggle('versus',versus);
   document.getElementById('result-mode').textContent = State.quickDuel ? I18N.t('quickTitle') :
-    payload.k === 'operation' ? I18N.t('opHomeTitle') : State.role === 'tutorial' ? I18N.t('btnTutorial') :
+    isEndlessOp ? 'SURVIVAL'+(payload.p.daily?opText(" · TODAY'S RUN",' · VÁN HÔM NAY'):'') : payload.k === 'operation' ? I18N.t('opHomeTitle') : State.role === 'tutorial' ? I18N.t('btnTutorial') :
     opText('MATCH RESULT','KẾT QUẢ TRẬN ĐẤU');
   if (payload.k === 'player' && Array.isArray(payload.p?.scores)) {
     for (const row of payload.p.scores.slice(0, 4).sort((a,b) => b.wins - a.wins)) {
@@ -49970,12 +50212,16 @@ function renderMatchOverUI(payload) {
     }
   }
   document.getElementById('win-exit').hidden = State.role === 'tutorial';
+  const share = document.getElementById('win-share');
+  share.hidden = !(isEndlessOp && payload.p.daily);
+  share.textContent = opText('SHARE','CHIA SẺ');
+  share.onclick = () => { AudioEngine.play('ui_click'); shareDaily(payload.p, share); };
   const next = document.getElementById('quick-next');
   next.hidden = true;
   const pair=opReplayPair(payload);
   if(pair){
     next.hidden=false;
-    next.textContent=(TouchPad.on?opText('RETRY · ','CHƠI LẠI · '):opText('RETRY (R) · ','CHƠI LẠI (R) · '))+pair.map(k=>WEAPONS[k].name).join(' + ');
+    next.textContent=opText('RETRY · ','CHƠI LẠI · ')+pair.map(k=>WEAPONS[k].name).join(' + ');
   }
   if (payload.k === 'operation' && payload.p?.win && opAfter(payload.p.n) && isLobbyMaster()) {
     next.hidden = false;
@@ -50042,9 +50288,10 @@ function renderMatchOverUI(payload) {
     btnLobby.style.display = 'none';
   } else {
     btnLobby.style.display = 'block';
-    btnLobby.textContent = westSolo ? opText('CHOOSE A FOE', 'BẢNG TRUY NÃ') : isTutorial ? I18N.t('btnBackMenu') : (isSoloLocalOp ? I18N.t('opHomeTitle') : (isHostOrSolo ? I18N.t('btnBackLobby') : I18N.t('btnWaitHost')));
+    btnLobby.textContent = westSolo ? opText('CHOOSE A FOE', 'BẢNG TRUY NÃ') : isTutorial ? I18N.t('btnBackMenu') : (isSoloLocalOp ? (isEndlessOp ? opText('CHOOSE A MAP','CHỌN MAP') : I18N.t('opHomeTitle')) : (isHostOrSolo ? I18N.t('btnBackLobby') : I18N.t('btnWaitHost')));
     btnLobby.disabled = !isHostOrSolo;
   }
+  if (!TouchPad.on && playOnButton()) playOnButton().textContent += ' (R)';
 }
 
 function showMatchOver(title, sub, meta = null) {
@@ -50056,9 +50303,12 @@ function showMatchOver(title, sub, meta = null) {
     ? (payload.p.scores?.some(row => row.id === State.myId && row.wins === payload.p.n) ?? me?.wins >= WINS_NEEDED)
     : payload.k === 'team_' + me?.team || State.role === 'tutorial';
   westSettleMatch(payload,!!won);
+  if (State.quickDuel && won) Career.step('first');
   if (State.quickDuel && !duelLesson) settleDuel(!!won);
+  if (payload.k === 'operation' && payload.p?.n === OP_ENDLESS) settleEndless(payload.p);
   if (State.quickDuel && duelLesson && startStep === duelLesson) setStartStep(startStep + 1);
   Career.finish(payload, !!won);
+  overAt = performance.now();
   renderMatchOverUI(payload);
   setScreen('matchover');
   AudioEngine.play(won ? 'victory' : 'defeat');
@@ -52954,10 +53204,12 @@ function syncSkinCards() {
     card.title=skinGoal(idx);
   });
 }
+// Two walls of outfits nobody has opened yet: each is drawn when it first comes into view.
+const cardSight = IS_HEADLESS_SERVER ? null : new IntersectionObserver(seen => { for (const e of seen) if (e.isIntersecting) { cardSight.unobserve(e.target); drawSkinPreview(e.target, parseInt(e.target.closest('.skin-card').dataset.skin, 10)); } });
 skinCards.forEach(card => {
   const idx = parseInt(card.dataset.skin, 10);
   const cv = card.querySelector('.skin-preview');
-  if (cv) drawSkinPreview(cv, idx);
+  if (cv) cardSight.observe(cv);
   card.addEventListener('click', () => {
     AudioEngine.init();
     AudioEngine.play('ui_click');
@@ -53730,10 +53982,7 @@ document.getElementById('quick-next').addEventListener('click', () => {
   if(State.screen==='matchover'&&pair){
     AudioEngine.play('ui_click');
     startHostMatch();
-    if(State.screen==='playing'&&opRun?.draft){
-      const p=State.players[0];
-      opTake(p,pair[0]);opTake(p,pair[1]);delete opRun.draft[p.id];
-    }
+    armSurvival(pair[0],pair[1],result.p.daily);
     return;
   }
   if (State.screen === 'matchover' && opCanRetryBoss(result)) {
@@ -53838,7 +54087,6 @@ document.getElementById('btn-solo').addEventListener('click', () => {
   SoloMenu.syncUI();
 });
 document.getElementById('btn-tutorial').addEventListener('click', () => {
-  try { localStorage.setItem('sf_tut_seen', '1'); } catch {}
   syncNewcomer();
   AudioEngine.play('ui_click');
   Tutorial.start(TUT_ROOMS.slice(1).findIndex((_, i) => !(tutBays & 1 << i)) + 1 || 1);
@@ -54882,6 +55130,7 @@ function wireSaveButtons(d){
    profile=next;opResults=won;opLast=null;State.mySkin=profile.skin;saveProfile();saveResults();
    setEndlessBest(best(extra.endlessBest));
    if(extra.endlessBook)saveEndlessBook(parseEndlessBook(extra.endlessBook));
+   Career.stars(endlessStars(endlessBook()),false);
    if(best(extra.duelBest)>duelBest){duelBest=best(extra.duelBest);try{localStorage.setItem('sf_duel_best',String(duelBest))}catch{}syncQuickSub()}
    opHome();Career.syncMenu();Career.armory();
    d.querySelector('#op-feedback').textContent=t('Save loaded','Đã nhập save');
@@ -55032,20 +55281,24 @@ function startWest(i, drill = false) {
 const FUN_THUMBS={
  west:'data:image/png;base64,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',
 };
-// SPECIAL MODES: Endless and Showdown on one page, laid out like the missions. The second row picks
-// the map of an Endless run or the opponent of a duel.
-const FUN_MODES = ['endless', 'west'];
-function funLast() { try { const m = localStorage.getItem('sf_fun'); return FUN_MODES.includes(m) ? m : 'endless'; } catch { return 'endless'; } }
+// Survival and Showdown share one page frame. Its row picks the map of a run or the opponent of a duel.
+function syncSurvivalMenu() {
+  const best = getEndlessBest(), today = dailyBest(), d = dailyPlan();
+  document.getElementById('fun-tag').textContent = best ? opText('WAVE ', 'ĐỢT ') + best : '';
+  document.getElementById('fun-sub').textContent = !best ? opText('Hold off wave after wave, build combos', 'Chặn từng đợt địch, ghép thẻ thành combo') :
+    opText('Today: ', 'Hôm nay: ') + (today ? opText('wave ', 'đợt ') + today + ' · ' : '') + MAPS[d.map].name.toUpperCase() + ', ' + dailyArms(d);
+  document.getElementById('west-tag').textContent = westSave.won ? westSave.won + '/5' : '';
+}
 // The Survival book. A combo nobody made yet shows one of its cards and the school of the rest.
 function endlessPage() {
   const d = document.getElementById('op-dialog'), t = opText, book = endlessBook(), name = k => t(...OP_UPS[k][2]);
   const icon = k => opIcon(OP_ICONS[OP_MOD_OF[k] ? OP_MODS[OP_MOD_OF[k]][k][5] : k]), arms = k => opEvoParts(k).map(c => OP_MOD_OF[c]).find(Boolean);
   const all = Object.keys(OP_EVOS), known = k => book.evos.includes(k);
   const groups = [[t('Great combos', 'Đại combo'), all.filter(opGreat)], [t('For one weapon', 'Riêng từng vũ khí'), all.filter(k => !opGreat(k) && arms(k))], [t('For every weapon', 'Mọi vũ khí'), all.filter(k => !opGreat(k) && !arms(k))]];
-  const marks = Object.keys(OP_ARMS).reduce((n, w) => n + [1, 2, 4].filter(m => endlessMarks(w, book) & m).length, 0);
+  const marks = endlessStars(book), prize = CONTRACTS.find(c => c.star && marks < c.goal);
   d.classList.add('book');
   d.innerHTML = '<div class="op-head"><b>SURVIVAL / ' + t('BOOK', 'SỔ COMBO') + '</b><button class="btn" id="op-close">' + t('BACK', 'QUAY LẠI') + '</button></div><section>' +
-    '<h3>' + t('Weapons', 'Vũ khí') + ' <span>' + marks + '/27 ' + t('stars', 'sao') + '</span></h3><div class="book-arms">' + Object.keys(OP_ARMS).map(w => {
+    '<h3>' + t('Weapons', 'Vũ khí') + ' <span>' + marks + '/27 ' + t('stars', 'sao') + (prize ? ' · ' + t('next: ', 'sắp mở: ') + prizeName(prize.prize) + ' (' + prize.goal + ')' : '') + '</span></h3><div class="book-arms">' + Object.keys(OP_ARMS).map(w => {
       const got = endlessMarks(w, book), mods = Object.keys(OP_MODS[w]);
       return '<div><canvas width="32" height="20" data-arm="' + w + '"></canvas><b>' + WEAPONS[w].name + opStarRow(got) + '</b><small>' + (book.best[w] ? t('Best: wave ', 'Kỷ lục: đợt ') + book.best[w] : t('Never tried', 'Chưa thử')) + '</small><small>' + t('Upgrades ', 'Nâng cấp ') + mods.filter(k => book.mods.includes(k)).length + '/' + mods.length + '</small><small>' + endlessAim(w, book) + '</small></div>';
     }).join('') + '</div>' + groups.map(([head, list]) => '<h3>' + head + ' <span>' + list.filter(known).length + '/' + list.length + '</span></h3><div class="book-combos">' + list.map(k =>
@@ -55062,18 +55315,16 @@ function endlessPage() {
   d.querySelector('#op-close').onclick = () => { AudioEngine.play('ui_back'); funPanel('endless'); };
   d.querySelector('#op-close').focus({ preventScroll: true });
 }
-function funPanel(mode = funLast(), pick = -1) {
+function funPanel(mode = 'endless', pick = -1) {
   if (TouchPad.on) mode = 'endless'; // Showdown is won by flicking a mouse; a thumb cannot aim that fine
   const d = document.getElementById('op-dialog'), t = opText, vi = I18N.lang === 'vi' ? 1 : 0;
-  try { localStorage.setItem('sf_fun', mode); } catch {}
   d.classList.remove('board', 'armory', 'book');
   d.oncancel=null;
   d.classList.add('ops', 'fun');
   const kbd = (...acts) => acts.map(a => '<kbd>' + hintKey(a) + '</kbd>').join('');
-  const card = (id, art, name, done) => '<button data-mode="' + id + '" aria-pressed="' + (id === mode) + '" class="' + (id === mode ? 'active' : '') + '">' + art + '<b>' + name + '</b><small>' + done + '</small></button>';
-  const best = getEndlessBest();
-  const modes = card('endless', '<canvas id="fun-art" aria-hidden="true"></canvas>', 'SURVIVAL', best ? t('Best wave ', 'Kỷ lục đợt ') + best : t('1–4 players', '1–4 người')) + (TouchPad.on ? '' :
-    card('west', '<img src="' + FUN_THUMBS.west + '" alt="">', t('SHOWDOWN', 'ĐỌ SÚNG'), westSave.won + '/5'));
+  const best = getEndlessBest(), plan = dailyPlan(), today = dailyBest();
+  // One press and the run is on: nothing to choose, and a wave to beat today.
+  const daily = '<button class="fun-daily" id="op-daily"><canvas id="fun-art" aria-hidden="true"></canvas><small>' + t("TODAY'S RUN", 'VÁN HÔM NAY') + ' · ' + (today ? t('Best today: wave ', 'Tốt nhất hôm nay: đợt ') + today : t('not played yet', 'chưa chơi')) + '</small><b>' + MAPS[plan.map].name.toUpperCase() + '</b><small>' + dailyArms(plan) + '</small></button>';
   let row, about, keys, go;
   if (mode === 'endless') {
     const at = ENDLESS_MAPS.includes(State.endlessMap) ? State.endlessMap : 'warehouse';
@@ -55090,23 +55341,23 @@ function funPanel(mode = funLast(), pick = -1) {
       li(kbd('down'), 'Kneel under a head shot', 'Quỳ né đạn nhắm đầu') + li('', 'Off an iron deck, then once off the street', 'Đạn dội sàn thép còn nảy thêm một lần dưới đất');
     go = t('DUEL', 'ĐẤU');
   }
-  d.innerHTML = '<div class="op-head"><b>RAVOX / ' + t('SPECIAL MODES', 'CHẾ ĐỘ ĐẶC BIỆT') + '</b>' + (mode === 'west' && westSave.best ? '<span class="op-total">' + t('FASTEST DRAW ', 'RÚT NHANH NHẤT ') + westSecs(westSave.best) + '</span>' : '') + '<button class="btn" id="op-close">' + t('BACK', 'QUAY LẠI') + '</button></div>' +
-    '<section><div class="op-list fun-modes">' + modes + '</div>' + (mode==='west'?westBoard():'') + '<div class="op-list fun-picks ' + (mode === 'endless' ? 'maps' : 'foes') + '">' + row + '</div>' + '<p class="fun-about">' + about + '</p>' + (keys && '<details><summary>'+t('Controls','Cách rút súng và nạp đạn')+'</summary><ul class="fun-keys">' + keys + '</ul></details>') + '</section>' +
+  d.innerHTML = '<div class="op-head"><b>RAVOX / ' + (mode === 'west' ? t('SHOWDOWN', 'ĐỌ SÚNG') : 'SURVIVAL') + '</b>' + (mode === 'west' && westSave.best ? '<span class="op-total">' + t('FASTEST DRAW ', 'RÚT NHANH NHẤT ') + westSecs(westSave.best) + '</span>' : mode === 'endless' && best ? '<span class="op-total">' + t('BEST WAVE ', 'KỶ LỤC ĐỢT ') + best + '</span>' : '') + '<button class="btn" id="op-close">' + t('BACK', 'QUAY LẠI') + '</button></div>' +
+    '<section>' + (mode==='west'?westBoard():daily) + '<div class="op-list fun-picks ' + (mode === 'endless' ? 'maps' : 'foes') + '">' + row + '</div>' + '<p class="fun-about">' + about + '</p>' + (keys && '<details><summary>'+t('Controls','Cách rút súng và nạp đạn')+'</summary><ul class="fun-keys">' + keys + '</ul></details>') + '</section>' +
     '<div class="op-foot"><button class="btn primary" id="op-solo">' + go + '</button>' + (mode === 'west' ? '<button class="btn" id="op-train">' + t('TRAINING', 'TẬP') + '</button>' : '<button class="btn" id="op-book">' + 'COMBO ' + endlessBook().evos.length + '/' + Object.keys(OP_EVOS).length + '</button>') + '<button class="btn" id="op-host">' + t('HOST ROOM', 'TẠO PHÒNG') + '</button><button class="btn" id="op-join">' + t('JOIN ROOM', 'VÀO PHÒNG') + '</button></div>';
   endlessArtSize.disconnect();
-  endlessArtSize.observe(d.querySelector('#fun-art'));
+  if (mode === 'endless') endlessArtSize.observe(d.querySelector('#fun-art'));
   d.querySelectorAll('canvas[data-foe]').forEach(c => drawSkinPreview(c, +c.dataset.foe));
-  d.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => funPanel(b.dataset.mode));
   d.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
-    if (mode === 'endless') State.endlessMap = b.dataset.pick;
+    if (mode === 'endless') State.endlessMap = MapBaker.pick = b.dataset.pick;
     funPanel(mode, mode === 'endless' ? -1 : +b.dataset.pick);
     d.querySelector('.fun-picks .active')?.focus({ preventScroll: true });
   });
   const on = (id, fn) => d.querySelector('#op-' + id).onclick = () => { AudioEngine.init(); d.close(); fn(); };
   on('solo', () => {
     if (mode === 'west') startWest(pick);
-    else { opPending = OP_ENDLESS; openLocalLobby(getPlayerName()); startHostMatch(); }
+    else startSurvival();
   });
+  if (mode === 'endless') on('daily', () => startSurvival(plan.n));
   if (mode === 'west') {
     on('train', () => startWest(0, true));
     d.querySelector('#west-shop').onclick=()=>{endlessArtSize.disconnect();westShop(pick)};
@@ -55124,10 +55375,11 @@ function funPanel(mode = funLast(), pick = -1) {
   d.querySelector('#op-close').onclick = () => d.close();
   closeOnBackdrop(d);
   if (!d.open) d.showModal();
-  d.querySelector('.fun-modes .active').focus({ preventScroll: true });
+  (d.querySelector('#op-daily') || d.querySelector('.fun-picks .active')).focus({ preventScroll: true });
 }
 if(!IS_HEADLESS_SERVER){
- document.getElementById('fun-open').onclick=()=>funPanel();
+ document.getElementById('fun-open').onclick=()=>funPanel('endless');
+ document.getElementById('west-open').onclick=()=>funPanel('west');
  document.getElementById('op-open').onclick=()=>opPanel();
  document.getElementById('op-arm').onclick=()=>opPanel(true);
  document.getElementById('btn-career').onclick=()=>Career.panel();
@@ -55135,7 +55387,7 @@ if(!IS_HEADLESS_SERVER){
  opHome();
 }
 
-if (!IS_HEADLESS_SERVER) { I18N.applyDOM(); Career.syncMenu(); }
+if (!IS_HEADLESS_SERVER) { I18N.applyDOM(); Career.stars(endlessStars(endlessBook()), false); Career.syncMenu(); }
 const serverDetection = IS_HEADLESS_SERVER ? null : Net.detectServer();
 if(!IS_HEADLESS_SERVER){
   // Keep the ticket inside this tab. Normal visits and shared links cannot claim a seat.
@@ -55293,9 +55545,9 @@ if (!IS_HEADLESS_SERVER) {
 
   // Gentle unified UI interaction sounds (hover, focus, click, open/back, toggles, sliders, dialogs).
   const UI_SEL = 'button:enabled,summary,select:enabled,input[type=checkbox]:enabled,input[type=range]:enabled,a[href]';
-  const UI_OPEN = new Set(['op-open','fun-open','op-arm','btn-career','btn-title-mp','btn-menu-keys','btn-hud-keys','btn-lobby-keys','btn-credits','btn-local-custom']);
+  const UI_OPEN = new Set(['op-open','fun-open','west-open','op-arm','btn-career','btn-title-mp','btn-menu-keys','btn-hud-keys','btn-lobby-keys','btn-credits','btn-local-custom']);
   const UI_BACK = new Set(['op-close','btn-hs-close','btn-title-mp-back','btn-kb-close','btn-sai-close','btn-lobby-leave','win-exit','pause-label','btn-leave']);
-  const UI_CONFIRM = new Set(['btn-quick','btn-start','op-solo','op-host','quick-next','btn-rematch','btn-host','btn-join','btn-tutorial','win-tutorial']);
+  const UI_CONFIRM = new Set(['btn-quick','btn-start','op-solo','op-daily','op-host','quick-next','btn-rematch','btn-host','btn-join','btn-tutorial','win-tutorial']);
   const UI_MASTER_ONLY = new Set(['tab-ffa','tab-2v2','tab-ops','btn-start','btn-add-bot']);
   let uiUnlocked = false, lastHoverEl = null, suppressFocusUntil = 0, suppressSlideUntil = 0;
   const unlockUi = () => { if (!uiUnlocked) { uiUnlocked = true; AudioEngine.init(); } };
@@ -55486,6 +55738,7 @@ function runFrame(now) {
     }
   }
 
+  if (State.screen === 'playing') for (const p of State.players) if (SPRITES.fighters[p.slot % SLOTS.length].warm(p.skinVariant || (!State.op && State.mode === '2v2' ? p.team : 'norm'))) break;
   Feel.updateRealTime(realDt);
   stepMapMoments(realDt);
   const scaledDt = realDt * Feel.getTimeScale();
@@ -55810,6 +56063,7 @@ function runFrame(now) {
     HUD.sync();
     TouchPad.sync();
   } else {
+    if (TouchPad.on && !TouchPad.edit) TouchPad.sync();
     // Subtle idle parallax backdrop & live elevator preview behind menu/lobby (throttled to 30 FPS to save CPU/GPU!)
     idleRenderAcc += realDt;
     if (idleRenderAcc < 1 / 30) return;
