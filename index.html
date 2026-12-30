@@ -49754,16 +49754,12 @@ function showMatchOver(title, sub, meta = null) {
    13. WEBRTC P2P NETWORKING (PeerJS Star Topology: 1 Host <-> up to 3 Clients)
    ============================================================================ */
 const DEFAULT_STUN_SERVERS = [
-  { urls: 'stun:stun.relay.metered.ca:80' },
   { urls: 'stun:stun.cloudflare.com:3478' },
   { urls: 'stun:stun.l.google.com:19302' },
   { urls: 'stun:stun1.l.google.com:19302' }
 ];
-const BUILTIN_TURN = {
-  host: 'asia.relay.metered.ca',
-  user: '5643eff98baa2ba7b40080c7',
-  pass: '14GW76ViEwd7kgQN'
-};
+// worker.js trades the secret Cloudflare key for a login that expires. A file opened from disk has no worker.
+const BUILTIN_TURN = /^https?:$/.test(globalThis.location?.protocol || '') ? '/api/turn' : '';
 
 const SNAP_DT = 1 / 30; // Base rate, also the keep-alive while hit-stop holds the simulation still
 const PRED_BUF_SIZE = 64;
@@ -50687,12 +50683,7 @@ const Net = {
     const hostVal = (localStorage.getItem('sf_turn_host') || '').trim();
     const userVal = (localStorage.getItem('sf_turn_user') || '').trim();
     const passVal = (localStorage.getItem('sf_turn_pass') || '').trim();
-    const useBuiltin = !userVal;
-    return {
-      host: (useBuiltin ? BUILTIN_TURN.host : (hostVal || BUILTIN_TURN.host)).trim() || BUILTIN_TURN.host,
-      user: useBuiltin ? BUILTIN_TURN.user : userVal,
-      pass: useBuiltin ? BUILTIN_TURN.pass : (passVal || BUILTIN_TURN.pass)
-    };
+    return { host: hostVal, user: userVal || BUILTIN_TURN, pass: passVal };
   },
 
   async resolveIceServers() {
@@ -50709,7 +50700,7 @@ const Net = {
       const parsed = JSON.parse(user);
       if (!Array.isArray(parsed)) throw new Error('JSON must be an array of iceServers');
       extra = parsed;
-    } else if (/^https?:\/\//i.test(user)) {
+    } else if (/^(https?:\/)?\//i.test(user)) {
       const ctrl = new AbortController();
       const tid = setTimeout(() => ctrl.abort(), 6000);
       try {
