@@ -221,6 +221,145 @@ body.west :is(#wpn-slot-1,#wpn-slot-2) {display:none}
 #west-poster .more {color:#7c2a1c}
 #west-poster .pay {font:32px/24px var(--display);margin-top:2px}
 @keyframes west-pin {from {opacity:0;transform:translateY(-6px)}}
+/* ---- Bounty Trail: a card table over the street */
+#west-table {position:fixed;inset:0;z-index:18;display:flex;flex-direction:column;align-items:center;padding:8px 14px 12px;color:#dcc6a2;overflow:hidden auto;scrollbar-width:none;
+  background:linear-gradient(#140c09f5,#1d110cd9 34%,#1a0f0bf0);animation:west-pin .14s steps(3)}
+#west-table[hidden] {display:none}
+body.west-table :is(#hud,#near-hint,#quick-hint,#kill-feed,#west-word,#west-poster,#west-hud) {visibility:hidden}
+.west-sign {display:block;max-width:100%;object-fit:contain;flex:none}
+#west-table b {color:#f6e2b8}
+#west-table .gold {color:#ffc968}
+.run-bar {display:flex;align-items:center;gap:14px;width:100%;max-width:624px;padding-bottom:5px;box-shadow:0 1px #5a3c28;flex:none}
+.run-bar span {flex:1}
+.run-bar .purse {font:32px/22px var(--display);color:#ffc968!important;min-width:70px;text-align:right}
+.run-main {display:grid;grid-template-columns:minmax(0,128px) minmax(0,1fr) 128px;gap:14px;width:100%;max-width:624px;margin:auto 0;padding:8px 0;align-items:center}
+.run-main.one {display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
+.run-left {align-self:start;display:flex;flex-direction:column;gap:6px;padding-top:14px}
+.run-left h3 {margin:0;font:16px/14px var(--body)}
+.run-how {margin:0;line-height:15px;color:#b89a74}
+#west-table .run-how b {color:#e6cda0}
+.run-count,.run-owned {list-style:none;margin:0;padding:0}
+.run-count li {display:flex;justify-content:space-between;gap:6px;line-height:16px;animation:west-pin .12s calc(120ms + var(--i)*130ms) steps(3) backwards}
+.run-count .extra {color:#e7a45c}
+.run-record {margin:0;color:#ffc968}
+.run-near {margin:0;color:#f0c08a}
+.run-owned {display:flex;flex-direction:column;gap:1px;margin-top:4px;padding-top:7px;box-shadow:0 -1px #5a3c28;color:#b89a74}
+.run-owned:empty {display:none}
+.run-owned li {display:flex;gap:6px;align-items:flex-start;line-height:14px}
+.run-owned canvas {width:9px;height:9px;flex:none;margin-top:3px}
+.run-owned .court {color:#e6cda0}
+.one .run-owned {flex-flow:row wrap;justify-content:center;gap:1px 14px;max-width:560px}
+.run-mid {display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.run-cards {display:flex;gap:9px;justify-content:center}
+.run-card {position:relative;display:flex;flex-direction:column;align-items:center;width:104px;height:172px;padding:0 0 6px;border:0;cursor:pointer;color:#2b1710;background:#e9d3a3;clip-path:var(--cut);animation:run-deal .2s calc(var(--i)*70ms) steps(5) backwards;transition:translate .1s steps(3)}
+.run-card canvas {width:104px;height:96px;flex:none}
+.run-card span {flex:1;display:flex;flex-direction:column;justify-content:center;display:block;padding:4px 6px 0;font:16px/14px var(--body);text-align:center}
+#west-table .run-card b {color:#9b2c1e}
+.run-card small {font:16px/14px var(--body);color:#7a5a38}
+.run-card small.made {align-self:stretch;margin:0 4px;padding:1px 0 2px;background:#7c2a1c;color:#ffe0a0}
+.run-card kbd {position:absolute;right:5px;top:4px;padding:0 4px;background:#cfae78;color:#4a3020;font:16px/13px var(--body);box-shadow:none}
+.run-card.court {background:#f0d894}
+.run-card:is(:hover,:focus-visible) {translate:0 -6px;background:#fbe8bf}
+.run-card:focus-visible {outline:2px solid #ffc968;outline-offset:-2px}
+.run-card.taken {translate:0 -14px;background:#fff0cc}
+.run-card.left {opacity:0;translate:0 12px;transition:translate .16s steps(4),opacity .16s steps(4)}
+@keyframes run-deal {from {translate:40px -60px;rotate:8deg;opacity:0}}
+#west-table .btn {width:auto;flex:none;white-space:nowrap;background:#3a261b;color:#e9cfa0}
+#west-table .btn:enabled:is(:hover,:focus-visible) {background:#5a3826;color:#fff0d0}
+#west-table .btn.primary {background:#edc38a;color:#241615}
+#west-table .btn.primary:enabled:is(:hover,:focus-visible) {background:#ffe0ac;color:#241615}
+#west-table .btn:disabled {background:#241811!important;color:#6d5440!important}
+#west-table .btn kbd {margin-left:5px}
+.run-roll {padding:4px 12px}
+.run-hand {display:flex;gap:4px;align-items:center;min-height:34px}
+.run-hand p {margin:0 0 0 8px}
+.run-hand.big canvas {width:48px;height:68px}
+.run-mini {width:24px;height:34px}
+.run-mini.flip {animation:run-flip .2s calc(200ms + var(--i)*110ms) steps(4) backwards}
+@keyframes run-flip {from {scale:0 1}}
+.run-poster {position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 10px 10px;color:#3a2115;text-align:center;line-height:14px}
+.run-poster > * {position:relative}
+.run-poster .paper {position:absolute;inset:0;width:100%;height:100%}
+.run-poster .face {width:72px;height:54px;box-shadow:0 0 0 1px #55321f}
+#west-table .run-poster b {color:#2b1710}
+.run-poster .name {font:16px/15px var(--display)}
+.run-poster p {margin:0}
+#west-table .run-poster .term,#west-table .run-poster .term b {color:#8a2a1a}
+.run-poster .pay {margin-top:-4px}
+.run-made {position:absolute;left:0;right:0;top:42%;display:flex;justify-content:center;pointer-events:none;animation:run-stamp .14s steps(3)}
+@keyframes run-stamp {from {scale:2;opacity:0}}
+.run-sum {margin:0;font:16px/18px var(--body)}
+.run-shop,.run-foot {display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.run-foot {margin-top:4px}
+.run-foot .btn {padding:7px 18px}
+.run-stats {display:flex;gap:30px;justify-content:center}
+.run-stats p {margin:0;color:#b89a74}
+.run-stats b {display:block;font:32px/28px var(--display)}
+.run-book {display:flex;flex-wrap:wrap;gap:3px 9px;justify-content:center;max-width:540px;color:#6d5440}
+.run-book b {width:100%}
+.run-book i {font-style:normal}
+.run-book i.on {color:#e7a45c}
+/* ---- Showdown in play: leather and paper instead of glass */
+body.west #hud {--glass:#1d120ce0}
+body.west #score-strip {gap:0}
+.west-ticket {display:flex;align-items:center;gap:9px;height:20px;padding:0 9px;color:#e6cda0;background:var(--glass);box-shadow:inset 0 -1px #6d4a30;text-shadow:none}
+.west-ticket canvas {flex:none}
+.west-ticket b {color:#fff0cc;font-weight:normal}
+.west-ticket .gold {color:#ffc968}
+.west-ticket .who {display:flex;align-items:center;gap:3px;color:#c8a67c}
+.west-ticket .who .nm {margin-right:3px}
+.west-ticket .me {color:#ffe6b4}
+.west-ticket .who + .who {padding-left:10px;box-shadow:-1px 0 #6d4a30}
+.west-ticket .hole {width:7px;height:7px;background:#5c402b;clip-path:polygon(2px 0,5px 0,5px 1px,6px 1px,6px 2px,7px 2px,7px 5px,6px 5px,6px 6px,5px 6px,5px 7px,2px 7px,2px 6px,1px 6px,1px 5px,0 5px,0 2px,1px 2px,1px 1px,2px 1px)}
+.west-ticket .hit {background:radial-gradient(circle,#1d120c 0 2px,#e2a458 2px)}
+.west-ticket .hand {display:flex;gap:2px}
+.west-ticket .slot {display:flex;align-items:center;justify-content:center;gap:1px;min-width:18px;height:14px;padding:0 2px;box-shadow:inset 0 0 0 1px #523824}
+.west-ticket .slot.on {background:#e9d3a3;color:#2b1710;box-shadow:none}
+.west-ticket .slot canvas {width:9px;height:9px}
+/* One body shot is a third of a man: three blocks, three shots. */
+body.west .my-status {padding-right:5px}
+body.west .status-bars {width:104px}
+body.west :is(.wpn-slots,#hud-wpn-name) {display:none}
+body.west #hp-row .bar-track {height:8px;background:#3c281b;mask:linear-gradient(90deg,#000 0 32%,#0000 32% 34%,#000 34% 66%,#0000 66% 68%,#000 68%)}
+body.west #hp-fill {background:#c8553a}
+body.west #st-fill {background:#b98a4e}
+body.west .kf-line {background:#1d120ce0}
+#banner .west-sign {margin:0 auto}
+body.west #banner-sub {text-shadow:1px 1px #1a0f0b,0 1px #1a0f0b,1px 0 #1a0f0b;color:#ffe6b4}
+#west-poster .west-sign {margin-top:-4px}
+/* ---- the way in */
+.trail-in {display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:5px;margin-bottom:5px}
+.trail-in button {position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1px;height:46px;padding:1px 10px 4px;border:0;overflow:hidden;text-align:left;cursor:pointer;color:#d8bb8c;background:#3a2417;box-shadow:inset 0 0 0 1px #7a5030;font:16px/14px var(--body)}
+.trail-in button:is(:hover,:focus-visible) {background:#55331f;box-shadow:inset 0 0 0 1px #ffc968;color:#ffe6b4}
+.trail-in button canvas.fan {position:absolute;right:8px;top:2px;width:92px;height:46px}
+.trail-in button:is(:hover,:focus-visible) canvas.fan {translate:0 -3px}
+.trail-in b {color:#ffc968;font-weight:normal}
+.trail-in .day {align-items:center;text-align:center}
+.fun:has(.trail-in) .op-list.west-maps img {height:28px}
+.fun:has(.trail-in) .op-list.west-maps b {margin:3px 2px 4px}
+.fun:has(.trail-in) .fun-about {margin-top:5px}
+.fun:has(.trail-in) details summary {margin-top:2px}
+.run-owned .chips {display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.run-owned .chip {display:flex;align-items:center;gap:2px;padding:0 3px 1px;color:#e6cda0;background:#3a261b}
+.run-owned .chip:hover {background:#6a4229;color:#fff0cc}
+.run-owned .chip canvas {margin:1px 0 0}
+.run-owned .said {min-height:42px;color:#b89a74}
+.one .run-owned .said {width:100%;min-height:14px;justify-content:center}
+.short .run-main {padding:3px 0;gap:9px}
+.short .run-main.one {gap:4px}
+.short .run-hand.big canvas {width:36px;height:51px}
+.short .run-main.one > .run-book {display:none}
+.short .run-bar {padding-bottom:1px}
+.short #west-table {padding:3px 14px 4px}
+.short .run-left {padding-top:4px}
+.short .run-left .said {display:none}
+.short .run-mid {gap:3px}
+.short .run-card {height:156px}
+.short .run-card canvas {height:80px;object-fit:cover;object-position:top}
+.short .run-poster {gap:2px;padding:4px 10px 5px}
+.short .run-poster .pay {margin-top:-8px}
+#west-table {container-type:inline-size}
+@container (max-width:590px) {.run-main:not(.one) {grid-template-columns:minmax(0,1fr) 128px;gap:10px}.run-left {display:none}}
 body:has(#win-overlay.show) #west-poster {left:auto;right:calc(max(0px,(100vw/var(--zoom) - var(--page) - 176px)/2) + var(--sr));margin:0}
 body:has(#win-overlay.show):has(#win-career:not(:empty)) #west-poster {right:calc(max(0px,(100vw/var(--zoom) - max(var(--page),440px) - 176px)/2) + var(--sr))}
 :is(.narrow,.touch) body:has(#win-overlay.show) #west-poster {display:none}
@@ -1619,6 +1758,7 @@ body:has(#hud-settings-menu.open) #near-hint.warmup {display:none}
 
 <!-- Match Over Overlay -->
 <div id="west-poster" role="status" hidden></div>
+<div id="west-table" role="dialog" aria-label="Bounty trail" hidden></div>
 <div class="overlay" id="win-overlay">
   <div class="card" role="dialog" aria-labelledby="win-title">
     <div id="result-mode"></div>
@@ -2295,6 +2435,7 @@ const I18N = {
       case 'round_solo':       return { title: this.t('bnRoundTitle', { n: p.n }), sub: this.t('bnSoloSub', { map: p.map, bot: p.bot }) };
       case 'round_pvp': if (inWest() && !p.point) {
         if (inDrill()) return { title: opText(...WEST_DRILLS[westDrill.n].name), sub: '' };
+        if (westRun) return { title: westRun.foe.name, sub: westRun.traded ? opText('Both down. Again.', 'Cùng gục. Đấu lại.') : westRun.hats + opText(westRun.hats === 1 ? ' hat left' : ' hats left', ' mạng còn lại') };
         const foe = State.players.find(q => q.id !== State.myId), me = State.players.find(q => q.id === State.myId);
         return { title: p.n === 1 && foe ? foe.name : this.t('bnRoundTitle', { n: p.n }), sub: p.n === 1 ? (WEST_FOES[westFoe]?.say || [])[I18N.lang === 'vi' ? 1 : 0] || '' : (me?.wins || 0) + ' – ' + (foe?.wins || 0) };
       }
@@ -7651,6 +7792,7 @@ const Feel = {
   getTimeScale() {
     if (this.hitStopTimer > 0) return 0.05;
     if (this.slowMoTimer > 0) return this.slowRate;
+    if (westRun && westBellAt >= 0 && simClock - westBellAt < .44 && State.roundPhase === 'fight' && runHas('hawk')) return .55;
     return 1.0;
   },
   feedback(tier, worldX = null, noStop = false) {
@@ -11392,6 +11534,7 @@ function spawnFX(kind, props) {
   f.bossFlash=undefined;
   if (kind==='muzzle' && props.src!=null && !IS_HEADLESS_SERVER) {
     const actor=State.players.find(p=>p.id===props.src);
+    if(actor&&inWest())westPowder(props.x,props.y,actor.aim);
     if(State.op)f.bossFlash=opView?.boss?.find(row=>row[0]===props.src)?.[1];
     if(actor?.alive)f.fireAngle=actor.aim;
     if (actor?.alive) {
@@ -19670,6 +19813,7 @@ const Input = {
       }
       if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
       if (State.screen === 'playing' && (HudSettings.paused || HudSettings.open)) return;
+      if (WestTable.open && State.screen === 'playing') { if (WestTable.key(e)) e.preventDefault(); return; }
       if (State.screen === 'playing' && OpDraft.open) {
         const n=/^(?:Digit|Numpad)([1-6])$/.exec(e.code);
         if((n||e.code==='KeyR')&&!e.repeat){e.preventDefault();OpDraft.pick(n?n[1]-1:'reroll')}
@@ -19751,7 +19895,7 @@ const Input = {
       AudioEngine.init();
       if (e.button >= 1) e.preventDefault(); // Prevent MMB autoscroll & MB4/MB5 browser Back/Forward
       if (State.screen !== 'playing') return;
-      if (HudSettings.paused || HudSettings.open || (typeof SoloMenu !== 'undefined' && SoloMenu.open) || OpDraft.open) return;
+      if (HudSettings.paused || HudSettings.open || (typeof SoloMenu !== 'undefined' && SoloMenu.open) || OpDraft.open || WestTable.open) return;
       const code = 'Mouse' + e.button;
       this.syncPointer(e);
       if (typeof EmoteUI !== 'undefined' && EmoteUI.open) {
@@ -20908,7 +21052,7 @@ function emoteWon(k,d=contractSave){
 // A weapon finish per weapon. Given a save, only finishes it has earned are kept.
 function cleanWear(w,d){
  const out={};
- if(!d&&Array.isArray(w?.western)&&w.western.length===2&&w.western.every(i=>Number.isInteger(i)&&i>=0&&i<=5))out.western=w.western.slice();
+ if(!d&&Array.isArray(w?.western)&&w.western.length===2&&w.western.every((i,k)=>Number.isInteger(i)&&i>=0&&i<WEST_ITEMS[k].length))out.western=w.western.slice();
  for(const [weapon,set] of Object.entries(WEAPON_SKINS)){
   // Migrate the old saved weapon key without changing other finishes.
   const id=w?.[weapon] ?? (weapon==='launcher' ? w?.['baz'+'ooka'] : undefined);
@@ -30755,7 +30899,11 @@ const WEST_FINISHES=[
  ['BLACK ROSE','#e14752','#922942','#382234','#d3bd97','#724739'],
  ['SILVER DOLLAR','#f7fcff','#9ac5d1','#527293','#244256','#132032'],
  ['IVORY SAINT','#faf1d6','#d2a552','#786038','#f2ddad','#957451'],
- ['GOLDEN JUSTICE','#ffdc67','#d99434','#a35928','#403039','#1d1826']
+ ['GOLDEN JUSTICE','#ffdc67','#d99434','#a35928','#403039','#1d1826'],
+ ['LAST TRAIN','#d9e2e6','#6f7f8c','#2f3a48','#a3412c','#5c1f1c'],
+ ['TEN SKULLS','#efe6cf','#b9a988','#6b5b45','#1f1a1c','#0e0b0d'],
+ ['DEAD MAN\'S HAND','#c9c4d8','#5b5470','#262033','#c9a24a','#7a5520'],
+ ['HIGH NOON','#fff6c8','#ffb443','#c4502c','#f3e3c0','#a8814e']
 ];
 const WEST_ITEMS=[
  [{},{price:50},{price:200},{key:'rail',goal:2,en:'Win twice aboard Ironhorse',vi:'Thắng 2 trận trên tàu Ironhorse'},
@@ -30763,11 +30911,13 @@ const WEST_ITEMS=[
   {key:'won',goal:5,en:'Bring in all five outlaws',vi:'Hạ đủ 5 tên trên bảng truy nã'}],
  [{},{price:50},{price:150},{key:'heads',goal:5,en:'Land five headshots',vi:'Bắn trúng đầu 5 lần'},
   {key:'hats',goal:3,en:'Shoot off three hats',vi:'Bắn bay 3 chiếc mũ'},
-  {key:'rep',goal:200,en:'Earn 200 reputation',vi:'Kiếm 200 điểm danh tiếng'}]
+  {key:'rep',goal:200,en:'Earn 200 reputation',vi:'Kiếm 200 điểm danh tiếng'},
+  {price:2000,trail:1},{trail:1,key:'best',goal:10,en:'Beat 10 outlaws in one trail',vi:'Hạ 10 tên trong một chuyến săn'},
+  {price:6000,trail:1},{trail:1,key:'best',goal:20,en:'Beat 20 outlaws in one trail',vi:'Hạ 20 tên trong một chuyến săn'}]
 ];
 const westOwned=(s,k,i)=>{
   const o=WEST_ITEMS[k][i];
-  return !!o&&(!i||(o.price?!!(s.paid&(1<<(6*k+i))):s[o.key]>=o.goal));
+  return !!o&&(!i||(o.trail?o.price?!!(s.trail?.own>>i&1):s.trail?.best>=o.goal:o.price?!!(s.paid&(1<<(6*k+i))):s[o.key]>=o.goal));
 };
 const westSlot=(i,side=0)=>WEST_SLOT+(i?1+WEST_FOES.length+i:side);
 const westItemName=(k,i)=>k?WEST_FINISHES[i][0]:SLOTS[westSlot(i)].name;
@@ -30781,7 +30931,8 @@ function readWest(){
   const s={v:2,won,best:num(raw.best),map:WEST_MAPS.includes(raw.map)?raw.map:WEST_MAP,
     cash:raw.v===2?num(raw.cash):WEST_FOES.slice(0,won).reduce((v,f)=>v+f.bounty,0),
     rep:raw.v===2?num(raw.rep):won*25,paid:num(raw.paid,4095),
-    rail:num(raw.rail),ghost:num(raw.ghost),heads:num(raw.heads),hats:num(raw.hats)};
+    rail:num(raw.rail),ghost:num(raw.ghost),heads:num(raw.heads),hats:num(raw.hats),
+    trail:Object.fromEntries(['best','purse','hands','day','dayBest','runs','own'].map(k=>[k,num(raw.trail?.[k],k==='hands'?511:k==='own'?1023:1e9)]))};
   s.gear=[0,1].map(k=>{const i=num(raw.gear?.[k]);return westOwned(s,k,i)?i:0});
   return s;
 }
@@ -30992,6 +31143,7 @@ function westRing(p) {
 // One bell for both. The clock starts when both gun hands have come to rest and never stops again, so lifting a hand cannot steer it.
 function westBellDue(dt) {
   State.countdownTimer += dt; // the shared countdown has just taken this tick off
+  if (WestTable.open) return false;
   westWaited += dt;
   westSet ||= westWaited > 8 || State.players.every(p => p.isBot || p.westHeld >= WEST_STEADY);
   if (westSet) State.countdownTimer -= dt;
@@ -31015,6 +31167,7 @@ function westRound() {
     if (drillIs('bank') && p.isBot) p.x = p.rx = p.prevX = 690; // tucked behind his crate
     p.activeSlot = 0; syncActiveSlot(p);
   }
+  if (westRun) runRound();
 }
 // Nothing about a round is left to chance. The barrel climbs with every shot and with every step, always by the same
 // amount, and settles by itself. A gold dot tied to the crosshair marks where the next round goes.
@@ -31023,9 +31176,9 @@ const WEST_CLIMB = { shot: .12, fan: .11, run: .06, air: .11, settle: .17, most:
 const westHard = () => MAPS[State.mapId]?.iron ? [...SOLIDS, ...MAPS[State.mapId].iron] : SOLIDS;
 function westSettle(p, dt) {
   const move = p.slideTimer > 0 || !p.onGround && p.onLadder < 0 && p.onZip < 0 ? WEST_CLIMB.air : p.coverId ? 0 : WEST_CLIMB.run * Math.min(1, Math.abs(p.vx) / WALK_SPEED);
-  p.westLift = Math.max(move, (p.westLift || 0) - WEST_CLIMB.settle * dt);
+  p.westLift = Math.max(move * runClimb(p), (p.westLift || 0) - WEST_CLIMB.settle * dt);
 }
-const westKick = (p, def) => { const up = p.westLift || 0; p.westLift = def.fan ? Math.min(WEST_CLIMB.fanMost, up + WEST_CLIMB.fan) : Math.max(up, Math.min(WEST_CLIMB.most, up + WEST_CLIMB.shot)); };
+const westKick = (p, def) => { const up = p.westLift || 0; p.westLift = def.fan ? Math.min(WEST_CLIMB.fanMost, up + WEST_CLIMB.fan * runClimb(p)) : Math.max(up, Math.min(WEST_CLIMB.most, up + WEST_CLIMB.shot * runClimb(p))); };
 const westLine = p => p.aim - (p.westLift || 0) * (Math.cos(p.aim) < 0 ? -1 : 1);
 // One cartridge at a time. A tap of the reload key on the beat seats it at once, off the beat it starts over.
 function westLoadStep(p, dt) {
@@ -31039,7 +31192,7 @@ function westLoadStep(p, dt) {
 }
 function westSeat(p) {
   const s = p.slots[0];
-  s.ammo++;
+  s.ammo = Math.min(WEST_GUN.ammo, s.ammo + (runHas('twins', p) ? 2 : 1));
   syncActiveSlot(p);
   p.gunLoad = s.ammo < WEST_GUN.ammo ? 1e-4 : 0;
   emitEvent({ t: 'sfx', s: s.ammo < WEST_GUN.ammo ? 'west_load' : 'west_shut', x: p.x, p: s.ammo });
@@ -31153,13 +31306,13 @@ function westPin(ev) {
   el.replaceChildren();
   const add = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text || ''; el.appendChild(e); return e; };
   const paper = add('canvas', 'paper');
-  add('b', 'head', opText('WANTED', 'TRUY NÃ'));
+  el.appendChild(westSign(opText('WANTED', 'TRUY NÃ')));
   if (shot) { shot.className = 'shot'; el.appendChild(shot); }
   add('b', 'name', p.name);
   if (top) { add('b', 'end', top[vi===2?3:0]); add('span', '', top[vi]); }
   else add('span', '', opText('Dead or alive', 'Bắt sống hay lấy xác.'));
   if (ends[1]) add('span', 'more', ends.slice(1).map(k => WEST_ENDS[k][vi===2?3:0].replace(' ', '\u00a0')).join(' · '));
-  if (foe || ev.id===State.myId) add('b', 'pay', '$' + (ev.id===State.myId?westPay():foe.bounty));
+  if (foe || ev.id===State.myId) el.appendChild(westSign('$' + (ev.id===State.myId?westPay():foe.bounty), { ink: '#7c2a1c' }));
   el.hidden = false;
   westPaper(paper, el.offsetWidth, el.offsetHeight);
   westPoster = { at: performance.now() };
@@ -31208,7 +31361,7 @@ function westEvent(ev) {
 // The first shots are hand-made: one hand, one bell. Footwork afterwards belongs to BotAI.
 const westBotIn = {};
 function westBot(p, dt) {
-  const foe = westRival(p), def = WEST_FOES[westFoe] || WEST_FOES[2], inp = Object.assign(westBotIn, IDLE_INP);
+  const foe = westRival(p), def = westRun ? runDef() : WEST_FOES[westFoe] || WEST_FOES[2], inp = Object.assign(westBotIn, IDLE_INP);
   const side = foe && foe.x < p.x ? -1 : 1, low = side > 0 ? 1.15 : Math.PI - 1.15;
   if (!foe || State.roundPhase === 'countdown') { inp.aim = low; return inp; }
   if (inDrill() && !(westFree.on && westFree.act === 'fight')) { // a partner, not a rival: he stands, and in the second lesson fires once at the hat
@@ -31283,7 +31436,8 @@ function westBank(p, foe) {
 // Per frame, on every machine: clothes, hats, tumbleweed.
 function westDress(on) {
   State.players.forEach((p, i) => {
-    if (on && p.slot < WEST_SLOT) { // also after every roster from the host, which carries the everyday outfit
+    if (on && p.isBot && westRun) { p.homeSlot ??= p.slot; p.slot = westRun.foe.slot; }
+    else if (on && p.slot < WEST_SLOT) { // also after every roster from the host, which carries the everyday outfit
       p.homeSlot = p.slot; p.slot = p.isBot && westFoe >= 0 ? WEST_SLOT+2+westFoe : westSlot(westKit(p.id)?.[0],i); }
     else if (!on && p.homeSlot !== undefined) {
       p.slot = p.homeSlot;
@@ -31307,12 +31461,14 @@ function westFrame(dt) {
   document.body.classList.toggle('west-drill', inDrill());
   if (inDrill() && !before) { const w = document.getElementById('west-word'), s = westDrillWord(); if (w.textContent !== s) w.textContent = s; }
   if (before && westBellAt >= 0) { westBellAt = -1; westMs.clear(); }
+  stepWestSmoke(dt);
   if (before && westHats.length) westHats.length = 0;
   for (const p of State.players) {
     if (before) { p.hatOff = false; p.reachAt = undefined; }
     if (State.role === 'client' && p.id !== State.myId)
       p.holster = before || p.reachAt === undefined ? (before || standing ? 0 : 1) : Math.min(1, (simClock - p.reachAt) / p.reachFor);
     p.westLoad = p.gunLoad || 0;
+    westTwirl(p);
     p.fanning = p.fanUntil > simClock;
     if (standing && p.holster < .5) { const foe = westRival(p); if (foe) p.dir = foe.rx < p.rx ? -1 : 1; }
   }
@@ -31364,7 +31520,7 @@ function drawWestScreen(me) {
   drawWestSepia();
   westBars += ((still && westBellAt < 0 || westLast ? 1 : 0) - westBars) * (westBellAt < 0 || westLast ? .08 : .3);
   const bar = Math.round(westBars * 30);
-  if (bar > 0) { ctx.fillStyle = '#07080b'; ctx.fillRect(0, 0, W, bar); ctx.fillRect(0, H - bar, W, bar); }
+  if (bar > 0) { ctx.fillStyle = '#07080b'; ctx.fillRect(0, 0, W, bar); ctx.fillRect(0, H - bar, W, bar); drawWestStare(me, bar); }
   if (!me?.alive) return;
   if (State.roundPhase === 'countdown') {
     // Where the hand has to rest: a thread of light under the boots, warming from the middle as the hand calms.
@@ -31418,6 +31574,728 @@ function drawWestCylinder(me) {
     if (full && !fresh) { ctx.fillStyle = '#f7dc9a'; ctx.fillRect(x + dx - 1, y + dy - 1, 2, 1); }
   });
   opDrawLoad(me, x, y);
+}
+
+/* Wood type for the West: Sancreek capitals (SIL Open Font License 1.1, The Sancreek Project Authors), baked to dots at two
+   sizes. The marks Vietnamese needs are drawn here, dot by dot, in the same weight. westType() sets a line on a canvas. */
+const WEST_TYPE = [[32,26,"0go3B+AP+B48PBw8HjwePB48HnwefD58P-4--j9+P3w+fB48HjwePB48Hjw8HjwP+APg 18o35v5+fHw8PDx8fH7+-n58fDw8PHx8fv7v 2fo3D+Bx4cHjg+cHzh+eHz8+YDyA+AHgA8APABwAeAHgB4AMADAY--P-z-8--2PG 3fo3D+Bx4cHjg+cHzh-eH78eYDyA8AHgH4A-AA8YDzAe-H-w-8H-g+8Hzg8OPAfg 4go3BsAPwAeABwAHAAYMBtwE+Ax4CHgYeBh4EHgweCB4f-------7-kAeAB4APwA-ADM 5en4f-3-9-+f-2ANgAYAGOB-4cPGB4AfAH0B9gf-H-w-4P8D-A5weOPB-A 6fo3AcAP8Dhw4OPHxw+eBzwEeAj-wf-j4+fDzwefD34f-H74eeDzwefDx4+P-gfw 7fo3gMX-3--z-84BkAYAHABwAeAHgD8AfAD4AeADwAeAHwA8AHgB8APgD8AfwHGA 8eo3D+D7x8OeDvh74e+Dnwx+YP8D-AP4H-Dv5w+cP-B-4f+H-B-wfcPj-wfw 9fo3A4A-4Pvjw+eDzweeD34--H7w-eDzweeHx9+H-wP+IDxgecDj4ceHjh4P+A-A Aio3AxgA-gA-gA-gA-gA-gA-gA-wB-wB3wB34Bn8Pn8P-4P-4HD4HB8HB8HB8PB8PB+fB--j-xBj Bfo34eH-8f-z8+fDx4fPD54ffDz4+f-3-8--j4+fDx4fPD54fPD74efnz-+9-nHw Ceo3D+B-w-+PHnx58ffH3x98-fO3wD+A-gHwB8zfP3x98ffH3x48eP-h-wP4 Dgo34+D-+H-8fnw8Pjw+PD48Pnw+fD5+Pv5--n9+Pnw+fD48Pjw+PD58Pn48f-z3+MHg Eeo344--9-+fnnx48fPPz4B+AfgH-j-4-+H5h+AfgDxM8fPHjx5+ef-vffDj Fdo34x--3-z558cefPNngHwD8B+Z-8-8P-H4D4B8AeAPAHgHwD8B+BhA Gfo3D+A-4P-h48fHz4+fHz4+fPz53fAH8A-gH4AfOz5+fHz48fHz4+PHx-+H-4fn Hho3wzH-n9+Pz8PjwfHg+PB8eD48Hz8Pn--f----+-H58Hx4PjwfHg+PB8eD5+Hz8fv978Rj I7o3x-3748ePHjz5---v3x48ePPnz-vx Jbq3GMH8PwfAeA8B4DwHgfg-B-D8H4PgPAeA8B4DwHmfP8P4-BgA Kjo3wwx+4fn4fj8Pg+HweD4PD8Hh8Dw+D4fB+fh--Af-gPx4D4+B4fA8PgeH4PB8Hw+D4fD8Px-D9zhn Lbo3xh-B+D4HwHgPAeB8D4H4fw-g-B8D4DwHgPAeN-7-u-4x Mko35gY-4H98B+fAPnwDx+B8fgfH8Px-D8f5-n+f7----fv337588+fPPHzzx8k8fAPHwD58A+fAfu4HfGBj Nho3xjH-H9+Hz4PjwfHw+Ph8fj4-Hz-Pn-ff+--f++f58-x4-jw-Hh+PB8eD58Hz8Pu474Rj Ogo3D-Af+D-8Pj48Pnw+fD58Pnw+fD5+P-5--n9+P3w+fD58Pnw+PD48Pj4+H-wf+A-w Pfo348H-4f-j4+fHx4+PH54+PHz4+fHn58--D-wfgB4APAB4APAD4AfgD8A7wHEA Qgt3D-Af+D-8Pjw8Pnw+fD58Pnw+fD5+P-5--n9+P3w+fD58Pnw+fD48Pj48P-wf+AfzAYcBnwGfAN4A-g Rho34-B--B--D8+Dw8Hh8PD4eHx8PD4+H-8f-g--g+Ph8fB4fDw+Hh8PD4+Hx+Pj8Pv8f8we Sfo3D+B-4P-j4+fD34+-Pj5sfhj-gP+A-4D-gf+Yfzg-fn78feD7wffHz-+P-gfw Teo3jMf-9-+--4eEHgB4AeAHgB4A-AP4D+A-AHgB4AeAHgB4AeAPwD8B-gMQ Uho3wzH-n9+Pz8Pn4fPw+fh8-D5+Hz8Pn4-fx--j+-D5+Hz8Pn4fPw+fh8-Dw+Ph--B-8B-g Vio3wwz-w-fw-Pg+Pw+Hw8Hw8Hw8Hw4Hx4H54H58H54D54B5wB9wB-gA-gA-gA-gA-AA-gB7gAxg Wro3QxnGf+P4-fh+Hx8HwePg+Dx8Hw8Hw-Hg+P48Hx-Hg+P48Hz-Ph+f98H7-vg-c94D7nvAfc9wB-H+AP4-wB-D+AP4fgB-D8AP4fgB3H+AMYQg Xho3RBm-D8+Hx8PB4+D54D3wHvAH+AP4AfwB-wB-gD+AH8Af8A94B74HzwPHw+Hj8Pn4f8gz Yio3xhj-x-fx+Ph8Hx4Hz4DzwDzwDzwD7wD-wD-wD-wB-gA-AA-AA-AA-AA-AA-AA-AB-gB-gBhg Zho3BwMf4547zw-Ph8PDwfng8eAx8Aj4BfwA-AB+AD8gH5APHA+fB5+Hx+Ph4-Dz+HnP+cP4 $er2BIAaAGgB4B-A-8fPHhz4c+fHwx-mP8B-gP8j-sD78f+H-B54+f-j-gPwBoAaAGg ,58mZ77xmdw .54md-7g !7p37-nz58+fPDhw4cOHBAgQAACDj58cEA ?dq3P4P-P-3j7x-4f-P-H8H0f4P4P8P8H8DgBwAwAYAEAAAAABwB8A+AOACAA &pp2AD8AAH-AAHBwAHEYAHCMGDn+GBz-bAYfPgPgD4PwB8O4A+OA-+PA-8HA5wDgYYD4MOB+DDB+ADgfABwPwB4D8B4B--8Af-8AH-8AA-4AA -a3ff---- :5gbI7-3EAAACO-9xA '386--2S /eq2AGwB8AeAHABwA4AOAHgBwA8APAHwB8A+APADwA4AOAHABwA4AOAHgB4A+AJgA +ffaAYADAAYADAAYADAf------4DAAYADAAYADAAYA \u00d7cbcwG4PceO8H4DwHwP4ec8O4G %ok6AAAgfwBgdwBg44DA44GA44MA44MA44YA44wAfxgAPhj8ADHuAGHGAGGHAMGHAYGHAwGHAwHGBgDuDAD8"],[20,16,"0ag1DA-HOY5jmO87z-P85zmOY5zj8DA 14g1H-Zm--9mb-k 29g1HDMx2P5+HgwOBgYGBgML+-0w 39g1HDOw2P5+HAw8HkG4-Px+OZxw 4af2PAYBAFQ3CcJxHEc---7dBwHAU 59f2-3+-2AwH8xwGh+P4+HwzMOA 69f2HxmZ-C4X893G4-n4-H4z+HA 79f2--+gwEDg4PBwOBgMDgcHwiA 89g1HDs43O43kfB4Piex2Px2O7h4 99f2fjO43H5-H47PP4GQ3G5z8OA Acf2DwDwDwDwD4G4G8f8f8McMcccce8fEA B9g1gH+97HY7H4-+-3HY7HY-v-wQ C9g1HD8dzO53O5fg8HK53OZzufw4 Daf1gD-Pec5znO873-f85znOc73v8 E8g1gP-3d3dw8P7+8HB3d3f-CA F8g1gP-2dndw8Pz88HBwcHDwEA G9g1HD+d3O53P9fg8HK53O5zOf5w Haf28-z3Hcdx-P----Pcdx3H8-zxB I4f2-2Z---dm-x J7g2PDhw4cOPnxw4cOHfPmA Kbg1gB8-xznnOOcc5-j-DnHOOcc847x8wQ L6f1g88YYY8888cYYf- Mcf28P8OcOcOee+e--7372ZmYmYO8P8PAI Naf28-z3Hcd5-n-f-+fZ9j2H8-zwB Oag1Hh-HOc5zvO87z-f87znOc53n8Hg P9f1iH89znc7n83u-nwcDgcHg8A Qaj1Hh-HOc5zvO87z-f87zvOc53n8HoLw2B4 Rag1iD-Pec5znO97-P885znOc7zvHEA S9g1HD+c3n9-ifB8Py-Y7n47nfw4 T9e2---HA4HA4Ph8HA4HA4HB8 Uag1gD7-P8-x-P8-z-P8-x-Hc5zn+Hg Vbf2+O8d4xxjnHOPce4dg7A8B4DwHgBA Whf2+ee88d54xzzjnnHPuO-cd+4-dg+fB88D54HjwPngABA Xae247jncdw+D4Pg+D4Ph3Hc47jw Ybf2+e845x3BuDcH4PwPAcA4BwDwPgBA Zaf2fvn+OdxnC4HgeB6HM7zneNt8c $8h1EBw8-ubn43w+P4fn5-48HBw ,34e3a .33dX4 !4g1n+7mZmZABvY ?8h1HH7v5-fHHz48dGAgAABwcCA &gg1B+AMIBgwG-IJ7g4HPg4w-mGQcRjxmPAYeDA-8B-gB4A -629-- :497b2AAb2 '153+ /9g1A4GAwMBgYDA4HAwMBgMDA4HA +9a6CAQCAQ---CAQCAQ \u00d7777w83xw42xg %fc4+DGwQiEERg2IHyMAnwMyBGYQzGGwge"]].map(([H, base, s]) => {
+  const of = {}, code = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-';
+  for (const q of s.split(' ')) {
+    const [w, h, y] = [1, 2, 3].map(i => parseInt(q[i], 36)), dots = [];
+    for (let i = 0; i < w * h; i++) if (code.indexOf(q[4 + (i / 6 | 0)]) >> 5 - i % 6 & 1) dots.push([i % w, y + (i / w | 0)]);
+    if (q[0] === 'G') for (let i = w >> 1; i < w; i++) for (let j = 0; j < (H > 24 ? 3 : 2); j++) dots.push([i, (base * .54 | 0) + j]); // its spur alone reads as a C this small
+    of[q[0]] = { w, dots };
+  }
+  return { H, base, of };
+});
+// Marks by size: rows of dots. Above the letter, below it, or (horn) at its right shoulder.
+const WEST_MARKS = [
+  { '\u0301': '...###/..###./.###../###...', '\u0300': '###.../.###../..###./...###', '\u0309': '.####./##..##/...##./..##../..##..', '\u0303': '.###..##/#######./##..###.', '\u0302': '..####../.######./###..###',
+    '\u0306': '##...##/###.###/.#####.', '\u0323': '###/###/###', '\u031b': '..##/..##/.###/###.' },
+  { '\u0301': '..##/.##./##..', '\u0300': '##../.##./..##', '\u0309': '##./..#/.#.', '\u0303': '.##.#/#.##.', '\u0302': '.##./#..#', '\u0306': '#..#/.##.', '\u0323': '##/##', '\u031b': '.#/.#/#.' }
+].map(o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.split('/')])));
+const westTypeCache = new Map();
+// small: 0 the poster size (capitals 24 dots high), 1 the line size (15). top: ink of the upper part. drop: depth of the block behind.
+function westType(text, { small = 0, ink = '#2b1710', top = ink, shade = null, drop = 0, track = small ? 1 : 2 } = {}) {
+  const key = [text, small, ink, top, shade, drop, track].join('|');
+  if (westTypeCache.has(key)) return westTypeCache.get(key);
+  const F = WEST_TYPE[small], M = WEST_MARKS[small], room = small ? 6 : 10, out = [];
+  let x = 0;
+  for (const ch of String(text).toUpperCase().normalize('NFC')) {
+    if (ch === ' ' || ch === '\u00a0') { x += small ? 6 : 9; continue; }
+    if (ch === '·') { const n = small ? 2 : 3; for (let i = 0; i < n * n; i++) out.push([x + 1 + i % n, room + (F.base >> 1) + (i / n | 0)]); x += n + 2 + track; continue; }
+    const [base, ...marks] = [...(ch === 'Đ' ? 'D' : ch).normalize('NFD')], g = F.of[base];
+    if (!g) { x += small ? 5 : 8; continue; }
+    if (ch === 'Đ') x += small ? 1 : 2;
+    for (const [a, b] of g.dots) out.push([x + a, room + b]);
+    if (ch === 'Đ') for (let i = small ? -1 : -2; i < g.w * .55; i++) for (let j = 0; j < (small ? 2 : 3); j++) out.push([x + i, room + (F.base * .53 | 0) + j]);
+    let up = room + (small ? 1 : 2), hat = 0, right = 0;
+    for (const m of marks.sort((a, b) => '\u031b\u0302\u0306'.includes(b) - '\u031b\u0302\u0306'.includes(a))) {
+      const q = M[m]; if (!q) continue;
+      const w = q[0].length, h = q.length;
+      let mx = x + Math.round((g.w - w) / 2), my;
+      if (m === '\u0323') my = room + F.base + (small ? 1 : 2);
+      else if (m === '\u031b') { mx = x + g.w - (small ? 1 : 2); my = room; right = w - (small ? 1 : 2); }
+      else if (hat) { mx = x + Math.round(g.w / 2) + (small ? 1 : 2); my = up - h; } // the tone leans on the shoulder of the circumflex
+      else { my = up - h - 1; hat = m === '\u0302' || m === '\u0306'; if (hat) up = my + (small ? 1 : 1); }
+      q.forEach((r, j) => [...r].forEach((c, i) => { if (c === '#') out.push([mx + i, my + j]); }));
+    }
+    x += g.w + right + track;
+  }
+  const cv = document.createElement('canvas'), low = room + F.base + (small ? 3 : 5);
+  cv.width = Math.max(1, x - track + drop + 1); cv.height = low + drop;
+  const g = cv.getContext('2d'), mid = room + F.base * .5;
+  if (drop) { g.fillStyle = shade || '#120a07'; for (let d = drop; d > 0; d--) for (const [a, b] of out) g.fillRect(a + d, b + d, 1, 1); }
+  for (const [a, b] of out) { g.fillStyle = b < mid || b === Math.ceil(mid) && (a & 1) ? top : ink; g.fillRect(a, b, 1, 1); }
+  cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', text);
+  if (westTypeCache.size > 160) westTypeCache.clear();
+  westTypeCache.set(key, cv);
+  return cv;
+}
+// A copy to put in the page: one cached canvas cannot stand in two places.
+function westSign(text, o, cls = 'west-sign') {
+  const src = westType(text, o), cv = document.createElement('canvas');
+  cv.width = src.width; cv.height = src.height; cv.getContext('2d').drawImage(src, 0, 0);
+  cv.className = cls; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', text);
+  return cv;
+}
+
+/* ============================================================================
+   8C. BOUNTY TRAIL. A Showdown that never runs out of outlaws. One fall costs a hat, three hats end the run.
+   Before every duel the player takes one of three cards from a deck of 32. The card is a perk for the whole run and one of
+   the five that make the poker hand of this stage; the hand multiplies the money of the stage. Duel five is a known outlaw.
+   Local only: the rules of a duel are those of 8B, the run only turns their dials through the few hooks named run*.
+   ============================================================================ */
+const RUN_STAGE = 5, RUN_HATS = 3;
+const RUN_RANKS = ['7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+// Suits: spades, hearts, clubs, diamonds. Seven to ten of a suit are the same small perk, and it adds up.
+const RUN_SUITS = [
+  { id: 'spade', en: 'He draws <b>6%</b> slower', vi: 'Địch rút chậm hơn <b>6%</b>' },
+  { id: 'heart', en: '<b>+15</b> armor each duel', vi: 'Đầu trận có <b>+15</b> giáp' },
+  { id: 'club', en: 'Barrel climbs <b>15%</b> less', vi: 'Nòng hất ít hơn <b>15%</b>' },
+  { id: 'diamond', en: '<b>+10%</b> bounty', vi: 'Tiền thưởng <b>+10%</b>' }
+];
+// The court cards change how a duel is fought. One of each in a run; taken again it counts as a plain card of its suit.
+const RUN_COURT = {
+  4: ['opener', 'First shot hits for <b>80</b>', 'Phát đầu tiên gây <b>80</b> sát thương'],
+  5: ['twins', 'Load <b>two</b> rounds at a time', 'Mỗi lần nạp vào <b>2</b> viên'],
+  6: ['fanner', 'Fanned shots can hit the <b>head</b>', 'Quạt cò cũng trúng <b>đầu</b> được'],
+  7: ['hawk', 'Time runs slow for <b>0.8s</b> after the bell', 'Chuông reo, thời gian chậm lại <b>0,8</b> giây'],
+  12: ['brim', 'Each duel, the first head shot only takes your <b>hat</b>', 'Mỗi trận, lần đầu trúng đầu chỉ bay <b>mũ</b>'],
+  13: ['kneel', 'On a knee, body shots do <b>half</b>', 'Đang quỳ thì trúng người chỉ mất <b>nửa</b> máu'],
+  14: ['grit', 'Below half health, <b>+50%</b> damage', 'Dưới nửa máu, bắn mạnh hơn <b>50%</b>'],
+  15: ['lastbreath', 'Once a stage, a deadly shot leaves you <b>1</b> health', 'Mỗi chặng một lần, phát chí mạng chừa lại <b>1</b> máu'],
+  20: ['pierce', 'Your rounds go through <b>crates</b>', 'Đạn xuyên qua <b>thùng gỗ</b>'],
+  21: ['refund', 'Every hit puts <b>one round</b> back', 'Bắn trúng được trả lại <b>1</b> viên'],
+  22: ['banker', 'Bank shots hit <b>twice</b> as hard', 'Đạn dội gây <b>gấp đôi</b> sát thương'],
+  23: ['heavy', 'Body shots do <b>60</b>, two are enough', 'Trúng người mất <b>60</b>, hai phát là gục'],
+  28: ['hatter', 'Every hat shot off pays <b>+60%</b>', 'Bắn bay mũ được thêm <b>60%</b> tiền'],
+  29: ['marksman', 'A head shot win pays <b>double</b>', 'Hạ bằng phát vào đầu, tiền <b>gấp đôi</b>'],
+  30: ['dealer', 'One <b>free</b> new deal before every duel', 'Mỗi trận được đổi bài <b>miễn phí</b> một lần'],
+  31: ['highroller', 'The hand pays <b>×1</b> more', 'Hệ số bộ bài cộng thêm <b>×1</b>']
+};
+// Hands, weakest first: [id, times, en, vi]
+const RUN_HANDS = [
+  ['high', 1, 'High card', 'Bài lẻ'], ['pair', 1.3, 'Pair', 'Một đôi'], ['two', 1.7, 'Two pair', 'Hai đôi'], ['three', 2, 'Three of a kind', 'Bộ ba'],
+  ['straight', 2.5, 'Straight', 'Sảnh'], ['flush', 3, 'Flush', 'Đồng chất'], ['house', 3.5, 'Full house', 'Cù lũ'], ['four', 5, 'Four of a kind', 'Tứ quý'], ['royal', 8, 'Straight flush', 'Sảnh đồng chất']
+];
+const runSuit = c => c >> 3, runRank = c => c & 7;
+function runHand(cards) {
+  const count = RUN_RANKS.map((_, r) => cards.filter(c => runRank(c) === r).length).sort((a, b) => b - a), five = cards.length === 5;
+  const flush = five && cards.every(c => runSuit(c) === runSuit(cards[0])), rs = cards.map(runRank).sort((a, b) => a - b), straight = five && rs.every((r, i) => !i || r === rs[i - 1] + 1);
+  return flush && straight ? 8 : count[0] === 4 ? 7 : count[0] === 3 && count[1] === 2 ? 6 : flush ? 5 : straight ? 4 : count[0] === 3 ? 3 : count[1] === 2 ? 2 : count[0] === 2 ? 1 : 0;
+}
+// What a card would do for the hand on the table: made now, or how many of the five are lined up for the next one.
+function runPromise(cards, c) {
+  const all = [...cards, c], h = runHand(all), was = cards.length ? runHand(cards) : 0;
+  if (h > was) return { made: h };
+  const left = 5 - all.length, suits = all.filter(x => runSuit(x) === runSuit(c)).length;
+  if (suits === all.length && all.length > 1 && left) return { near: 5, have: suits };
+  const rs = [...new Set(all.map(runRank))].sort((a, b) => a - b);
+  if (rs.length === all.length && all.length > 1 && left && rs.at(-1) - rs[0] < 5) return { near: 4, have: rs.length };
+  return {};
+}
+// One habit each, and the answer to it. Two from the third stage on, three from the sixth.
+const RUN_TRAITS = {
+  fan: { d: { fan: 1, pace: .16, head: 0, grip: .35 }, en: ['Fans the hammer', 'His barrel climbs. Kneel.'], vi: ['Quạt cò', 'Càng bắn càng cao. Quỳ xuống.'] },
+  head: { d: { head: .92 }, en: ['Goes for the head', 'Kneel at the bell.'], vi: ['Nhắm vào đầu', 'Chuông reo thì quỳ ngay.'] },
+  knee: { d: { knee: .85 }, en: ['Drops to a knee', 'Aim low.'], vi: ['Hay quỳ', 'Ngắm thấp xuống.'] },
+  quick: { x: { draw: .84, err: 1.9 }, en: ['Fast and sloppy', 'He misses. Take your time.'], vi: ['Nhanh mà ẩu', 'Hắn dễ trượt. Cứ ngắm cho chắc.'] },
+  sure: { x: { draw: 1.16, err: .45 }, en: ['Slow and sure', 'Be first, he does not miss.'], vi: ['Chậm mà chắc', 'Phải bắn trước. Hắn ít khi trượt.'] },
+  plate: { armor: 40, en: ['Iron under the coat', 'One in the head ends it.'], vi: ['Mặc áo sắt', 'Bắn vào đầu là nhanh nhất.'] },
+  bank: { d: { bank: 1 }, en: ['Banks off iron', 'Cover will not save you.'], vi: ['Bắn dội', 'Nấp dưới sàn thép không thoát đâu.'] }
+};
+// The terms of a single duel.
+const RUN_TERMS = {
+  one: { en: ['ONE ROUND EACH', 'Then load by hand'], vi: ['MỖI NGƯỜI MỘT VIÊN', 'Bắn xong phải tự nạp'] },
+  bare: { en: ['NO COVER', 'The crates are gone'], vi: ['KHÔNG CHỖ NẤP', 'Mọi thùng đã bị dọn đi'] },
+  near: { en: ['CLOSE QUARTERS', 'Fifteen paces, no more'], vi: ['ĐỨNG SÁT NHAU', 'Chỉ cách mười lăm bước'] },
+  rich: { en: ['DOUBLE BOUNTY', 'And he has earned it'], vi: ['TIỀN GẤP ĐÔI', 'Hắn cũng khó xơi hơn'] }
+};
+const RUN_NICK = ['SLIM', 'COLD EYE', 'ONE CARD', 'BLACK JACK', 'CROW', 'TALL', 'SILENT', 'SNAKE', 'LUCKY', 'IRON', 'BOOTS', 'GRAVEL', 'MEAN', 'SMILEY', 'THREE FINGER', 'OLD MAN'];
+const RUN_NAME = ['HARLAN', 'BOONE', 'JESSE', 'CALLOWAY', 'TUCKER', 'VANCE', 'MCCREE', 'DALTON', 'CASSIDY', 'WADE', 'RINGO', 'HOLT', 'QUINN', 'EARP', 'SULLIVAN', 'CROSS'];
+const RUN_FACES = [0, 1, 3, 2, 4, 5, 7, 8, 9, 10, 11]; // looks a stranger may wear, WEST_SLOT onward
+let westRun = null;
+const runMine = p => p.id === State.myId, runMe = () => State.players.find(runMine), runFoeMan = () => State.players.find(p => !runMine(p));
+const runHas = (id, p) => !!westRun && (!p || runMine(p)) && westRun.court.has(id);
+const runRate = d => ({ draw: Math.max(.2, 1.1 * .955 ** d), err: Math.max(.005, .068 * .945 ** d), grip: Math.min(.98, .4 + .035 * d), pace: Math.max(.3, .9 - .024 * d), lvl: Math.min(3, .3 + .15 * d) });
+// The outlaw of duel n. The same seed meets the same men, whatever happened on the way.
+function runFoe(seed, n) {
+  const r = PXB.rng(seed * 131 + n * 7919 + 17); for (let i = 0; i < 4; i++) r();
+  const pick = a => a[Math.floor(r() * a.length)], stage = Math.floor(n / RUN_STAGE), boss = n % RUN_STAGE === RUN_STAGE - 1, d = n + (boss ? 2 : 0), base = runRate(d);
+  const f = { ...base, head: Math.min(.8, .04 + .018 * d + .02 * Math.max(0, d - 14)), traits: [], term: '', boss, armor: 0 };
+  if (boss) {
+    const k = stage % WEST_FOES.length, w = WEST_FOES[k];
+    Object.assign(f, { name: w.name, slot: WEST_SLOT + 2 + k, head: Math.max(f.head, w.head), draw: Math.min(base.draw, stage < 5 ? w.draw : 1) * .97, fan: w.fan, knee: w.knee, bank: w.bank, read: w.read, k });
+    if (w.fan) f.pace = w.pace;
+    f.word = w.say;
+  } else {
+    f.slot = WEST_SLOT + pick(RUN_FACES); f.name = pick(RUN_NICK) + ' ' + pick(RUN_NAME);
+    const keys = Object.keys(RUN_TRAITS), many = stage >= 5 ? 3 : stage >= 2 ? 2 : n ? 1 : 0;
+    while (f.traits.length < many) { const t = pick(keys); if (!f.traits.includes(t) && !(t === 'head' && f.traits.includes('fan')) && !(t === 'fan' && f.traits.includes('head')) && !(/quick|sure/.test(t) && f.traits.some(x => /quick|sure/.test(x)))) f.traits.push(t); }
+    if (n > 1 && r() < .38) f.term = pick(Object.keys(RUN_TERMS));
+    for (const t of f.traits) { const q = RUN_TRAITS[t]; Object.assign(f, q.d); for (const k in q.x || {}) f[k] *= q.x[k]; f.armor += q.armor || 0; }
+    if (f.term === 'rich') { f.draw *= .93; f.err *= .85; }
+  }
+  if (stage > 2) f.armor += 10 * (stage - 2);
+  f.pay = Math.round(25 * (1 + .22 * n) * (boss ? 3 : 1) / 5) * 5;
+  return f;
+}
+// ---- the book: records and hands ever made
+function runBook() {
+  const b = westSave.trail ||= { best: 0, purse: 0, hands: 0, day: 0, dayBest: 0, runs: 0, own: 0 };
+  return b;
+}
+const RUN_HAND_PRIZE = [0, 10, 25, 40, 60, 80, 100, 150, 400];
+function startWestRun(day = 0) {
+  const seed = day || 1 + Math.floor(Math.random() * 1e6);
+  const run = { seed, day, n: 0, hats: RUN_HATS, purse: 0, stagePot: 0, hand: [], taken: [], perks: [0, 0, 0, 0], court: new Set(), deal: 0, rolls: 0, phase: 'cards', lines: [], feats: {}, best: runBook().best, foe: null, breath: true, dealt: [] };
+  run.first = PXB.rng(seed + 5)() * 3 | 0;
+  run.foe = runFoe(seed, 0);
+  AudioEngine.init();
+  openLocalLobby(getPlayerName(), '', { west: 0, run });
+  runDeal();
+  WestTable.show('cards');
+}
+const runMap = run => WEST_MAPS[(run.first + Math.floor(run.n / RUN_STAGE)) % 3];
+// Three cards off the deck of this stage. A court card already owned stays in the deck as a plain one.
+function runDeal() {
+  const run = westRun, r = PXB.rng(run.seed * 977 + run.n * 101 + run.deal * 13 + 3); for (let i = 0; i < 3; i++) r();
+  const left = Array.from({ length: 32 }, (_, i) => i).filter(c => !run.hand.includes(c) && !(run.deal && run.dealt.includes(c)));
+  run.dealt = [];
+  while (run.dealt.length < 3) run.dealt.push(left.splice(Math.floor(r() * left.length), 1)[0]);
+}
+const runRollPrice = () => runHas('dealer') && !westRun.deal ? 0 : 10 * (westRun.deal + 1) * (1 + Math.floor(westRun.n / RUN_STAGE));
+function runTake(c) {
+  const run = westRun, court = RUN_COURT[c];
+  run.hand.push(c); run.deal = 0;
+  if (court && !run.court.has(court[0])) run.court.add(court[0]); else run.perks[runSuit(c)]++;
+  if (run.hand.length === RUN_STAGE) run.made = runHand(run.hand);
+  runArm();
+}
+// Everything a card changes about the duel that is about to start.
+function runArm() {
+  const run = westRun, me = runMe(), bot = runFoeMan();
+  me.armor = 15 * run.perks[1];
+  bot.armor = run.foe.armor;
+  const slow = 1 + .06 * run.perks[0];
+  run.def = { ...run.foe, draw: run.foe.draw * slow, pace: run.foe.pace * slow };
+  me.runSaved = false; run.shots = 0;
+}
+// The dials of 8B, seen through the run. d is the definition the bot plays by.
+const runDef = () => westRun.def;
+const runClimb = p => westRun && runMine(p) ? .85 ** westRun.perks[2] : 1;
+// A round leaving the barrel.
+function runShot(p, b) {
+  if (!westRun || !runMine(p)) return;
+  if (runHas('fanner')) b.wild = false;
+  if (runHas('pierce')) b.pierceCrate = true;
+  b.dmg = runHas('heavy') ? 60 : b.dmg;
+  if (runHas('opener') && !westRun.shots) b.dmg = 80;
+  westRun.shots++;
+}
+// A round arriving: what it takes from the one it hits.
+function runHurt(target, amount, attackerId, head, bullet) {
+  if (!westRun || !bullet) return amount;
+  const run = westRun, me = runMe();
+  if (target === me) {
+    if (head && runHas('brim') && !me.runSaved && (!me.westHat || me.westHat === bullet.id)) { me.runSaved = true; westHatShot(me, bullet); return 0; }
+    if (!head && me.crouch && runHas('kneel')) amount *= .5;
+    if (runHas('lastbreath') && run.breath && amount >= me.hp + me.armor) { run.breath = false; me.armor = 0; runWord(opText('ONE BREATH LEFT', 'CÒN MỘT HƠI')); return me.hp - 1; }
+    return amount;
+  }
+  if (attackerId !== me.id) return amount;
+  if (bullet.bounced && runHas('banker')) amount *= 2;
+  if (me.hp < MAX_HP / 2 && runHas('grit')) amount *= 1.5;
+  if (runHas('refund') && me.slots[0].ammo < WEST_GUN.ammo) { me.slots[0].ammo++; syncActiveSlot(me); }
+  if (head) run.lastHead = true;
+  return amount;
+}
+function runWord(text) { if (!IS_HEADLESS_SERVER) showBanner(text, '', 1); AudioEngine.play('west_shut'); }
+// After westRound has laid out an ordinary round, bend it to the terms.
+function runRound() {
+  const run = westRun, f = run.foe, me = runMe(), bot = runFoeMan();
+  bot.name = f.name; setBotLevel(bot, f.lvl);
+  run.startWins = me.wins; run.lastHead = false;
+  if (f.term === 'one') for (const p of State.players) { p.slots[0].ammo = 1; syncActiveSlot(p); }
+  if (f.term === 'near') for (const p of State.players) p.x = p.rx = p.prevX = p.x + (p.dir > 0 ? 95 : -95);
+  if (f.term === 'bare') run.sweep = true;
+  runArm();
+}
+function runProps() { if (westRun?.sweep) { westRun.sweep = false; State.props = State.props.filter(o => o.kind !== 'crate' || o.slung); } }
+// What the last duel is worth, line by line.
+function runReckon() {
+  const run = westRun, me = runMe(), row = State.results?.rows, foe = westRival(me), f = run.foe, lines = [], ms = westMs.get(me.id);
+  const base = Math.round(f.pay * (f.term === 'rich' ? 2 : 1) * (1 + .1 * run.perks[3]));
+  lines.push([opText('Bounty', 'Tiền thưởng'), base]);
+  const add = (on, en, vi, k) => on && lines.push([opText(en, vi), Math.round(base * k)]);
+  const q = westKill || {};
+  add(run.lastHead && runHas('marksman'), 'Marksman', 'Bách phát bách trúng', 1);
+  add(run.lastHead, 'Head shot', 'Trúng đầu', .25);
+  add(ms > 0 && ms < 600, 'Quick draw', 'Rút nhanh', .25);
+  add(me.hp >= MAX_HP && me.armor >= 15 * run.perks[1], 'Not a scratch', 'Không một vết xước', .3);
+  add(foe?.westHat && foe.westHat !== 'x', 'Hat off', 'Bay mũ', runHas('hatter') ? .6 : .2);
+  add(q.bank, 'Bank shot', 'Đạn dội', .5);
+  add(q.last, 'Last round', 'Viên cuối cùng', .3);
+  return lines;
+}
+// The round is over and its pause has run out.
+function westRunNext() {
+  const run = westRun, me = runMe(), won = me.wins > run.startWins;
+  if (run.phase === 'end') return;
+  if (won) {
+    run.lines = runReckon(); run.earned = run.lines.reduce((s, l) => s + l[1], 0);
+    run.stagePot += run.earned; run.purse += run.earned;
+    run.beaten = run.foe; run.n++;
+    const b = runBook(); run.record = run.n > b.best && b.best > 0;
+    if (run.n > b.best) b.best = run.n;
+    if (run.day && b.day === run.day && run.n > b.dayBest) b.dayBest = run.n;
+    if (run.n % RUN_STAGE === 0) runCloseStage();
+    saveWest();
+    run.foe = runFoe(run.seed, run.n);
+    run.phase = run.n % RUN_STAGE === 0 ? 'saloon' : 'cards';
+  } else if (!me.alive || State.players.some(p => p.alive && p !== me)) {
+    if (State.players.every(p => !p.alive)) run.traded = true; // both men down: nobody pays
+    else {
+      run.hats--; run.killer = run.foe;
+      if (run.hats <= 0) { run.phase = 'end'; State.roundTimer = 1e9; runOver(false); return; }
+    }
+    run.phase = 'again';
+  } else run.phase = 'again';
+  State.mapChoice = runMap(run);
+  if (run.n % RUN_STAGE === RUN_STAGE - 1) MapBaker.want(WEST_MAPS[(WEST_MAPS.indexOf(State.mapChoice) + 1) % 3]);
+  State.roundNum++;
+  resetRound(false);
+  if (run.phase === 'again') return;
+  if (run.phase === 'cards') runDeal();
+  WestTable.show(run.phase);
+}
+function runCloseStage() {
+  const run = westRun, h = runHand(run.hand), times = RUN_HANDS[h][1] + (runHas('highroller') ? 1 : 0), more = Math.round(run.stagePot * (times - 1)), b = runBook();
+  run.closed = { h, times, pot: run.stagePot, more, hand: run.hand, fresh: h > 0 && !(b.hands >> h & 1) };
+  if (run.closed.fresh) { b.hands |= 1 << h; run.purse += RUN_HAND_PRIZE[h]; }
+  run.purse += more; run.stagePot = 0; run.hand = []; run.made = 0; run.breath = true; run.bought = false;
+}
+// Dearer every stage and dearer again with every hat already bought: money buys time, never a run without an end.
+const runHatPrice = () => { const k = Math.floor(westRun.n / RUN_STAGE); return Math.round(70 * k * k * 1.6 ** (westRun.spare || 0) / 10) * 10; };
+// Money leaves the table once: all of it when the player rides home, half when the player falls or walks out.
+function runOver(cashed, quiet = false) {
+  const run = westRun, b = runBook();
+  if (run.paid) return;
+  run.paid = true; run.phase = 'end'; run.cashed = cashed;
+  run.kept = cashed ? run.purse : Math.floor(run.purse / 2);
+  run.rep = run.n * 2;
+  run.bestPurse = run.kept > b.purse && b.purse > 0;
+  b.purse = Math.max(b.purse, run.kept); b.runs++;
+  if (run.day === dayNumber()) { if (b.day !== run.day) { b.day = run.day; b.dayBest = 0; } b.dayBest = Math.max(b.dayBest, run.n); }
+  westSave.cash += run.kept; westSave.rep += run.rep;
+  saveWest();
+  if (!quiet) { AudioEngine.play(cashed ? 'victory' : 'defeat'); WestTable.show('end'); }
+}
+function runLeave() {
+  if (!westRun) return;
+  runOver(false, true);
+  westRun = null; WestTable.hide();
+}
+
+// ---- the table: cards, the saloon between two stages, and the last page of a run. Three pages of one overlay.
+// Pips on a 9x9 grid, printed at 1, 2 or 4 dots.
+const RUN_PIPS = [
+  ['....#....', '...###...', '..#####..', '.#######.', '#########', '#########', '.###.###.', '....#....', '..#####..'],
+  ['.##...##.', '####.####', '#########', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'],
+  ['...###...', '..#####..', '..#####..', '.#.###.#.', '#########', '#########', '.##.#.##.', '....#....', '..#####..'],
+  ['....#....', '...###...', '..#####..', '.#######.', '#########', '.#######.', '..#####..', '...###...', '....#....']
+];
+const RUN_INK = ['#2b1710', '#9b2c1e'];
+function runPip(g, suit, x, y, k = 1, ink = RUN_INK[+(suit % 2 === 1)], lit = null) {
+  RUN_PIPS[suit].forEach((r, j) => [...r].forEach((c, i) => { if (c !== '#') return; g.fillStyle = lit && i + j < 7 && r[i - 1] !== undefined ? lit : ink; g.fillRect(x + i * k, y + j * k, k, k); }));
+}
+// Old stock: cream paper gone brown at the rim, corners worn round.
+function runPaper(g, w, h, seed = 1) {
+  const r = PXB.rng(seed * 37 + 11), put = (c, x, y, a = 1, b = 1) => { g.fillStyle = c; g.fillRect(x, y, a, b); };
+  put('#e9d3a3', 0, 0, w, h);
+  for (let i = 0; i < w * h / 190; i++) put(r() < .5 ? '#e2c993' : '#efdcb2', r() * w | 0, r() * h | 0, 2 + r() * 6 | 0, 1);
+  put('#c79f66', 0, 0, w, 1); put('#c79f66', 0, h - 1, w, 1); put('#c79f66', 0, 0, 1, h); put('#c79f66', w - 1, 0, 1, h);
+  put('#d9ba82', 1, h - 2, w - 2, 1); put('#d9ba82', w - 2, 1, 1, h - 2);
+  for (const [x, y, a, b] of [[0, 0, 3, 1], [0, 0, 1, 3], [1, 1, 1, 1]]) for (const X of [0, 1]) for (const Y of [0, 1]) g.clearRect(X ? w - x - a : x, Y ? h - y - b : y, a, b);
+}
+function runCardArt(c, cv) {
+  const s = runSuit(c), r = runRank(c), g = cv.getContext('2d'), w = cv.width, h = cv.height, ink = RUN_INK[s % 2];
+  g.imageSmoothingEnabled = false;
+  runPaper(g, w, h, c + 1);
+  const n = westType(RUN_RANKS[r], { small: 1, ink });
+  g.drawImage(n, 6, 0); runPip(g, s, 6 + (n.width - 9 >> 1), 24, 1);
+  if (r < 4) { // plain cards: the pips themselves, seven to ten of them
+    const rows = r < 2 ? 3 : 4, mid = [[1], [.5, 1.5], [1.5], [.5, 2.5]][r], put = (x, y) => runPip(g, s, 34 + x * 20, 11 + Math.round(y * (rows > 3 ? 20 : 30)), 1);
+    for (let y = 0; y < rows; y++) { put(0, y); put(2, y); } for (const y of mid) put(1, y);
+  } else if (r < 7) { // court cards: a gunslinger in an oval, one for each of the twelve
+    const slot = WEST_SLOT + (r - 4 + (s * 3)) % (SLOTS.length - WEST_SLOT), a = document.createElement('canvas'); a.width = 28; a.height = 32;
+    drawSkinPreview(a, slot);
+    const cx = 58, cy = 48, H = 41, half = (y, w) => Math.floor(w * Math.sqrt(Math.max(0, 1 - y * y / (H + 1) ** 2)));
+    for (let y = -H; y <= H; y++) { const q = half(y, 36); g.fillStyle = ink; g.fillRect(cx - q - 1, cy + y, q * 2 + 3, 1); g.fillStyle = y < 22 ? '#d8b070' : '#b98a4e'; g.fillRect(cx - q + 1, cy + y, q * 2 - 1, 1); }
+    g.save(); g.beginPath(); for (let y = -H + 1; y < H; y++) { const q = half(y, 36); g.rect(cx - q + 1, cy + y, q * 2 - 1, 1); } g.clip();
+    g.drawImage(a, 3, 0, 24, 21, cx - 48, cy - 37, 96, 84); g.restore();
+  } else { // the ace: one great pip with a star cut out of it
+    runPip(g, s, 28, 20, 6, ink); g.fillStyle = '#e9d3a3';
+    for (let i = -6; i <= 6; i++) { const q = Math.abs(i) < 2 ? 1 : 0; g.fillRect(55 + i - q, 46, 1 + q * 2, 1); g.fillRect(55, 46 + i, 1, 1); } g.fillRect(53, 44, 5, 5); g.fillStyle = ink; g.fillRect(55, 46, 1, 1);
+  }
+}
+function runMini(c, cls = '') {
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = 24; cv.height = 34; cv.className = 'run-mini ' + cls;
+  if (c === undefined) { g.fillStyle = '#6d4a30'; for (let i = 0; i < 24; i += 3) { g.fillRect(i, 0, 2, 1); g.fillRect(i, 33, 2, 1); } for (let i = 0; i < 34; i += 3) { g.fillRect(0, i, 1, 2); g.fillRect(23, i, 1, 2); } return cv; }
+  runPaper(g, 24, 34, c + 3);
+  const n = westType(RUN_RANKS[runRank(c)], { small: 1, ink: RUN_INK[runSuit(c) % 2] });
+  g.drawImage(n, 12 - (n.width >> 1), -3); runPip(g, runSuit(c), 8, 21);
+  return cv;
+}
+// A hat for every fall the player has left.
+function runHats(n) {
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = RUN_HATS * 17; cv.height = 9; cv.className = 'run-hats';
+  for (let i = 0; i < RUN_HATS; i++) ['....#####....', '...#######...', '...#######...', '...bbbbbbb...', '#############', '.###########.'].forEach((r, y) => [...r].forEach((c, x) => {
+    if (c === '.') return; g.fillStyle = i < n ? c === 'b' ? '#8a3b2a' : y < 2 ? '#e0b87a' : '#b98a4e' : '#4a3324'; g.fillRect(i * 17 + x, y + 1, 1, 1); }));
+  return cv;
+}
+const westCash = n => '$' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, I18N.lang === 'vi' ? '.' : ',');
+const WestTable = {
+  open: false, page: '', at: 0, timers: [],
+  get el() { return document.getElementById('west-table'); },
+  hide() { this.open = false; this.page = ''; this.timers.forEach(clearTimeout); this.timers = []; if (!IS_HEADLESS_SERVER) { this.el.hidden = true; document.body.classList.remove('west-table'); syncPlayingCursor(); } },
+  show(page) {
+    const run = westRun; if (!run) return;
+    this.open = true; this.page = page; this.at = performance.now(); this.timers.forEach(clearTimeout); this.timers = [];
+    document.body.classList.add('west-table'); document.getElementById('banner').classList.remove('show');
+    this.el.hidden = false; this.el.className = page; this.el.replaceChildren();
+    Input.clear(); syncPlayingCursor();
+    this[page](run);
+    this.el.querySelector('.go')?.focus({ preventScroll: true });
+  },
+  add(tag, cls = '', html = '', to = this.el) { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; to.appendChild(e); return e; },
+  later(ms, fn) { this.timers.push(setTimeout(fn, ms)); },
+  button(cls, html, fn, to) { const b = this.add('button', cls, html, to); b.type = 'button'; b.onclick = () => { if (performance.now() - this.at > 220) fn(b); }; return b; },
+  // The head of every page: where we are, hats, money.
+  bar(run) {
+    const bar = this.add('header', 'run-bar'), stage = Math.floor(run.n / RUN_STAGE) + 1, vi = I18N.lang === 'vi';
+    bar.appendChild(westSign(run.day ? opText("TODAY'S TRAIL", 'CHUYẾN HÔM NAY') : opText('BOUNTY TRAIL', 'CHUYẾN SĂN'), { small: 1, ink: '#d9984a', top: '#f6d79a' }));
+    this.add('span', '', opText('Stage ', 'Chặng ') + '<b>' + stage + '</b> · ' + opText('outlaw ', 'tên thứ ') + '<b>' + (run.n + (this.page === 'end' ? 0 : 1)) + '</b>' + (run.best ? ' · ' + opText('best ', 'kỷ lục ') + '<b>' + Math.max(run.best, runBook().best) + '</b>' : ''), bar);
+    bar.appendChild(runHats(run.hats));
+    this.purse = this.add('b', 'purse', westCash(run.purse), bar);
+  },
+  // Money counted out line by line, each a coin higher in pitch.
+  count(run, to) {
+    const box = this.add('ul', 'run-count', '', to);
+    let sum = run.purse - run.earned - (run.closed && run.n % RUN_STAGE === 0 ? run.closed.more : 0);
+    run.lines.forEach(([name, n], i) => { const li = this.add('li', i ? 'extra' : '', '<span>' + name + '</span><b>+' + westCash(n) + '</b>', box); li.style.setProperty('--i', i);
+      this.later(120 + i * 130, () => { sum += n; if (this.page !== 'saloon') this.purse.textContent = westCash(sum); AudioEngine.play('west_load', undefined, i * 2); }); });
+    return box;
+  },
+  cards(run) {
+    const vi = I18N.lang === 'vi' ? 2 : 1;
+    this.bar(run);
+    const main = this.add('div', 'run-main'), left = this.add('section', 'run-left', '', main), mid = this.add('section', 'run-mid', '', main);
+    if (run.n && run.lines.length && run.n % RUN_STAGE) {
+      this.add('h3', '', opText('Brought in ', 'Đã hạ ') + '<b>' + run.beaten.name + '</b>', left); this.count(run, left);
+      if (run.record) this.add('p', 'run-record', opText('Farther than ever before!', 'Xa nhất từ trước tới nay!'), left);
+    } else this.add('p', 'run-how', run.n ? opText('A new stage and a new hand. Every card you own stays with you.', 'Chặng mới, bộ bài mới. Các lá đã lấy vẫn còn tác dụng.') :
+      opText('Take one card before each duel. It helps you for the whole trail, and five of them make a poker hand that multiplies the money.', 'Trước mỗi trận lấy một lá. Lá bài giúp bạn suốt chuyến. Đủ năm lá thì thành bộ poker, nhân số tiền của chặng.'), left);
+    this.owned(run, left);
+    mid.appendChild(westSign(opText('TAKE A CARD', 'CHỌN MỘT LÁ'), { small: 1, ink: '#e8c488' }));
+    const row = this.add('div', 'run-cards', '', mid);
+    run.dealt.forEach((c, i) => {
+      const court = RUN_COURT[c], plain = !court || run.court.has(court[0]), what = plain ? RUN_SUITS[runSuit(c)] : null, p = runPromise(run.hand, c);
+      const b = this.button('run-card' + (plain ? '' : ' court'), '', () => this.take(i), row); b.style.setProperty('--i', i);
+      const cv = document.createElement('canvas'); cv.width = 104; cv.height = 96; runCardArt(c, cv); b.appendChild(cv);
+      this.add('span', '', plain ? vi === 2 ? what.vi : what.en : court[vi], b);
+      this.add('small', p.made ? 'made' : '', p.made ? RUN_HANDS[p.made][vi + 1] + ' ×' + this.x(RUN_HANDS[p.made][1]) : p.near ? opText('Toward a ', 'Tới ') + RUN_HANDS[p.near][vi + 1].toLowerCase() + ' ' + p.have + '/5' : '&nbsp;', b);
+      this.add('kbd', '', i + 1, b);
+    });
+    const price = runRollPrice(), can = run.purse >= price;
+    const roll = this.button('btn run-roll', opText('New deal', 'Đổi bài') + ' · ' + (price ? westCash(price) : opText('free', 'miễn phí')) + ' <kbd>R</kbd>', () => this.roll(), mid); roll.disabled = !can;
+    const hand = this.add('div', 'run-hand', '', mid);
+    for (let i = 0; i < RUN_STAGE; i++) hand.appendChild(runMini(run.hand[i], run.hand[i] === undefined ? 'empty' : ''));
+    const h = run.hand.length ? runHand(run.hand) : 0;
+    this.add('p', '', run.hand.length ? RUN_HANDS[h][vi + 1] + ' <b>×' + this.x(RUN_HANDS[h][1] + (runHas('highroller') ? 1 : 0)) + '</b>' : opText('Your hand', 'Bộ bài của bạn'), hand);
+    this.poster(run.foe, main, run);
+  },
+  x: n => I18N.lang === 'vi' ? String(n).replace('.', ',') : String(n),
+  owned(run, to) {
+    const vi = I18N.lang === 'vi' ? 2 : 1, box = this.add('ul', 'run-owned', '', to);
+    run.perks.forEach((n, s) => { if (!n) return; const li = this.add('li', '', '', box), cv = document.createElement('canvas'); cv.width = cv.height = 9; runPip(cv.getContext('2d'), s, 0, 0, 1, s % 2 ? '#d9583f' : '#e6cfa0'); li.appendChild(cv);
+      this.add('span', '', [opText('He draws ', 'Địch chậm ') + n * 6 + '%', '+' + n * 15 + opText(' armor', ' giáp'), opText('Climb −', 'Nòng hất −') + Math.round(100 - 85 ** n / 100 ** (n - 1)) + '%', '+' + n * 10 + opText('% bounty', '% tiền')][s], li); });
+    const mine = Object.keys(RUN_COURT).filter(c => run.court.has(RUN_COURT[c][0])), text = c => RUN_COURT[c][vi].replace(/<\/?b>/g, '');
+    const pip = c => { const cv = document.createElement('canvas'); cv.width = cv.height = 9; runPip(cv.getContext('2d'), runSuit(c), 0, 0, 1, runSuit(c) % 2 ? '#d9583f' : '#e6cfa0'); return cv; };
+    if (mine.length <= 3) { for (const c of mine) { const li = this.add('li', 'court', '', box); li.appendChild(pip(c)); this.add('span', '', text(c), li); } return; }
+    // A long run owns many tricks: a row of small cards, and what one does while the mouse rests on it.
+    const row = this.add('li', 'chips', '', box), said = this.add('li', 'said', opText('Point at a card to read it', 'Rê chuột vào lá để xem'), box);
+    for (const c of mine) { const q = this.add('span', 'chip', RUN_RANKS[runRank(c)], row); q.title = text(c); q.appendChild(pip(c)); q.onmouseenter = () => { said.textContent = text(c); }; }
+  },
+  poster(f, to, run) {
+    const vi = I18N.lang === 'vi' ? 'vi' : 'en', box = this.add('section', 'run-poster', '', to), paper = this.add('canvas', 'paper', '', box);
+    box.appendChild(westSign(opText('WANTED', 'TRUY NÃ'), { small: f.boss ? 0 : 1, ink: '#2b1710' }));
+    const a = document.createElement('canvas'), cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true }); a.width = 28; a.height = 32; cv.width = 72; cv.height = 54; cv.className = 'face';
+    drawSkinPreview(a, f.slot); g.imageSmoothingEnabled = false; g.drawImage(a, 4, 0, 24, 18, 0, 0, 72, 54);
+    const im = g.getImageData(0, 0, 72, 54), d = im.data; let lo = 255, hi = 0; const l = i => d[i] * .3 + d[i + 1] * .55 + d[i + 2] * .15;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { lo = Math.min(lo, l(i)); hi = Math.max(hi, l(i)); }
+    for (let i = 0; i < d.length; i += 4) { const y = i / 288 | 0, x = i / 4 % 72, v = d[i + 3] ? (l(i) - lo) / Math.max(1, hi - lo) * 3.6 : 3.3 - .9 * Math.min(1, Math.hypot(x - 40, y - 20) / 46) + ((x >> 1) + (y >> 1) & 1) * .12, q = WEST_PRINT[Math.max(0, Math.min(4, Math.round(v)))]; d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; d[i + 3] = 255; }
+    g.putImageData(im, 0, 0);
+    box.appendChild(cv);
+    this.add('b', 'name', f.name, box);
+    if (f.boss) { this.add('p', '', '<b>' + opText('Boss of this stage', 'Trùm của chặng') + '</b><br>' + f.word[vi === 'vi' ? 1 : 0] + '.', box); }
+    for (const t of f.traits) this.add('p', '', '<b>' + RUN_TRAITS[t][vi][0] + '</b><br>' + RUN_TRAITS[t][vi][1], box);
+    if (!f.boss && !f.traits.length) this.add('p', '', opText('New to the trade.', 'Tay mới vào nghề.'), box);
+    if (f.term) this.add('p', 'term', '<b>' + RUN_TERMS[f.term][vi][0] + '</b><br>' + RUN_TERMS[f.term][vi][1], box);
+    box.appendChild(westSign(westCash(f.pay * (f.term === 'rich' ? 2 : 1) * (1 + .1 * run.perks[3])), { small: 0, ink: '#7c2a1c' }, 'west-sign pay'));
+    westPaper(paper, box.offsetWidth, box.offsetHeight);
+  },
+  take(i) {
+    const run = westRun, c = run?.dealt[i]; if (this.page !== 'cards' || c === undefined || this.gone) return;
+    AudioEngine.play('west_shut'); this.gone = true;
+    this.el.querySelectorAll('.run-card').forEach((b, k) => b.classList.add(k === i ? 'taken' : 'left'));
+    const was = run.hand.length ? runHand(run.hand) : 0;
+    runTake(c);
+    const now = runHand(run.hand), vi = I18N.lang === 'vi' ? 3 : 2;
+    if (now > was) { AudioEngine.play('round_win'); const s = this.add('div', 'run-made'); s.appendChild(westSign(RUN_HANDS[now][vi] + ' ×' + this.x(RUN_HANDS[now][1]), { ink: '#d9843a', top: '#ffe3a4', shade: '#2a120c', drop: 3 })); }
+    this.later(now > was ? 620 : 260, () => { this.gone = false; this.hide(); runReady(); });
+  },
+  roll() {
+    const run = westRun, price = runRollPrice(); if (this.page !== 'cards' || this.gone || run.purse < price) return;
+    run.purse -= price; run.deal++; run.lines = []; runDeal(); AudioEngine.play('west_load'); this.show('cards');
+  },
+  // Between two stages: the hand is paid, then ride home rich or ride on.
+  saloon(run) {
+    const vi = I18N.lang === 'vi' ? 3 : 2, q = run.closed;
+    this.bar(run); this.purse.textContent = westCash(run.purse);
+    const main = this.add('div', 'run-main one');
+    main.appendChild(westSign(opText('STAGE CLEARED', 'XONG MỘT CHẶNG'), { ink: '#d9843a', top: '#ffe3a4', shade: '#2a120c', drop: 3 }));
+    const hand = this.add('div', 'run-hand big', '', main); q.hand.forEach((c, i) => { const m = runMini(c, 'flip'); m.style.setProperty('--i', i); hand.appendChild(m); });
+    this.add('p', 'run-sum', '<b>' + RUN_HANDS[q.h][vi] + '</b> · ' + westCash(q.pot) + ' × ' + this.x(q.times) + ' = <b class="gold">' + westCash(q.pot + q.more) + '</b>', main);
+    if (q.fresh) this.add('p', 'run-record', opText('First time you make this hand', 'Lần đầu xếp được bộ này') + ' · +' + westCash(RUN_HAND_PRIZE[q.h]), main);
+    q.hand.forEach((_, i) => this.later(200 + i * 110, () => AudioEngine.play('west_load', undefined, i * 2)));
+    const price = runHatPrice();
+    const shop = this.add('div', 'run-shop', '', main);
+    if (run.hats < RUN_HATS) { const b = this.button('btn', opText('Buy a new hat', 'Mua lại một chiếc mũ') + ' · ' + westCash(price), () => { if (run.purse < price || run.hats >= RUN_HATS || run.bought) return; run.purse -= price; run.hats++; run.spare = (run.spare || 0) + 1; run.bought = true; AudioEngine.play('west_shut'); this.show('saloon'); }, shop); b.disabled = run.purse < price || run.bought; }
+    const next = runFoe(run.seed, run.n + RUN_STAGE - 1), foot = this.add('footer', 'run-foot', '', main);
+    this.button('btn', opText('Ride home with ', 'Nhận tiền về · ') + westCash(run.purse), () => { runOver(true); }, foot);
+    this.button('btn primary go', opText('Ride on', 'Đi tiếp') + ' <kbd>Enter</kbd>', () => { run.lines = []; run.phase = 'cards'; runDeal(); this.show('cards'); }, foot);
+    this.add('p', 'run-how', opText('At the end of the next stage: ', 'Cuối chặng sau: ') + '<b>' + next.name + '</b>, ' + westCash(next.pay) + '. ' + opText('Run out of hats and you keep half.', 'Hết mũ thì chỉ giữ được một nửa số tiền.'), main);
+  },
+  end(run) {
+    const b = runBook(), vi = I18N.lang === 'vi' ? 3 : 2;
+    this.bar(run); this.purse.textContent = westCash(run.kept);
+    const main = this.add('div', 'run-main one');
+    main.appendChild(westSign(run.cashed ? opText('RODE HOME RICH', 'ÔM TIỀN VỀ NHÀ') : opText('END OF THE TRAIL', 'HẾT ĐƯỜNG'), { ink: run.cashed ? '#d9843a' : '#b8452c', top: run.cashed ? '#ffe3a4' : '#f0a070', shade: '#2a120c', drop: 3 }));
+    const stats = this.add('div', 'run-stats', '', main), stat = (n, t) => this.add('p', '', '<b>' + n + '</b>' + t, stats);
+    stat(run.n, opText('brought in', 'tên đã hạ')); stat(westCash(run.kept), run.cashed ? opText('kept', 'mang về') : opText('kept, half of ', 'giữ được, một nửa của ') + westCash(run.purse)); stat('+' + run.rep, opText('reputation', 'danh tiếng'));
+    if (run.day) stat(b.dayBest, opText('best today', 'tốt nhất hôm nay'));
+    const old = run.best, left = RUN_STAGE - run.n % RUN_STAGE;
+    this.add('p', run.n > old && old ? 'run-record' : 'run-near', run.n > old ? old ? opText('New record. It was ', 'Kỷ lục mới. Trước đây là ') + old + '.' : opText('Your first mark on the trail.', 'Cột mốc đầu tiên của bạn.') :
+      old - run.n <= 3 && old > run.n ? opText('Only ' + (old - run.n + 1) + ' more to beat your record.', 'Chỉ thêm ' + (old - run.n + 1) + ' tên nữa là phá kỷ lục.') :
+      !run.cashed ? opText(left > 1 ? left - 1 + ' more and you would have met ' : 'You fell to the boss, ', left > 1 ? 'Còn ' + (left - 1) + ' tên nữa là gặp ' : 'Bạn gục trước trùm ') + runFoe(run.seed, run.n + left - 1).name + '.' : opText('Record: ', 'Kỷ lục: ') + old + '.', main);
+    if (run.killer && !run.cashed) this.add('p', 'run-how', opText('Shot by ', 'Người hạ bạn: ') + '<b>' + run.killer.name + '</b>' + (run.killer.traits[0] ? ' · ' + RUN_TRAITS[run.killer.traits[0]][I18N.lang === 'vi' ? 'vi' : 'en'].join('. ') : ''), main);
+    this.owned(run, main);
+    const made = RUN_HANDS.map((h, i) => i ? '<i class="' + (b.hands >> i & 1 ? 'on' : '') + '">' + h[vi] + '</i>' : '').join('');
+    this.add('div', 'run-book', '<b>' + opText('Hands made ', 'Các bộ bài đã xếp ') + [...Array(8)].filter((_, i) => b.hands >> i + 1 & 1).length + '/8</b>' + made, main);
+    const foot = this.add('footer', 'run-foot', '', main);
+    this.button('btn', opText('Showdown menu', 'Trang Đọ súng'), () => { leaveToMenu(''); funPanel('west'); }, foot);
+    this.button('btn primary go', opText('Ride again', 'Đi chuyến nữa') + ' <kbd>R</kbd>', () => startWestRun(run.day), foot);
+  },
+  key(e) {
+    if (e.repeat || performance.now() - this.at < 220) return e.code !== 'Escape' && e.code !== 'F11';
+    const n = /^(?:Digit|Numpad)([1-3])$/.exec(e.code);
+    if (this.page === 'cards' && n) this.take(n[1] - 1);
+    else if (this.page === 'cards' && e.code === 'KeyR') this.roll();
+    else if (this.page === 'end' && e.code === 'KeyR') startWestRun(westRun.day);
+    else return false;
+    return true;
+  }
+};
+// The street again: the bell waits for a fresh calm hand.
+function runReady() {
+  const f = westRun.foe;
+  for (const p of State.players) p.westHeld = 0;
+  westSet = false; westWaited = 0;
+  State.countdownTimer = Math.max(State.countdownTimer, 1.4 + Math.min(5, -1.7 * Math.log(1 - Math.random())));
+  const vi = I18N.lang === 'vi' ? 'vi' : 'en';
+  showBanner(f.name, f.term ? RUN_TERMS[f.term][vi][0] : f.traits.length ? f.traits.map(t => RUN_TRAITS[t][vi][0]).join(' · ') : f.boss ? opText('Boss of this stage', 'Trùm của chặng') : '', 1.5);
+}
+
+// ---- the way in, on the Showdown page: the endless trail, and one trail a day that is the same for everybody.
+function trailDoor() {
+  const b = runBook(), today = b.day === dayNumber() ? b.dayBest : 0;
+  return '<div class="trail-in"><button type="button" class="trail go"><canvas class="fan" width="92" height="46"></canvas><span class="t"></span><span>' +
+    (b.best ? opText('Best: ', 'Kỷ lục: ') + '<b>' + b.best + opText(' outlaws', ' tên') + '</b>' + (b.purse ? ' · ' + westCash(b.purse) : '') : opText('One card a duel. Three hats.', 'Mỗi trận một lá bài. Ba chiếc mũ.')) + '</span></button>' +
+    '<button type="button" class="trail day"><span class="t"></span><span>' + (today ? opText('Best today: ', 'Hôm nay: ') + '<b>' + today + opText('', ' tên') + '</b>' : opText('Not ridden yet', 'Chưa đi')) + '</span></button></div>';
+}
+function trailDoorArt(d) {
+  const [a, b] = d.querySelectorAll('.trail-in button');
+  a.querySelector('.t').appendChild(westSign(opText('BOUNTY TRAIL', 'SĂN TIỀN THƯỞNG'), { small: 1, ink: '#d9843a', top: '#ffe3a4', shade: '#1a0f0b', drop: 1 }));
+  b.querySelector('.t').appendChild(westSign(opText("TODAY'S TRAIL", 'CHUYẾN HÔM NAY'), { small: 1, ink: '#c8925a', top: '#f0d3a0' }));
+  const g = a.querySelector('.fan').getContext('2d'); g.imageSmoothingEnabled = false;
+  [28, 29, 30, 31].forEach((c, i) => { const m = runMini([20, 13, 31, 7][i]); g.save(); g.translate(22 + i * 16, 56); g.rotate((i - 1.5) * .16); g.drawImage(m, -12, -44 - (i % 3 ? 3 : 0)); g.restore(); });
+  a.onclick = () => { AudioEngine.init(); d.close(); startWestRun(0); };
+  b.onclick = () => { AudioEngine.init(); d.close(); startWestRun(dayNumber()); };
+}
+
+/* ============================================================================
+   8D. THE PICTURE. Everything here is seen on this screen only: eyes in the letterbox, powder smoke, low sun on the
+   street, the gun put away. Nothing reads the time left to the bell.
+   ============================================================================ */
+// ---- low sun: each man and crate lays a long shadow toward the camera, leaning away from the light.
+const WEST_SUN = { frontier: ['rgba(46, 20, 12, .46)', -.95, 396], ghosttown: ['rgba(6, 10, 22, .5)', -.8, 396] };
+// Half widths of a standing man from the boots up, one entry a row on the ground.
+const WEST_SHADE = [0, 0, 0, 0, 0, 5, 5, 5, 4, 4, 5, 5, 2, 2, 7, 3, 3];
+function drawWestShadows(l, r) {
+  const sun = WEST_SUN[State.mapId]; if (!sun) return;
+  const [ink, lean, floor] = sun;
+  ctx.fillStyle = ink;
+  for (const o of State.props) {
+    if (Math.abs(o.y - floor) > 2 || o.x < l - 30 || o.x > r + 30) continue;
+    const x = Math.round(sceneCoord(o, true) - o.w / 2);
+    for (let i = 0; i < 10; i++) ctx.fillRect(x + Math.round((i + 2) * lean), floor + 2 + i, o.w - (i > 8 ? 2 : 0), 1);
+  }
+  for (const p of State.players) {
+    if (!p.alive || p.ry > floor + 2 || p.ry < floor - 70 || p.rx < l - 30 || p.rx > r + 30) continue;
+    const up = Math.round((floor - p.ry) * .55), low = p.crouch || p.slideTimer > 0, from = low ? 4 : 0, stride = Math.abs(p.vx || 0) > 8 ? Math.round(Math.sin(p.rx * .16) * 3) : 3;
+    for (let i = from; i < WEST_SHADE.length; i++) {
+      const row = i - from + up, y = floor + 2 + row, x = Math.round(p.rx + (row + 1) * lean), w = WEST_SHADE[i];
+      if (y > floor + 24) break;
+      if (w) { ctx.fillRect(x - w, y, w * 2 + 1 - (i === 14 ? 2 : 0), 1); continue; }
+      const gap = Math.round(stride * (1 - i / 6)); // two legs closing at the belt
+      ctx.fillRect(x - gap - 2, y, 3, 1); ctx.fillRect(x + gap, y, 3, 1);
+    }
+  }
+}
+// ---- black powder: a slow cloud off the muzzle, lit from the sun's side, eaten away dot by dot. Drawn behind the men.
+const westSmoke = [], WEST_PUFF = {};
+const WEST_POWDER = { frontier: ['#fff0cf', '#e8c493', '#b98658'], ironhorse: ['#ffe0b8', '#d9a083', '#94544c'], ghosttown: ['#dfeceb', '#9db8c0', '#4f6f82'] };
+const WEST_BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+function westPuff(map, kind) {
+  const key = map + kind; if (WEST_PUFF[key]) return WEST_PUFF[key];
+  const n = 12, S = 28, cv = document.createElement('canvas'), g = cv.getContext('2d'), rnd = PXB.rng(41 + kind * 17), inks = WEST_POWDER[map] || WEST_POWDER.frontier;
+  cv.width = n * S; cv.height = S;
+  const lumps = Array.from({ length: 6 }, (_, i) => [Math.cos(i * 1.05 + kind) * (2 + rnd() * 3), Math.sin(i * 1.05 + kind) * (1.5 + rnd() * 2), 2.4 + rnd() * 2]);
+  for (let f = 0; f < n; f++) {
+    const u = f / (n - 1), grow = .55 + 1.15 * Math.sqrt(u), gone = Math.max(0, u - .3) / .7 * 17;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      let d = -9, shade = 0;
+      for (const [a, b, r] of lumps) { const X = x - S / 2 - a * grow, Y = y - S / 2 - b * grow, R = r * grow, q = R - Math.hypot(X, Y); if (q > d) { d = q; shade = (X * .6 - Y) / R; } }
+      if (d < 0) continue;
+      if (WEST_BAYER[(y & 3) * 4 + (x & 3)] < gone - d * .8) continue;
+      g.fillStyle = inks[shade > .35 ? 0 : shade > -.45 ? 1 : 2]; g.fillRect(f * S + x, y, 1, 1);
+    }
+  }
+  return WEST_PUFF[key] = cv;
+}
+function westPowder(x, y, a) {
+  if (!inWest() || vfxTier > 2) return;
+  for (let i = 0; i < 4; i++) westSmoke.push({ x: x + Math.cos(a) * i * 4, y: y + Math.sin(a) * i * 4 - 1, vx: Math.cos(a) * (58 - i * 11), vy: Math.sin(a) * 40 - 5 - i * 2, t: -i * .02, life: 1.1 + i * .22, k: i % 3 });
+  if (westSmoke.length > 40) westSmoke.splice(0, westSmoke.length - 40);
+}
+function stepWestSmoke(dt) {
+  const wind = State.mapId === 'ironhorse' ? -46 : -9; // the train leaves its smoke behind
+  for (let i = westSmoke.length - 1; i >= 0; i--) {
+    const s = westSmoke[i]; s.t += dt;
+    if (s.t >= s.life) { westSmoke.splice(i, 1); continue; }
+    const gust = State.mapId === 'frontier' ? -60 * westGust(s.x) : 0;
+    s.vx += (wind + gust - s.vx) * 3.4 * dt; s.vy += (-9 - s.vy) * 3.4 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+  }
+}
+function drawWestSmoke() {
+  if (!westSmoke.length) return;
+  ctx.globalAlpha = .62;
+  for (const s of westSmoke) if (s.t >= 0) ctx.drawImage(westPuff(State.mapId, s.k), Math.min(11, s.t / s.life * 12 | 0) * 28, 0, 28, 28, Math.round(s.x) - 14, Math.round(s.y) - 14, 28, 28);
+  ctx.globalAlpha = 1;
+}
+// ---- the look before the bell. A strip of face from brim to cheekbone, one for each man, in the letterbox.
+// lid: 0 open, 1 narrowed, 2 shut. look: -1, 0, 1.
+const WEST_FACE = new Map();
+function westEyes(slot, lid, look) {
+  const key = slot + '|' + lid + '|' + look; if (WEST_FACE.has(key)) return WEST_FACE.get(key);
+  const w = 132, h = 27, cv = document.createElement('canvas'), g = cv.getContext('2d'), s = SLOTS[slot] || SLOTS[WEST_SLOT], k = s.ink || {}, name = s.name;
+  const L = k.L || '#deb497', S = k.S || '#c9987a', D = k.s || '#966950', deep = '#5a3527', ink = '#1a0f0d', put = (c, x, y, a = 1, b = 1) => { g.fillStyle = c; g.fillRect(x, y, a, b); };
+  cv.width = w; cv.height = h;
+  const old = /GREY|GRAVES|PREACHER/.test(name), lady = /ROSE/.test(name), mask = /BANDIDO|NIGHT RIDER/.test(name), hair = k.H || '#2a2320', hairLit = k.h || hair;
+  put(S, 0, 0, w, h);
+  // Cheekbones catch the light from the right, the left side falls away.
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const u = (x - 66) / 66, v = y / h, b = WEST_BAYER[(y & 3) * 4 + (x & 3)] / 16;
+    let q = .55 + u * .38 + Math.sin(v * 5 - 1.4) * .22 - (Math.abs(u) > .78 ? (Math.abs(u) - .78) * 3 : 0);
+    const eye = Math.min(Math.hypot((x - 38) / 21, (y - 14) / 7), Math.hypot((x - 94) / 21, (y - 14) / 7)); if (eye < 1) q -= (1 - eye) * .75; // sockets
+    const ridge = Math.abs(x - 66); if (y > 9 && ridge < 6) q += x > 66 ? .3 : -.28; // bridge of the nose
+    if (y < 9) q -= (9 - y) * .13;
+    const n = q + (b - .5) * .16; put(n > .86 ? L : n > .44 ? S : n > .12 ? D : deep, x, y);
+  }
+  for (const [cx, d] of [[38, -1], [94, 1]]) { // one eye, then its mirror. d points to the temple
+    const at = (x, y, a, c, b = 1) => put(c, d > 0 ? cx + x : cx - x - a + 1, y, a, b);
+    // brow: heavy, dropping toward the nose
+    const brow = old ? hairLit : hair;
+    for (let i = -13; i < 13; i++) { const y = 8 + Math.round(-i * .13) + (lid === 1 ? 1 : 0), t = lady ? 1 : i > 9 || i < -11 ? 2 : 3; at(i, y, 1, brow, t); if (i % 3 === 0 && !lady) at(i, y, 1, old ? '#ffffff' : hairLit); }
+    if (lid < 2) {
+      const open = lid ? 2 : 4, top = lid ? 15 : 14;
+      for (let y = 0; y < open; y++) { const half = open > 2 ? [8, 10, 10, 8][y] : [10, 9][y]; at(-half, top + y, half * 2, y ? '#dccdb4' : '#a08d78'); }
+      const X = look * 4 * d; at(X - 3, top, 6, '#2c1a14', open); at(X - 2, top, 4, '#0c0707', Math.max(1, open - 1)); put('#fff3d8', cx + look * 4 + 1, top, 1 + (lid ? 0 : 1), 1);
+      at(-11, top - 1, 23, ink); at(-9, top - 2, 18, deep); at(12, top, 2, ink); // lid
+      if (lady) for (const i of [8, 11, 14]) at(i, top - 2 - (i > 8 ? 1 : 0), 2, ink, 2);
+      at(-8, top + open, 17, D); at(-6, top + open + 2, 14, D);
+    } else { at(-11, 16, 23, ink); at(-9, 17, 18, deep); }
+    for (const [x, y] of old ? [[15, 14], [17, 13], [16, 17], [18, 18], [15, 20]] : [[15, 15], [17, 17]]) at(x, y, 4, deep); // years of squinting
+  }
+  if (mask) { const c = name === 'BANDIDO' ? ['#97392c', '#451c21'] : ['#273645', '#131825']; for (let x = 0; x < w; x++) { const y = 21 + Math.round(Math.abs(x - 66) * .03) - (Math.abs(x - 66) < 9 ? 2 : 0); put(c[0], x, y, 1, h - y); put(c[1], x, y + 2, 1); } }
+  else if (name === 'DUSTY PETE' || name === 'MARSHAL GRAVES') for (let i = 0; i < 70; i++) put(deep, 8 + (i * 37) % 116, 23 + (i * 7) % 4); // stubble
+  // The brim: a hard edge of shadow over the forehead, and hair at the temples.
+  for (let x = 0; x < w; x++) { const y = 4 + Math.round(((x - 66) / 66) ** 2 * -2); put(s.hatDark || '#15120f', x, 0, 1, y); put(s.hatCol || '#2b2622', x, 0, 1, Math.max(1, y - 2)); for (let j = 0; j < 4; j++) if (WEST_BAYER[(j & 3) * 4 + (x & 3)] < 13 - j * 4) put(deep, x, y + j); }
+  for (const x0 of [0, w - 9]) for (let y = 3; y < h; y++) { const q = 9 - (y > 15 ? (y - 15) >> 1 : 0); for (let i = 0; i < q; i++) put((i + y) % 4 ? hair : hairLit, x0 ? w - 1 - i : i, y); }
+  if (WEST_FACE.size > 60) WEST_FACE.clear();
+  WEST_FACE.set(key, cv); return cv;
+}
+// Blinks and glances run on a clock of their own: they start when the standoff starts and never look at the countdown.
+const westGaze = { me: { at: 0, lid: 0, look: 0 }, foe: { at: 0, lid: 0, look: 0 } };
+function westGlance(g, calm) {
+  const t = performance.now() / 1000;
+  if (t > g.at) {
+    if (g.lid === 2) { g.lid = 0; g.at = t + .9 + Math.random() * 2.6; }
+    else if (Math.random() < .55) { g.lid = 2; g.at = t + .1; }
+    else { g.look = g.look ? 0 : Math.random() < .5 ? -1 : 1; g.at = t + .5 + Math.random() * 1.4; }
+  }
+  return g.lid === 2 ? 2 : calm ? 1 : 0;
+}
+function drawWestStare(me, bar) {
+  if (bar < 6 || westLast || WestTable.open || !me?.alive || inDrill()) return;
+  const foe = westRival(me); if (!foe) return;
+  const calm = me.westHeld >= WEST_STEADY, side = Math.round((1 - westBars) * 50);
+  // Your eyes narrow when your hand is still: the face says what the thread of light says.
+  ctx.drawImage(westEyes(me.slot, westGlance(westGaze.me, calm), calm ? 0 : westGaze.me.look), 14 - side, H - bar + 1);
+  ctx.drawImage(westEyes(foe.slot, westGlance(westGaze.foe, true), westGaze.foe.look), W - 146 + side, bar - 28);
+  const n = westType(foe.name, { small: 1, ink: '#b98a5c', top: '#e6c596' });
+  ctx.drawImage(n, W - 156 - n.width + side, bar - 25);
+}
+// ---- after the shot: a turn of the gun around the finger, and home into the leather.
+function westTwirl(p) {
+  if (State.roundPhase !== 'resolve' || !p.alive || !p.onGround || p.atkAnim > 0 || p.crouch || p.coverId || State.players.some(q => q !== p && q.alive)) { p.wonAt = undefined; p.twirl = undefined; return; }
+  p.wonAt ??= simClock;
+  const u = (simClock - p.wonAt - .3) / .55;
+  p.twirl = u > 0 && u < 1 ? u : undefined;
+  if (u >= 1) p.holster = 0;
+}
+// ---- Western strip on top: who against whom, bullet holes for rounds won. On the trail: hats, money, the hand so far.
+function westStrip(el) {
+  const me = State.players.find(p => p.id === State.myId) || State.players[0]; if (!me) return;
+  el.replaceChildren();
+  const add = (cls, html = '', to = el) => { const e = document.createElement('span'); e.className = cls; e.innerHTML = html; to.appendChild(e); return e; };
+  const box = add('west-ticket');
+  if (westRun) {
+    const run = westRun; box.appendChild(runHats(run.hats));
+    add('n', opText('Outlaw ', 'Tên thứ ') + '<b>' + (run.n + 1) + '</b>', box); add('gold', westCash(run.purse), box);
+    const hand = add('hand', '', box);
+    for (let i = 0; i < RUN_STAGE; i++) {
+      const c = run.hand[i], q = add(c === undefined ? 'slot' : 'slot on', '', hand); if (c === undefined) continue;
+      q.append(RUN_RANKS[runRank(c)]); const cv = document.createElement('canvas'); cv.width = cv.height = 9; runPip(cv.getContext('2d'), runSuit(c), 0, 0, 1); q.appendChild(cv);
+    }
+    return;
+  }
+  for (const p of [me, ...State.players.filter(q => q !== me && !q.isDummy)]) {
+    const who = add('who' + (p === me ? ' me' : ''), '', box); add('nm', escapeHtml(p.name), who);
+    if (WINS_NEEDED < 8) for (let i = 0; i < WINS_NEEDED; i++) add('hole' + (i < p.wins ? ' hit' : ''), '', who); else add('nm', String(p.wins), who);
+  }
 }
 
 function spawnRoundProps(m, isSoloTest = false) {
@@ -31599,6 +32477,7 @@ function resetRound(isSoloTest = false) {
 
   if(inWest())westRound();
   spawnRoundProps(m,isSoloTest);
+  runProps();
   const tide = State.op===6 && m.blackTide;
 
   // Initial weapons & auto-items (fixed full Armory Rack on 'range'; randomized at fixed spots on combat maps)
@@ -33522,6 +34401,7 @@ function damagePlayer(target, amount, kbX, kbY, attackerId, weaponName, isHeadsh
   else if(State.op&&weaponName===WEAPONS.katana.name&&opBossRow(attackerId)?.look===1&&opBossRow(attackerId).act?.k!=='cuts')amount*=.8;
   else if(State.op&&opBossRow(attackerId)?.look===5)amount*=.8;
 
+  if (westRun) { amount = runHurt(target, amount, attackerId, isHeadshot, bullet); if (!amount) return; }
   let breaker;
   if(State.op===OP_ENDLESS){
     const boss=!target.isBot&&opBossRow(attackerId);
@@ -36868,6 +37748,7 @@ function fireGunVolley(p, wDef) {
       lagSec,
       life: 1.15
     });
+    if (westRun) runShot(p, State.bullets[State.bullets.length - 1]);
   }
   if (own && !muzzleBlocked) opFired(p, wDef, fromBullet);
   if (wDef.recoil && p.coverId === 0) {
@@ -43105,6 +43986,8 @@ function stepWorldRound(dt) {
         // Endless 1v1 VS AI rounds (no Match Over cap; Backspace resets anytime!)
         State.roundNum++;
         resetRound(true);
+      } else if (westRun) {
+        westRunNext();
       } else if (checkMatchWinner()) {
         // Handled in checkMatchWinner
       } else {
@@ -43255,7 +44138,7 @@ function drawResults(el,final) {
   }
 }
 // Keep the double-KO window and the aiming countdown intact. Trim only the results hold.
-function roundHold(){return State.quickDuel && !duelLesson ? .86 : 1.6}
+function roundHold(){return westRun ? 1.15 : State.quickDuel && !duelLesson ? .86 : 1.6}
 function finalizeRoundDraw(timeout = false) {
   if (State.roundPhase === 'roundend') return;
   sendResults();
@@ -47185,6 +48068,9 @@ function drawPlayer(p, cullL = -9999, cullR = 99999, cullT = -Infinity, cullB = 
         wAng=d>0?0.1:Math.PI-0.1;wx=def.px*bodyFaceDir+bodyOffX+d*3;wy=def.py+bodyDip+bodyOffY-2;
         curWeaponSnap=0;weaponFlipOverride=d;
         foreGripX=wx-d*(slap?5:1);foreGripY=wy-(slap?3:5);
+      }else if(showWeapon&&p.twirl!==undefined){
+        const u=p.twirl,in_=Math.min(1,u*5);
+        wAng=(d>0?0:Math.PI)-d*u*Math.PI*6;wx=def.px*bodyFaceDir+bodyOffX+d*(3+5*in_);wy=def.py+bodyDip+bodyOffY-3-4*Math.sin(u*Math.PI);curWeaponSnap=0;weaponFlipOverride=d;
       }else if(showWeapon&&typeof p.holster==='number'&&p.holster<1){
         const u=Math.max(0,p.holster),e=u*u*u,hipX=def.px*bodyFaceDir+bodyOffX,hipY=def.py+bodyDip+bodyOffY-2,hA=Math.PI/2;weaponFlipOverride=d;
         const dA=Math.atan2(Math.sin(wAng-hA),Math.cos(wAng-hA));
@@ -47888,7 +48774,7 @@ function drawPlayerTag(ctx, p, px, py, nameColor, localArena) {
   }
 
   // Survival's crowd has no names, only health.
-  if (State.op !== OP_ENDLESS || !p.isBot || p.commander || opView?.boss?.some(b => b[0] === p.id)) drawMiniPixelText(ctx, p.name, px, topBarY - 8, localArena ? '#fff3bc' : nameColor, '#0b0d13');
+  if (State.op !== OP_ENDLESS || !p.isBot || p.commander || opView?.boss?.some(b => b[0] === p.id)) drawMiniPixelText(ctx, p.name, px, topBarY - 8, localArena ? '#fff3bc' : inWest() ? '#f3c79a' : nameColor, '#0b0d13');
   if (localArena) {
     ctx.fillStyle = '#0b0d13';
     ctx.fillRect(px - 4, topBarY - 16, 9, 3);
@@ -48489,6 +49375,7 @@ function render() {
 
   if (State.mapId==='frontier') drawWestDust(ctx, false);
   if (MAPS[State.mapId]?.rig) drawTrailRig(ctx,MAPS[State.mapId]);
+  if (inWest()) drawWestShadows(cullL, cullR);
   // 2. Props (Wooden Crates, Indestructible Steel Crates & Explosive Barrels + Contact Shadows + Slide Friction & Fuse VFX)
   for (let i = 0; i < State.props.length; i++) {
     const pr = State.props[i];
@@ -48737,6 +49624,7 @@ function render() {
     if(opView.box)for(const [x,y,p] of opView.box)drawOpFuseBox(x,y,p);
   }
   if(State.op===OP_ENDLESS&&opView)opDrawUnder(opView);
+  if (inWest()) drawWestSmoke();
   for (let i = 0; i < State.players.length; i++) {
     drawPlayer(State.players[i], cullL - 16, cullR + 16, crop ? top - 72 : -Infinity, crop ? bottom + 80 : Infinity);
   }
@@ -49542,6 +50430,8 @@ const HUD = {
         h = Math.imul(h ^ (p.alive ? 2 : 1), 16777619);
         for (let c = 0; c < p.name.length; c++) h = Math.imul(h ^ p.name.charCodeAt(c), 16777619);
       }
+      if (westRun) h = Math.imul(h ^ (westRun.n * 64 + westRun.hats * 8 + westRun.hand.length + westRun.purse * 512), 16777619);
+      if (inWest()) h ^= 77;
       sKey = h >>> 0;
     }
 
@@ -49583,6 +50473,7 @@ const HUD = {
             <span class="p-score">${scoreLabel}</span>
           </div>`;
         }).join('');
+        if (inWest()) westStrip(this.elStrip);
       }
     }
   }
@@ -49595,7 +50486,8 @@ function escapeHtml(s) {
 let bannerTimeout = null;
 function showBanner(title, sub, dur = 1.6, isFight = false) {
   const b = document.getElementById('banner');
-  document.getElementById('banner-title').textContent = title;
+  if (inWest() && title) document.getElementById('banner-title').replaceChildren(westSign(title, isFight ? { ink: '#c4402a', top: '#ffb45e', shade: '#1a0f0b', drop: 3 } : { ink: '#d9a25c', top: '#ffe9bd', shade: '#1a0f0b', drop: 2 }));
+  else document.getElementById('banner-title').textContent = title;
   document.getElementById('banner-sub').textContent = sub || '';
   b.classList.toggle('fight', !!isFight);
   b.classList.add('show');
@@ -50080,7 +50972,7 @@ function syncPlayingCursor() {
   const sideOpen = (typeof HudSettings !== 'undefined' && HudSettings.open)
     || (typeof SoloMenu !== 'undefined' && SoloMenu.open);
   const modalOpen = (typeof ControlsUI !== 'undefined' && ControlsUI.open);
-  canvas.classList.toggle('playing-cursor', State.screen === 'playing' && !sideOpen && !modalOpen && !OpDraft.open);
+  canvas.classList.toggle('playing-cursor', State.screen === 'playing' && !sideOpen && !modalOpen && !OpDraft.open && !WestTable.open);
   document.body.classList.toggle('side-menu-open', State.screen === 'playing' && sideOpen);
 }
 
@@ -53493,6 +54385,8 @@ function createBotPlayer(diff = State.botDiff, team = '') {
 function openLocalLobby(playerName, statusKey = '', duelCfg = null) {
   const quick = !!(duelCfg && duelCfg.mapId), west = duelCfg?.west ?? -1;
   westFoe = west;
+  if (westRun && !duelCfg?.run) runLeave();
+  westRun = duelCfg?.run || null;
   westDrill = duelCfg?.drill ? { n: 0, done: 0, beat: 0, end: null, word: '' } : null;
   Net.destroy();
   roomArena = true;
@@ -53525,8 +54419,8 @@ function openLocalLobby(playerName, statusKey = '', duelCfg = null) {
     }
   }
   if (west >= 0) {
-    State.op = 0; State.mode = 'ffa'; State.rule = 'showdown'; State.mapChoice = westSave.map || WEST_MAP;
-    setWinTarget(3);
+    State.op = 0; State.mode = 'ffa'; State.rule = 'showdown'; State.mapChoice = westRun ? runMap(westRun) : westSave.map || WEST_MAP;
+    setWinTarget(westRun ? 999 : 3);
     setBotLevel(firstBot, WEST_FOES[west].lvl);
     firstBot.name = WEST_FOES[west].name;
   }
@@ -53739,6 +54633,7 @@ function startHostMatch() {
 }
 
 function leaveToMenu(msg = '', msgKey = null, msgParams = null) {
+  runLeave();
   State.matchId=null;
   roomArena=false;if(living)setActiveMap(State.mapId);
   State.rule=null;State.results=null;
@@ -54529,6 +55424,7 @@ document.getElementById('btn-hud-restart').addEventListener('click', e => {
   if (State.role === 'tutorial') { if (Intro.on) Intro.start(); else Tutorial.start(); }
   else if (State.role === 'solo') resetRound(true);
   else if (State.quickDuel) startQuickDuel(0);
+  else if (westRun) startWestRun(westRun.day);
   else if (State.role === 'host') startHostMatch();
 });
 document.getElementById('btn-op-boss').addEventListener('click', () => {
@@ -55400,9 +56296,8 @@ function westBoard(){
   const id=westSave.map,tip=id==='ironhorse'?opText('Shoot a brass latch to drop a lit powder keg.','Bắn chốt đồng, thùng thuốc súng sẽ rơi xuống rồi nổ.'):
     id==='ghosttown'?opText('Shoot the brass latch. Take cover behind the fallen crate.','Bắn chốt đồng cho thùng gỗ rơi xuống làm chỗ nấp.'):
     opText('Bank a shot off the iron to reach a man behind cover.','Hắn núp sau thùng? Thử cho đạn dội từ gầm sàn thép xuống.');
-  return '<div class="west-pocket"><span>'+westWallet()+'</span><button class="btn" id="west-shop">GUNSMITH</button></div>'+
-    '<div class="op-list west-maps">'+WEST_MAPS.map(m=>'<button data-street="'+m+'" class="'+(id===m?'active':'')+'" aria-pressed="'+(id===m)+'"><img src="'+westView(m)+'" alt=""><b>'+MAPS[m].name+'</b></button>').join('')+'</div>'+
-    '<p class="west-tip">'+tip+'</p>';
+  return '<div class="west-pocket"><span>'+westWallet()+'</span><button class="btn" id="west-shop">GUNSMITH</button></div>'+trailDoor()+
+    '<div class="op-list west-maps">'+WEST_MAPS.map(m=>'<button data-street="'+m+'" title="'+(id===m?tip:'')+'" class="'+(id===m?'active':'')+'" aria-pressed="'+(id===m)+'"><img src="'+westView(m)+'" alt=""><b>'+MAPS[m].name+'</b></button>').join('')+'</div>';
 }
 // Inspection plate. Draw the same five inks as the in-hand sprite, with additional room for the flutes and grip.
 function westPlate(cv,i){
@@ -55446,7 +56341,7 @@ function westShop(pick,tab=0,trial=westSave.gear.slice()){
     const a=WEST_ITEMS[k][i];
     if(s.gear[k]===i)return t('Equipped','Đang dùng');
     if(westOwned(s,k,i))return t('Owned','Đã có');
-    return a.price?'$'+a.price:s[a.key]+' / '+a.goal;
+    return a.price?'$'+a.price:(a.trail?s.trail[a.key]:s[a.key])+' / '+a.goal;
   };
   const desc=owned?t('In your kit',tab?'Đã có trong bao súng':'Đã có trong tủ đồ'):o.price?
     (s.cash<o.price?t('Short by $','Còn thiếu $')+(o.price-s.cash):t('Price ','Giá ')+'$'+o.price)
@@ -55474,11 +56369,11 @@ function westShop(pick,tab=0,trial=westSave.gear.slice()){
   d.querySelector('.west-buy button').onclick=()=>{
     if(!westOwned(s,tab,n)){
       if(!o.price||s.cash<o.price)return;
-      s.cash-=o.price;s.paid|=1<<(6*tab+n);
+      s.cash-=o.price;if(o.trail)s.trail.own|=1<<n;else s.paid|=1<<(6*tab+n);
     }
     AudioEngine.play('west_shut');s.gear[tab]=n;saveWest();westShop(pick,tab,trial);
   };
-  d.querySelector('.west-rack .active').focus({preventScroll:true});
+  d.querySelector('.west-rack .active').focus({preventScroll:true});d.querySelector('.west-rack .active').scrollIntoView({block:'nearest'});
 }
 
 let westPending = false;
@@ -55807,6 +56702,7 @@ function funPanel(mode = 'endless', pick = -1) {
   });
   if (mode === 'endless') on('daily', () => startSurvival(plan.n));
   if (mode === 'west') {
+    trailDoorArt(d);
     on('train', () => startWest(0, true));
     d.querySelector('#west-shop').onclick=()=>{endlessArtSize.disconnect();westShop(pick)};
     for(const b of d.querySelectorAll('[data-street]'))b.onclick=()=>{
@@ -55823,7 +56719,7 @@ function funPanel(mode = 'endless', pick = -1) {
   d.querySelector('#op-close').onclick = () => d.close();
   closeOnBackdrop(d);
   if (!d.open) d.showModal();
-  (d.querySelector('#op-daily') || d.querySelector('.fun-picks .active')).focus({ preventScroll: true });
+  (d.querySelector('#op-daily') || pick < 0 && d.querySelector('.trail.go') || d.querySelector('.fun-picks .active')).focus({ preventScroll: true });
 }
 if(!IS_HEADLESS_SERVER){
  document.getElementById('fun-open').onclick=()=>funPanel('endless');
