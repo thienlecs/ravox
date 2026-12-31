@@ -31295,7 +31295,7 @@ let westWas = true; // `remove` writes the class even when nothing changes, and 
 function westFrame(dt) {
   const on = inWest() && (State.screen === 'playing' || State.screen === 'matchover');
   if (!IS_HEADLESS_SERVER) document.body.classList.toggle('west', on);
-  if (!on && westWas) document.body.classList.remove('west-drill', 'west-last');
+  if (!on && westWas) document.body.classList.remove('west-drill', 'west-last', 'west-still');
   westWas = on;
   if (!on || State.roundPhase === 'countdown') westUnpin();
   if (!on) { if (State.players[0]?.homeSlot !== undefined) westDress(false); return; }
@@ -50099,6 +50099,8 @@ function setScreen(scr) {
   State.screen = scr;
   if (scr !== 'playing' && !IS_HEADLESS_SERVER) OpHud.clear();
   if (IS_HEADLESS_SERVER) return;
+  // The match loop stops on the results screen. Clear Showdown overlays on exit.
+  if (scr === 'menu' || scr === 'lobby') westFrame(0);
   if (scr === 'playing') Career.begin();
   if (scr === 'menu') Career.run = null;
   if(scr==='menu')opHome();
