@@ -19825,7 +19825,7 @@ const AIM_CONE = .26, AIM_NEAR = 190, AIM_LEVEL = .6;
 const TouchPad = {
   on:false, edit:false, help:true, size:1, zoom:5 / 3 /* the one touch camera, not a setting */, ink:1, fixed:true, auto:true, at:{},
   fingers:new Map(), dirs:{}, hits:new Map(), w:0, h:0, dot:1, left:0, top:0,
-  trigger:null, cast:null, foe:null, foes:[], last:null, hold:null, held:null, lock:null, lockA:0, lockF:null, lockSeen:0, lockAt:0, lockUse:-9, face:1, skill:-1, grabAt:0, from:0, lobDue:0, sunk:false, safe:null, back:'', backAt:0, swungAt:0, calmAt:0, ask:[], seen:'',
+  trigger:null, cast:null, foe:null, foes:[], last:null, hold:null, held:null, lock:null, lockA:0, lockF:null, lockSeen:0, lockAt:0, lockOwn:false, face:1, skill:-1, grabAt:0, from:0, lobDue:0, sunk:false, safe:null, back:'', backAt:0, swungAt:0, calmAt:0, ask:[], seen:'',
 
   init() {
     this.el = document.getElementById('pad'); this.cv = this.el.querySelector('canvas'); this.g = this.cv.getContext('2d');
@@ -20266,17 +20266,26 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
       if (off < 1 && k < low) { low = k; best = q; }
     }
     if (best?.q !== this.lock) this.lockAt = simClock;
-    this.lock = best?.q || null; this.lockF = f; this.lockA = a; this.lockSeen = this.lockUse = simClock;
+    this.lock = best?.q || null; this.lockF = f; this.lockA = a; this.lockSeen = simClock; this.lockOwn = !!best;
     return best;
   },
-  // Let go of whoever fell, left the screen or has been behind a wall for a while.
+  // Lets go of whoever fell, left the screen or has been behind a wall for a while, then picks the closest one in sight.
+  // A thumb's own pick is kept longer and never traded away. The game's pick moves on to somebody much closer, but not while firing.
   keep() {
-    const q = this.lock, now = simClock;
-    if (!q) return;
-    if (this.foes.some(f => f.q === q)) { this.lockSeen = now; return; }
-    const gone = q.alive === false || q.isBot === undefined && !State.props.includes(q) || !State.players.includes(q) && !State.props.includes(q);
-    const out = Math.abs(q.x - Cam.x) > W / 2 / Cam.zoom || Math.abs(q.y - Cam.y) > H / 2 / Cam.zoom + 30;
-    if (gone || now < this.lockSeen || now - this.lockSeen > (out ? .7 : 2.5)) this.lock = null;
+    const now = simClock, drag = this.trigger?.drag;
+    let q = this.lock;
+    const seen = q && this.foes.find(f => f.q === q);
+    if (seen) this.lockSeen = now;
+    else if (q) {
+      const gone = q.alive === false || !State.players.includes(q) && !State.props.includes(q);
+      const out = Math.abs(q.x - Cam.x) > W / 2 / Cam.zoom || Math.abs(q.y - Cam.y) > H / 2 / Cam.zoom + 30;
+      if (gone || now < this.lockSeen || now - this.lockSeen > (out ? .7 : this.lockOwn ? 2.5 : .35)) q = this.lock = null;
+    }
+    if (!this.help || inWest() || drag || q && (this.lockOwn || !seen || this.trigger)) return;
+    let best = null, low = 1e9;
+    for (const f of this.foes) if (!this.human(f.q) && f.q.isBot !== undefined && f.d < low) { low = f.d; best = f; }
+    if (!best || best.q === q || seen && best.d > seen.d * .65) return;
+    this.lock = best.q; this.lockOwn = false; this.lockAt = this.lockSeen = now;
   },
   // Four corners round the one picked. They close in at the moment of picking.
   corners() {
@@ -20332,7 +20341,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
       const at = f?.drag ? this.pulled(f) : h;
       a = w.type === 'throw' && !cast && !(h?.cast && !f?.drag) ? this.tossAim(me, at.a) : this.steady(px, py, at.a);
       if (shoots) aimed = f?.drag ? this.pick(px, py, at.a, f) : this.foes.find(q => q.q === this.lock);
-      if (aimed) { a = Math.atan2(aimed.ay - py, aimed.ax - px); this.lockUse = simClock; }
+      if (aimed) { a = Math.atan2(aimed.ay - py, aimed.ax - px); }
       d = 40 + 250 * (at.pull ?? .4); // a longer pull looks further, and drops a shell further
       if (!h) this.face = Math.cos(a) < 0 ? -1 : 1; else show = 'pull' in h;
       this.last = { a: at.a, t: simClock };
@@ -20343,9 +20352,9 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
       const l = this.last;
       if (l && (Math.cos(l.a) * this.face < -.05 || simClock - l.t > 1.5 || simClock < l.t)) this.last = null;
       else if (l && w.type !== 'melee') { a = this.steady(px, py, l.a); show = true; if (f) l.t = simClock; }
-      // Whoever was picked gets every press, and the barrel stays on them for a moment after it.
-      if (shoots && this.lock && (f || simClock - this.lockUse < 1)) aimed = this.foes.find(q => q.q === this.lock);
-      if (aimed) { a = Math.atan2(aimed.ay - py, aimed.ax - px); show = true; if (f) { this.lockUse = simClock; if (l) l.t = simClock; } }
+      // The barrel stays on whoever is picked. It takes a press to fire.
+      if (shoots && this.lock) aimed = this.foes.find(q => q.q === this.lock);
+      if (aimed) { a = Math.atan2(aimed.ay - py, aimed.ax - px); show = true; if (f && l) l.t = simClock; }
       else if (!this.last && this.help && f && w.type === 'gun') { const q = this.inFront(px, py); if (q) a = Math.atan2(q.y - py, q.x - px); }
       if (w.type === 'throw') a = this.tossAim(me, this.last ? a : this.face > 0 ? -.6 : Math.PI + .6);
       else if (w.type === 'melee' && this.help) { // a blade needs no line, only somebody in front and in reach
@@ -32059,7 +32068,7 @@ const TUT_TOUCH={
   jump:['Left stick moves you, [left] or [right] · [spaceJump] onto the step','Cần bên trái để chạy [left] [right] · [spaceJump] lên bậc'],
   drop:['On the grate, hold [down] and tap [spaceJump]','Trên lưới, giữ [down] rồi chạm [spaceJump]'],
   duct:['Run right: you duck under it by yourself','Cứ chạy sang phải, nhân vật tự cúi'],
-  shoot:['Drag [attack] towards the target to aim and shoot','Kéo [attack] về phía bia để ngắm và bắn'],
+  shoot:['The gun aims by itself. Press [attack] to shoot, drag it to pick another target','Súng tự ngắm vào bia. Ấn [attack] để bắn, kéo để chọn bia khác'],
   slide:['Run right and tap [dodge]: nothing hits you for a moment','Chạy sang phải rồi chạm [dodge], né được đòn trong chốc lát'],
   heavy:['Get close and tap [alt] for a heavy chop','Áp sát bia rồi chạm [alt] để bổ mạnh'],
   parry:['Face the target, tap [alt] when the line turns bright red','Hướng về bia, chạm [alt] khi vạch đỏ sáng để phản đạn'],
@@ -49816,7 +49825,7 @@ const MOVES = [
   ['{alt}: katana deflects, axe chops hard, scythe pulls', '{alt}: Katana phản đạn, rìu bổ mạnh, lưỡi hái kéo địch']
 ];
 const PAD_MOVES = [
-  ['Drag {attack} towards an enemy to lock on. Then just press to shoot them', 'Kéo {attack} về phía địch để khóa hắn. Sau đó chỉ cần ấn để bắn'],
+  ['The gun aims at the closest enemy. Press {attack} to shoot, drag it to pick another', 'Súng tự ngắm địch gần nhất. Ấn {attack} để bắn, kéo để chọn địch khác'],
   ['{dodge} dodges attacks for a moment. The ring is your breath', '{dodge} né được đòn trong chốc lát. Vòng quanh nút là thể lực'],
   ['{swap} switches between gun and melee', '{swap} đổi giữa súng và cận chiến'],
   ['Tap {slot3} to throw a grenade. Hold it to time the blast, drag it to aim', 'Chạm {slot3} để ném lựu đạn. Giữ nút để canh giờ nổ, kéo để ngắm'],
