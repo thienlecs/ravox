@@ -60,7 +60,7 @@ canvas#game.playing-cursor {cursor:none}
 .pad-edit #pad-tools.dragging span {color:var(--gold)}
 .touch {touch-action:manipulation;overscroll-behavior:none}
 .touch #st-row {display:none}
-.touch :is(#btn-shake,.hs-vol:has(#shake-level),#west-open,[data-rule=showdown]:not(.active),#btn-menu-keys,#btn-hud-keys,#btn-lobby-keys,.hs-option:has(#hold-fire),.hs-option:has(#aim-pan),.slot-key,.op-cards kbd),body:not(.touch) #touch-settings {display:none!important}
+.touch :is(#btn-shake,.hs-vol:has(#shake-level),#west-open,[data-rule=showdown]:not(.active),#btn-menu-keys,#btn-hud-keys,#btn-lobby-keys,.hs-option:has(#hold-fire),.slot-key,.op-cards kbd),body:not(.touch) #touch-settings {display:none!important}
 .touch #btn-hud-settings {width:34px}
 .touch #btn-hud-full {grid-column:1/-1}
 .touch #touch-settings {display:flex;flex-direction:column}
@@ -1243,7 +1243,7 @@ body:has(#hud-settings-menu.open) #near-hint.warmup {display:none}
       <input id="shake-level" type="range" min="0" max="1" step="0.05">
       <output for="shake-level" id="shake-value"></output>
     </label>
-    <label class="hs-option"><input id="aim-pan" type="checkbox"><span data-en="Camera follows aim" data-vi="Camera lệch theo tâm ngắm">Camera follows aim</span></label>
+    <label class="hs-option"><input id="aim-pan" type="checkbox"><span data-en="Camera pans towards aim" data-vi="Camera lia theo hướng ngắm">Camera pans towards aim</span></label>
     <label class="hs-option"><input id="reduced-flash" type="checkbox"><span data-en="Reduce flashes" data-vi="Giảm ánh chớp">Reduce flashes</span></label>
     <label class="hs-option"><input id="disable-zoom" type="checkbox"><span data-en="Disable KO zoom" data-vi="Tắt phóng to khi hạ gục">Disable KO zoom</span></label>
   </details>
@@ -7595,7 +7595,7 @@ const Feel = {
    4. CAMERA SYSTEM (camera-systems skill: 1-exp(-rate*dt), view clamp, look-ahead & dead WASD free-cam)
    ============================================================================ */
 const Cam = {
-  aimPan: IS_HEADLESS_SERVER || localStorage.getItem('sf_aim_pan') !== '0',
+  aimPan: !IS_HEADLESS_SERVER && localStorage.getItem('sf_aim_pan') === '1',
   x: W / 2, y: H / 2, lookX: 0, lookY: 0, zoom: 1.0,
   koTimer: 0, koDur: 1.35, koX: W / 2, koY: H / 2,
   // How close the view sits when nothing else moves it. A phone is small, so the fight is drawn bigger there.
@@ -7720,7 +7720,7 @@ const Cam = {
     if(State.op&&me&&!me.alive)me=players.find(q=>q.team==='red'&&q.alive)||me;
     if (me && me.alive) {
       let targetLookX = 0, targetLookY = 0;
-      if ((this.aimPan || TouchPad.on) && Input.mouseInside) {
+      if (this.aimPan && Input.mouseInside) {
         const rawX = Math.max(-1, Math.min(1, (Input.mouseSX - W / 2) / (W / 2)));
         const rawY = Math.max(-1, Math.min(1, (Input.mouseSY - H / 2) / (H / 2)));
         // Keep close-range flicks stable without losing the edge view for long shots.
@@ -19819,10 +19819,11 @@ const PAD_GLYPHS = {
   fists:['....#########...','...##.##.##.##..','...##.##.##.##..','...##.##.##.##..','.#.###########..','.#############..','.#############..','..############..','...##########...','....########....','....########....'],
   grenade:['......###.......','.....#####.###..','......###.#...#.','....#######...#.','...#########.#..','..###.##.####...','..###########...','..###.##.####...','..###########...','..###.##.####...','...#########....','....#######.....']
 };
+const AIM_CONE = .26, AIM_NEAR = 190, AIM_LEVEL = .6;
 const TouchPad = {
   on:false, edit:false, help:true, size:1, zoom:5 / 3 /* the one touch camera, not a setting */, ink:1, fixed:true, auto:true, at:{},
   fingers:new Map(), dirs:{}, hits:new Map(), w:0, h:0, dot:1, left:0, top:0,
-  trigger:null, cast:null, foe:null, foes:[], last:null, hold:null, face:1, skill:-1, grabAt:0, from:0, lobDue:0, sunk:false, safe:null, back:'', backAt:0, swungAt:0, calmAt:0, ask:[], seen:'',
+  trigger:null, cast:null, foe:null, foes:[], last:null, hold:null, held:null, face:1, skill:-1, grabAt:0, from:0, lobDue:0, sunk:false, safe:null, back:'', backAt:0, swungAt:0, calmAt:0, ask:[], seen:'',
 
   init() {
     this.el = document.getElementById('pad'); this.cv = this.el.querySelector('canvas'); this.g = this.cv.getContext('2d');
@@ -20231,19 +20232,33 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     emitEvent({ t: 'sfx', s: 'hit_heavy', x });
     return true;
   },
-  // The thumb must already point at somebody. Then the barrel leads a bot's run, so pointing at the body is enough, and a line
-  // that passes just beside the body is drawn part of the way in. Where on the body, head or chest, stays the thumb's choice.
+  // Light auto-aim, as twin-stick games do it: a cone of about 30 degrees round the thumb's own line settles on the nearest body to that
+  // line and holds on to it a little longer than it took to catch. The cone never fires, and outside it the thumb is on its own.
+  // Where on the body, head or chest, stays the thumb's choice, and the barrel leads a bot's run.
   steady(px, py, a) {
     if (!this.help || inWest()) return a;
-    let u = 1, off = 0, lead = 0, pull = 0;
+    let u = 1, best = null, off = 0;
     for (const f of this.foes) {
-      const bot = f.q.isBot !== false, most = bot ? Math.max(.09, Math.min(.22, 15 / f.d)) : Math.max(.07, Math.min(.16, 11 / f.d));
-      const d = this.beside(px, py, a, f), k = Math.abs(d) / most;
-      if (k >= u && u < 1 || k >= 1) continue;
-      u = k; off = d; pull = bot ? .65 : .5;
-      lead = this.turn(Math.atan2(f.ay - py, f.ax - px) - Math.atan2(f.y - py, f.x - px));
+      const kept = f.q === this.held, d = this.beside(px, py, a, f), k = Math.abs(d) / (this.cone(f) * (kept ? 1.35 : 1)), w = kept ? k * .6 : k;
+      if (k < 1 && w < u) { u = w; best = f; off = d; }
     }
-    return a + (lead - off * pull) * (1 - u * u);
+    this.held = best?.q || null;
+    if (!best) return a;
+    const k = Math.abs(off) / (this.cone(best) * 1.35), full = k < .6 ? 1 : (1 - k) / .4, bot = best.q.isBot !== false;
+    const lead = this.turn(Math.atan2(best.ay - py, best.ax - px) - Math.atan2(best.y - py, best.x - px));
+    // A little past the edge of the body, so that the round does not graze it.
+    const into = off ? off + Math.sign(off) * Math.min(.06, 3 / best.d) : 0;
+    return a + (lead - into * (bot ? 1 : .6)) * full;
+  },
+  cone: f => f.q.isBot !== false ? Math.max(AIM_CONE, Math.min(.5, 20 / f.d)) : .13,
+  // A thumb that only holds the button gets the closest bot ahead of me, if it stands near and roughly level. It does not lead.
+  inFront(px, py) {
+    let best = null, near = AIM_NEAR;
+    for (const f of this.foes) {
+      const s = this.face;
+      if (f.q.isBot !== false && f.d < near && (f.x - px) * s > 0 && Math.abs(Math.atan2(f.y - py, (f.x - px) * s)) < AIM_LEVEL) { near = f.d; best = f; }
+    }
+    return best;
   },
   // Whom a hook, a heavy chop or a parry turns to: the closest in its reach, seen from here.
   nearest(me) {
@@ -20279,7 +20294,8 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
       a = this.face > 0 ? 0 : Math.PI; show = !!f;
       const l = this.last;
       if (l && (Math.cos(l.a) * this.face < -.05 || simClock - l.t > 1.5 || simClock < l.t)) this.last = null;
-      else if (l && w.type !== 'melee') { a = l.a; show = true; if (f) l.t = simClock; }
+      else if (l && w.type !== 'melee') { a = this.steady(px, py, l.a); show = true; if (f) l.t = simClock; }
+      if (!this.last && this.help && f && w.type === 'gun') { const q = this.inFront(px, py); if (q) a = Math.atan2(q.y - py, q.x - px); }
       if (w.type === 'throw') a = this.tossAim(me, this.last ? a : this.face > 0 ? -.6 : Math.PI + .6);
       else if (w.type === 'melee' && this.help) { // a blade needs no line, only somebody in front and in reach
         let near = (w.range || 30) + 24;
@@ -49744,7 +49760,7 @@ const MOVES = [
   ['{alt}: katana deflects, axe chops hard, scythe pulls', '{alt}: Katana phản đạn, rìu bổ mạnh, lưỡi hái kéo địch']
 ];
 const PAD_MOVES = [
-  ['Drag {attack} to aim and fire. A tap fires straight ahead', 'Kéo {attack} để ngắm bắn. Chạm nhanh thì bắn thẳng'],
+  ['Drag {attack} towards an enemy and the aim settles on them. A tap fires ahead', 'Kéo {attack} về phía địch, đường ngắm sẽ bám nhẹ. Chạm nhanh thì bắn phía trước'],
   ['{dodge} dodges attacks for a moment. The ring is your breath', '{dodge} né được đòn trong chốc lát. Vòng quanh nút là thể lực'],
   ['{swap} switches between gun and melee', '{swap} đổi giữa súng và cận chiến'],
   ['Tap {slot3} to throw a grenade. Hold it to time the blast, drag it to aim', 'Chạm {slot3} để ném lựu đạn. Giữ nút để canh giờ nổ, kéo để ngắm'],
