@@ -22019,8 +22019,9 @@ function opSideDoor(i){ // only Endless uses it
  }
  let s,best=-1;
  // Out of the players' sight, and not a whole map away, when a few tries can find it.
- for(let n=0;n<6&&best<3&&list.length;n++){
-  const at=list[Math.floor(Math.random()*list.length)],v=(State.players.some(p=>!p.isBot&&p.alive&&opSees(at,p))?0:2)+(at.far<620?1:0);
+ const soon=opRun?.lull>0; // nobody near: a closer door, still out of sight
+ for(let n=0;n<(soon?12:6)&&best<(soon?4:3)&&list.length;n++){
+  const at=list[Math.floor(Math.random()*list.length)],v=(State.players.some(p=>!p.isBot&&p.alive&&opSees(at,p))?0:2)+(at.far<620?1:0)+(soon&&at.far<430?1:0);
   if(v>best){best=v;s=at}
  }
  return s&&{x:s.x,y:s.y,dir:s.x<WORLD_W/2?1:-1};
@@ -23177,6 +23178,20 @@ function opTwistFor(r,w){
  return r.twistWas=r.twists.splice(fit(),1)[0];
 }
 const OP_CHAIN_TIME=3;
+// The pace follows the squad, the size of the wave does not. With nobody near, the next one is let in at once.
+// While KOs follow each other and everybody standing is healthy, one more may be in the field. Hurt players get the usual pace.
+const OP_LULL=.6,OP_NEAR=260;
+function opPace(r,dt){
+ let near=false,fit=true;
+ for(const p of State.players){
+  if(p.isBot||!p.alive)continue;
+  if(p.hp<getPlayerMaxHp(p)*.5)fit=false;
+  if(!near)near=State.players.some(q=>q.isBot&&q.alive&&Math.abs(q.x-p.x)<OP_NEAR&&Math.abs(q.y-p.y)<170);
+ }
+ r.lull=near?0:(r.lull||0)+dt;
+ if(fit&&r.lull>OP_LULL)r.next=0;
+ return fit&&r.wave>1&&r.chain&&r.chain.n>1&&State.fightTime<r.chain.until?1:0;
+}
 function opChainKill(r,p,target,cause,bullet){
  if(!r.wave||r.draft||r.done)return;
  opFeat(r,p,target,cause,bullet);
@@ -26712,7 +26727,7 @@ function opTick(dt){
  // Many a wave, few at a time: whoever falls is replaced a moment later, so a strong build tears through.
  if(guards<r.was)r.next=Math.min(1,Math.max(r.next,.7));
  r.was=guards;
- const kind=opWaveKind(r.wave),maxAlive=Math.min(7,r.count+2+Math.floor(r.wave/9)+(kind==='horde'&&r.wave>3?1:0)-(cmd?1:0))+(r.twist==='flood'?2:0);
+ const kind=opWaveKind(r.wave),maxAlive=Math.min(7,r.count+2+Math.floor(r.wave/9)+(kind==='horde'&&r.wave>3?1:0)-(cmd?1:0))+(r.twist==='flood'?2:0)+(r.prep||r.boss?0:opPace(r,dt));
  if(r.hunted){
   const q=State.players.find(p=>p.id===r.hunted.id);
   if(!q?.alive){opTwistWon(r);r.hunted=null}
