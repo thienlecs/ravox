@@ -20141,7 +20141,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     else if (f.act === 'attack') {
       this.trigger = null;
       // A quick tap, or a weapon that waits for the release. Pulling back to the middle calls the shot off.
-      if (f.drag&&e.type==='pointerup') this.hold = { ...this.pulled(f), until: simClock + .16 }; // a grenade leaves the hand after the thumb does
+      if (f.drag&&e.type==='pointerup') this.hold = { ...this.pulled(f), finger: f, until: simClock + .16 }; // keep the last drag for shots fired on release
       const fire = !f.shot && e.type === 'pointerup' && (f.drag || !f.far);
       if (f.nade) {
         if (f.lit) this.stow(.3);
@@ -20188,6 +20188,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     if (id === 'alt') this.skill = simClock + .2;
     f.act = id;
     if (id === 'attack' || id === 'drop') { // both aim when dragged; a throw waits for the release
+      if (id === 'attack' && this.hold?.finger && !this.hold.finger.nade) this.hold = null;
       Object.assign(f, { x0: f.x, y0: f.y, t: performance.now(), shot: false, drag: false, far: false });
       this[id === 'drop' ? 'cast' : 'trigger'] = f;
       return;
@@ -20351,8 +20352,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     const into = off ? off + Math.sign(off) * Math.min(.06, 3 / best.d) : 0;
     return a + (lead - into * (bot ? 1 : .6)) * full;
   },
-  // The thumb picks a target, the barrel does the rest. The one picked stays picked while the thumb rests, wherever they run, and
-  // for every later press. A new drag picks again, and a drag at nobody lets go. People are never picked, only bots and practice dummies.
+  // A drag selects a body. Small changes in angle adjust the shot within it.
   pick(px, py, a, f) {
     const cur = this.foes.find(q => q.q === this.lock);
     if (cur && f === this.lockF && Math.abs(this.turn(a - this.lockA)) < LOCK_TURN) return cur;
@@ -20367,13 +20367,47 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     this.lock = best?.q || null; this.lockF = f; this.lockA = a; this.lockOwn = !!best;
     return best;
   },
+  adjustAim(px, py, a, finger) {
+    const dx = finger.x - finger.x0, dy = finger.y - finger.y0;
+    // A short vertical pull fine-tunes the current lock, even facing left.
+    // A longer swipe can point straight up or down, or pick a different enemy.
+    const current = this.lock && this.foes.find(t => t.q === this.lock);
+    const vertical = current && (current.q.isBot || current.q.isDummy) &&
+      Math.abs(dx) < Math.abs(dy) * .75 && Math.abs(dy) < 42;
+    const target = vertical ? current : this.pick(px, py, a, finger);
+    if (!target || !(target.q.isBot || target.q.isDummy)) return target;
+    if (vertical) {
+      this.lockOwn = true;
+      this.lockF = null;
+      finger.aimBody = null;
+    }
+    const body = target.q;
+    // Keep the chosen height as the target runs or jumps. A broad swipe
+    // that just catches another target starts at its chest.
+    if (!vertical && finger.aimBody !== body) {
+      const center = Math.atan2(target.y - py, target.x - px);
+      finger.aimBody = body;
+      finger.aimBase = Math.abs(this.turn(a - center)) < .32 ? center : a;
+      finger.aimSide = target.x < px ? -1 : 1;
+    }
+    const pull = vertical ? Math.sign(dy) * Math.max(0, Math.abs(dy) - PAD_DEAD) / 15
+                          : this.turn(a - finger.aimBase) * finger.aimSide / .24;
+    // A forgiving band at the head and feet absorbs thumb jitter. Beyond it
+    // the sight leaves the body. Keep the same lead for a running target.
+    const edge = pull < 0 ? body.y - body.h + 2 : body.y - 3;
+    const amount = Math.abs(pull);
+    const offset = (edge - target.y) * Math.min(1, amount) +
+      Math.sign(pull) * Math.max(0, amount - 1.38) * 20;
+    const ay = target.ay + offset;
+    return { q: body, ax: target.ax, ay, d: Math.hypot(target.ax - px, ay - py) };
+  },
   // Keep a manual pick while it is on screen. Automatic picks follow the
   // nearest enemy even during a burst, retaining the current one on a tie.
   keep() {
     let next = null, low = Infinity;
     if (this.help && !inWest()) {
       for (const f of this.foes) {
-        if (this.lockOwn && f.q === this.lock) return;
+        if ((this.lockOwn || this.trigger?.drag) && f.q === this.lock) return;
         if (!(f.q.isBot || f.q.isDummy) || this.trigger?.drag) continue;
         if (f.d < low || (f.d === low && f.q === this.lock)) { low = f.d; next = f.q; }
       }
@@ -20433,7 +20467,10 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     else if (f?.drag || h) {
       const at = f?.drag ? this.pulled(f) : h;
       a = w.type === 'throw' && !cast && !(h?.cast && !f?.drag) ? this.tossAim(me, at.a) : this.steady(px, py, at.a);
-      if (shoots) aimed = f?.drag ? this.pick(px, py, at.a, f) : this.foes.find(q => q.q === this.lock);
+      const finger = f?.drag ? f : h?.finger;
+      if (shoots && w.type === 'gun' && finger && !finger.nade)
+        aimed = this.adjustAim(px, py, at.a, finger);
+      else if (shoots) aimed = f?.drag ? this.pick(px, py, at.a, f) : this.foes.find(q => q.q === this.lock);
       if (aimed) { a = Math.atan2(aimed.ay - py, aimed.ax - px); }
       d = 40 + 250 * (at.pull ?? .4); // a longer pull looks further, and drops a shell further
       if (!h) this.face = Math.cos(a) < 0 ? -1 : 1; else show = 'pull' in h;
@@ -20455,8 +20492,8 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
         for (const q of this.foes) if (!q.blocked && q.d < near && ((q.x - px) * this.face > -6 || f && q.q === this.lock)) { near = q.q === this.lock ? 0 : q.d; a = Math.atan2(q.y - py, q.x - px); }
       }
     }
-    this.aimed = !!aimed; if (aimed) d = Math.max(30, aimed.d);
-    this.foe = w.type === 'gun' && show ? this.foes.find(q => Math.abs(this.turn(a - Math.atan2(q.ay - py, q.ax - px))) < Math.max(.05, 9 / q.d)) || null : null;
+    this.aimed = !!aimed; if (aimed) d = w.type === 'gun' ? aimed.d : Math.max(30, aimed.d);
+    this.foe = w.type === 'gun' && show ? aimed || this.foes.find(q => Math.abs(this.turn(a - Math.atan2(q.ay - py, q.ax - px))) < Math.max(.05, 9 / q.d)) || null : null;
     const x = px + Math.cos(a) * d, y = py + Math.sin(a) * d;
     Input.mouseX = x; Input.mouseY = y;
     Input.mouseSX = (x - Cam.x) * Cam.zoom + W / 2; Input.mouseSY = (y - Cam.y) * Cam.zoom + H / 2;
@@ -32049,7 +32086,7 @@ const Intro = {
       if (me.x >= TUT_CHECKPOINTS[0].x + 28) this.moved = true;
       if (!this.moved) { keys = ['right']; text = opText('Move right', 'Đi sang phải'); }
       else if (me.x < 436) { keys = ['right', 'spaceJump']; text = opText('Jump over the crate', 'Nhảy qua thùng'); }
-      else { keys = ['attack']; text = TouchPad.on ? opText('Drag towards them to aim and fire', 'Kéo nút về phía địch để ngắm bắn') : opText('Aim with the mouse and fire', 'Ngắm bằng chuột và bắn'); this.cue = [target.x, target.y - 40]; }
+      else { keys = ['attack']; text = TouchPad.on ? opText('Hold to fire · Drag up to aim for the head', 'Giữ để bắn · Kéo lên để ngắm đầu') : opText('Aim with the mouse and fire', 'Ngắm bằng chuột và bắn'); this.cue = [target.x, target.y - 40]; }
       if (me.x < 436) target.hp = 60;
     } else if (this.stage === 1) {
       if (this.slideStep === 'dodge' && me.slideTimer > 0) this.slideStep = 'sliding';
@@ -32197,7 +32234,7 @@ const TUT_TOUCH={
   jump:['Left stick moves you, [left] or [right] · [spaceJump] onto the step','Cần bên trái để chạy [left] [right] · [spaceJump] lên bậc'],
   drop:['On the grate, hold [down] and tap [spaceJump]','Trên lưới, giữ [down] rồi chạm [spaceJump]'],
   duct:['Run right: you duck under it by yourself','Cứ chạy sang phải, nhân vật tự cúi'],
-  shoot:['The gun aims by itself. Press [attack] to shoot, drag it to pick another target','Súng tự ngắm vào bia. Ấn [attack] để bắn, kéo để chọn bia khác'],
+  shoot:['Hold [attack] to shoot · Drag up for the head, sideways to switch targets','Giữ [attack] để bắn · Kéo lên ngắm đầu, kéo ngang đổi bia'],
   slide:['Run right and tap [dodge]: nothing hits you for a moment','Chạy sang phải rồi chạm [dodge], né được đòn trong chốc lát'],
   heavy:['Get close and tap [alt] for a heavy chop','Áp sát bia rồi chạm [alt] để bổ mạnh'],
   parry:['Face the target, tap [alt] when the line turns bright red','Hướng về bia, chạm [alt] khi vạch đỏ sáng để phản đạn'],
@@ -44290,7 +44327,13 @@ function drawCrosshair(me) {
       }
     }
   }
-  if (TouchPad.on && TouchPad.aimed && !lob && !isEmptyGun && !isMelee) { ctx.restore(); return; }
+  if (TouchPad.on && TouchPad.aimed && !lob && !isEmptyGun && !isMelee) {
+    if (TouchPad.trigger?.drag) {
+      ctx.fillStyle = shadow; ctx.fillRect(cx - 2, cy - 2, 5, 5);
+      ctx.fillStyle = block ? '#e59a45' : '#fff1bd'; ctx.fillRect(cx - 1, cy - 1, 3, 3);
+    }
+    ctx.restore(); return;
+  }
   if (isEmptyGun && me.gunLoad) {
     ctx.fillStyle = '#ffcf76';
     ctx.fillRect(cx - 1, cy - 1, 3, 3);
@@ -49991,7 +50034,7 @@ const MOVES = [
   ['{alt}: katana deflects, axe chops hard, scythe pulls', '{alt}: Katana phản đạn, rìu bổ mạnh, lưỡi hái kéo địch']
 ];
 const PAD_MOVES = [
-  ['The gun aims at the closest enemy. Press {attack} to shoot, drag it to pick another', 'Súng tự ngắm địch gần nhất. Ấn {attack} để bắn, kéo để chọn địch khác'],
+  ['Hold {attack} to fire at the nearest enemy. Drag up for the head or sideways to switch targets', 'Giữ {attack} để bắn địch gần nhất. Kéo lên ngắm đầu, kéo ngang đổi mục tiêu'],
   ['{dodge} dodges attacks for a moment. The ring is your breath', '{dodge} né được đòn trong chốc lát. Vòng quanh nút là thể lực'],
   ['{swap} switches between gun and melee', '{swap} đổi giữa súng và cận chiến'],
   ['Tap {slot3} to throw a grenade. Hold it to time the blast, drag it to aim', 'Chạm {slot3} để ném lựu đạn. Giữ nút để canh giờ nổ, kéo để ngắm'],
