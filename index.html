@@ -1224,7 +1224,6 @@ body:has(#hud-settings-menu.open) #near-hint.warmup {display:none}
   <details id="touch-settings">
     <summary data-en="Touch controls" data-vi="Điều khiển cảm ứng">Touch controls</summary>
     <label class="hs-option"><input id="pad-help" type="checkbox"><span data-en="Aim help" data-vi="Hỗ trợ ngắm">Aim help</span></label>
-    <label class="hs-option"><input id="pad-fire" type="checkbox"><span data-en="Fire by itself at bots in sight" data-vi="Tự bắn khi thấy máy">Fire by itself at bots in sight</span></label>
     <label class="hs-option"><input id="pad-auto" type="checkbox"><span data-en="Auto pick up and reload" data-vi="Tự nhặt đồ và nạp đạn">Auto pick up and reload</span></label>
     <label class="hs-option"><input id="pad-fixed" type="checkbox"><span data-en="Stick stays in place" data-vi="Cố định cần di chuyển">Stick stays in place</span></label>
     <label class="hs-vol"><span data-en="Button size" data-vi="Cỡ nút">Button size</span><input id="pad-size" type="range" min="0.8" max="1.3" step="0.05"><output for="pad-size"></output></label>
@@ -19813,15 +19812,15 @@ const PAD_GLYPHS = {
   grenade:['......###.......','.....#####.###..','......###.#...#.','....#######...#.','...#########.#..','..###.##.####...','..###########...','..###.##.####...','..###########...','..###.##.####...','...#########....','....#######.....']
 };
 const TouchPad = {
-  on:false, edit:false, help:true, size:1, zoom:5 / 3 /* the one touch camera, not a setting */, ink:1, fixed:true, auto:true, fire:false, at:{},
+  on:false, edit:false, help:true, size:1, zoom:5 / 3 /* the one touch camera, not a setting */, ink:1, fixed:true, auto:true, at:{},
   fingers:new Map(), dirs:{}, hits:new Map(), w:0, h:0, dot:1, left:0, top:0,
-  trigger:null, cast:null, castAt:-1, castTo:null, foe:null, foes:[], track:null, hold:null, face:1, grabAt:0, from:0, lobDue:0, sunk:false, safe:null, back:'', backAt:0, swungAt:0, calmAt:0, lobAt:-1, lobAim:0, ask:[], seen:'',
+  trigger:null, cast:null, foe:null, foes:[], last:null, hold:null, face:1, grabAt:0, from:0, lobDue:0, sunk:false, safe:null, back:'', backAt:0, swungAt:0, calmAt:0, ask:[], seen:'',
 
   init() {
     this.el = document.getElementById('pad'); this.cv = this.el.querySelector('canvas'); this.g = this.cv.getContext('2d');
     try {
       const s = JSON.parse(localStorage.getItem('sf_touch') || '{}') || {};
-this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto !== false; this.fire = s.fire === true;
+this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto !== false;
       this.size = Math.max(.8, Math.min(1.3, +s.size || 1)); this.ink = Math.max(.3, Math.min(1, +s.ink || 1));
       for (const id of [...PAD_MAIN,'drop','stick']) if (Array.isArray(s.spots?.[id]) && s.spots[id].length===2 && s.spots[id].every(Number.isFinite)) this.at[id] = s.spots[id].slice();
     } catch {}
@@ -19848,17 +19847,17 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     document.getElementById('pad-reset').onclick = () => { this.at = {}; this.thumbRoom(); this.redraw(); };
     document.getElementById('btn-pad-edit').onclick = () => this.editing(true);
     const el = id => document.getElementById('pad-' + id), show = () => {
-      for (const id of ['help', 'fire', 'fixed', 'auto']) el(id).checked = this[id];
+      for (const id of ['help', 'fixed', 'auto']) el(id).checked = this[id];
       for (const id of ['size', 'ink']) { el(id).value = this[id]; el(id).nextElementSibling.value = Math.round(this[id] * 100) + '%'; }
       this.cv.style.opacity = this.ink;
     };
-    for (const id of ['help', 'fire', 'fixed', 'auto']) el(id).onchange = () => { this[id] = el(id).checked; this.save(); };
+    for (const id of ['help', 'fixed', 'auto']) el(id).onchange = () => { this[id] = el(id).checked; this.save(); };
     for (const id of ['size', 'ink']) el(id).oninput = () => { this[id] = +el(id).value; show(); this.save(); };
-    el('default').onclick = () => { Object.assign(this, { help: true, size: 1, ink: 1, fixed: true, auto: true, fire: false, at: {} }); show(); this.save(); };
+    el('default').onclick = () => { Object.assign(this, { help: true, size: 1, ink: 1, fixed: true, auto: true, at: {} }); show(); this.save(); };
     show();
     this.set(matchMedia('(hover: none) and (pointer: coarse)').matches);
   },
-  save() { this.seen = ''; this.thumbRoom(); try { localStorage.setItem('sf_touch', JSON.stringify({ size: this.size, help: this.help, ink: this.ink, fixed: this.fixed, auto: this.auto, fire: this.fire, spots: this.at })); } catch {} },
+  save() { this.seen = ''; this.thumbRoom(); try { localStorage.setItem('sf_touch', JSON.stringify({ size: this.size, help: this.help, ink: this.ink, fixed: this.fixed, auto: this.auto, spots: this.at })); } catch {} },
   set(on) {
     if (on === this.on) return;
     this.fingers.clear();
@@ -20049,7 +20048,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     } else if (f.act === 'drop') {
       this.cast = null;
       if (e.type === 'pointerup' && (f.drag || !f.far)) {
-        this.hold = { ...this.pulled(f), cast: true, auto: !f.drag, until: simClock + .3 }; // a slide may hold the throw back a moment
+        this.hold = { ...(f.drag ? this.pulled(f) : { a: this.face > 0 ? -.15 : Math.PI + .15, pull: .4 }), cast: true, until: simClock + .3 }; // a slide may hold the throw back a moment
         Input.triggerActionDown('drop', false);
       }
     } else this.key(f.act, false);
@@ -20107,45 +20106,36 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     if (down) { if (id === 'swap') this.back = ''; if (id !== 'up') Input.triggerActionDown(act, false); }
   },
   // A new round takes the keys away, but a thumb resting on the stick keeps running.
-  clear() { if(!this.edit)for (const [id, f] of this.fingers) if (f.act !== 'stick') this.fingers.delete(id); this.dirs = {}; this.trigger = this.cast = this.hold = null; this.back = ''; this.lobDue = 0; },
+  clear() { if(!this.edit)for (const [id, f] of this.fingers) if (f.act !== 'stick') this.fingers.delete(id); this.dirs = {}; this.trigger = this.cast = this.hold = this.last = null; this.back = ''; this.lobDue = 0; },
 
   /* ---- aiming */
-  // Who can be hit from here, chest first, else the head over a box.
+  // Who can be hit from here, chest first, else the head over a box. Only to help a thumb that already points that way.
   look(me) {
     const px = me.x, py = me.y - getAimOffY(me), out = {};
-    this.foes.length = 0; let best = null, low = Infinity;
+    this.foes.length = 0;
     // A grenade is for whoever hides, so it needs no clear line.
     const open = (x, y) => WEAPONS[me.weapon].type === 'throw' || !visualWallBetween(px, py, x - px, y - py) && !State.props.some(o => o.kind !== 'barrel' && !(o.kind === 'crate' && (o.hp <= 0 || me.weapon === 'sniper')) &&
       o.id !== me.coverId && sweepSegAABB(px, py, x, y, o.x - o.w / 2, o.y - o.h, o.w, o.h, out));
-    const add = (q, x, top, bottom, extra) => {
+    const add = (q, x, top, bottom) => {
       if (Math.abs(x - Cam.x) > W / 2 / Cam.zoom - 4 || Math.abs(top - Cam.y) > H / 2 / Cam.zoom - 4) return;
-      let y = bottom - (bottom - top) * .55;
+      let y = bottom - (bottom - top) * .55, low = bottom - 5;
       if (!open(x, y)) {
-        y = top + 4;
+        y = top + 4; low = top + 6;
         if (!open(x, y)) return;
       }
-      const f = { q, x, y, vx: q.vx || 0, d: Math.hypot(x - px, y - py) }; this.foes.push(f);
+      const f = { q, x, y, top: top + 4, low, d: Math.hypot(x - px, y - py) }; this.foes.push(f);
       this.ahead(me, f);
-      // Nearest first. Another deck counts as farther, one almost down as nearer, and the thumb on the stick says which side.
-      const cost = f.d + extra + Math.abs(y - py) * .4 - (this.foe?.q === q ? 45 : 0) - (q.isBot && q.hp <= 30 ? 35 : 0) +
-        (this.dirs.left && x > px || this.dirs.right && x < px ? 45 : 0);
-      if (cost < low) { low = cost; best = f; }
     };
     const teams = State.op || State.mode === '2v2';
-    for (const q of State.players) if (q !== me && q.alive && !(teams && q.team === me.team)) add(q, q.x, q.y - q.h, q.y, 0);
-    if (State.op && State.role !== 'client') for (const l of opRun?.lots || []) if (l.pr && State.props.includes(l.pr)) add(l.pr, l.pr.x, l.pr.y - l.pr.h, l.pr.y, 400);
-    this.foe = this.help ? best : null;
-    if (!this.foe || best.q.isBot) { this.track = null; return; }
-    // Against a person the help trails a moving target, so footwork still beats it.
-    const t = this.track?.q === best.q ? this.track : this.track = { q: best.q, x: best.x, y: best.y };
-    t.x += (best.x - t.x) * .2; t.y += (best.y - t.y) * .2;
+    for (const q of State.players) if (q !== me && q.alive && !(teams && q.team === me.team)) add(q, q.x, q.y - q.h, q.y);
+    if (State.op && State.role !== 'client') for (const l of opRun?.lots || []) if (l.pr && State.props.includes(l.pr)) add(l.pr, l.pr.x, l.pr.y - l.pr.h, l.pr.y);
   },
   // Where the round meets them: their run, and the arc of a jump or a fall. A person gets no such help.
   ahead(me, f) {
     const q = f.q, w = WEAPONS[me.weapon];
     f.ax = f.x; f.ay = f.y;
     if (!q.isBot || !(w.type === 'gun' || w.type === 'rocket')) return;
-    const t = Math.min(.7, Math.max(0, f.d - 12) / w.spd * (w.type === 'rocket' ? 1.15 : 1)), fall = q.onGround || q.onLadder >= 0 || q.onZip >= 0 ? 0 : (q.vy || 0) * t + GRAVITY * t * t / 2;
+    const t = Math.min(.7, Math.max(0, f.d - 12) / w.spd * (w.type === 'rocket' ? 1.15 : 1 / shotPace)), fall = q.onGround || q.onLadder >= 0 || q.onZip >= 0 ? 0 : (q.vy || 0) * t + GRAVITY * t * t / 2;
     f.ax += (q.vx || 0) * t;
     f.ay += Math.max(-60, Math.min(60, fall));
   },
@@ -20153,8 +20143,8 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
   tick(me) {
     for (const finger of this.fingers.values()) if (finger.act === 'stick') { this.steer(finger); break; }
     this.look(me);
-    const f = this.trigger, w = WEAPONS[me.weapon], now = simClock, foe = this.foe; this.gliding = false;
-    if (foe) this.calmAt = now;
+    const f = this.trigger, w = WEAPONS[me.weapon], now = simClock; this.gliding = false;
+    if (this.foes.length) this.calmAt = now;
     if (touchEase(me)) this.ease(me);
     if (this.lobDue && (me.weapon === 'grenade' || now > this.lobDue)) { // the hand may still be drawing it when the thumb lets go
       if (me.weapon === 'grenade' && now <= this.lobDue) { Input.triggerActionDown('attack', false); this.stow(.3); if (this.hold) this.hold.until = now + .16; }
@@ -20171,27 +20161,18 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
       this.sunk = true; Input.triggerActionDown('spaceJump', false);
     }
     if (f && State.roundPhase === 'fight') {
-      const slow = me.weapon === 'sniper' || me.weapon === 'launcher', far = foe && foe.d > (w.radius || 0) + 20;
-      const easy = slow && !f.nade && !f.far && far && foe.q.isBot && performance.now() - f.t > 180;
-      const late = f.nade || w.type === 'throw' || slow && !easy || inWest();
-      const aimed = f.drag || foe || w.type === 'melee';
+      const slow = me.weapon === 'sniper' || me.weapon === 'launcher';
+      const late = f.nade || w.type === 'throw' || slow || inWest();
+      const aimed = f.drag || w.type === 'melee'; // a thumb on its way to aim gets a moment before the first round leaves
       const quiet = on => { if (Input.pressedCodes.has('Touch:attack') !== on) { Input.pressedCodes[on ? 'add' : 'delete']('Touch:attack'); Input.syncHeldFromCodes(); } };
       const glide = opUp(me, 'float') > 0 && !me.onGround && me.vy > 0;
       if (late) { if (slow && f.drag) f.shot = false; if (!f.lit) quiet(this.gliding = glide); }
-      else if (!f.shot) { if (aimed || performance.now() - f.t > 90) { f.shot = true; this.swungAt = now; this.key('attack', true); } }
-      else if (w.type === 'gun') { // nobody left to shoot: save the magazine
-        quiet(!!aimed || glide);
-      } else if ((w.type === 'melee' && !w.auto || easy) && (State.role === 'client' ? me._predAtkCd || 0 : me.atkCd) < .06 && (now < this.swungAt || now - this.swungAt > .07)) {
+      else if (!f.shot) { if (aimed || performance.now() - f.t > 110) { f.shot = true; this.swungAt = now; this.key('attack', true); } }
+      else if (w.type === 'gun') {
+        quiet(true);
+      } else if (w.type === 'melee' && !w.auto && (State.role === 'client' ? me._predAtkCd || 0 : me.atkCd) < .06 && (now < this.swungAt || now - this.swungAt > .07)) {
         this.swungAt = now; Input.triggerActionDown('attack', false); // a held thumb swings again as each blow ends
       }
-    }
-    if (this.fire && !f && !this.cast && State.roundPhase === 'fight' && !inWest()) {
-      const q = foe?.q.isBot ? foe.q : null, ready = (State.role === 'client' ? me._predAtkCd || 0 : me.atkCd) < .06;
-      if (q !== this.eye) { this.eye = q; this.eyeAt = now; }
-      const go = q && (now - this.eyeAt > .14 || now < this.eyeAt), near = q && foe.d < (w.range || 0) + 16;
-      const on = go && w.type === 'gun' && !dryGun(me);
-      if (Input.pressedCodes.has('Touch:attack') !== !!on) { Input.pressedCodes[on ? 'add' : 'delete']('Touch:attack'); Input.syncHeldFromCodes(); }
-      if (go && ready && (now - this.swungAt > .07 || now < this.swungAt) && (near && w.type === 'melee' || me.weapon === 'launcher' && foe.d > w.radius + 20)) { this.swungAt = now; Input.triggerActionDown('attack', false); }
     }
     if (!this.back && me.activeSlot === 2 && !f && !this.lobDue && !inWest() && !Tutorial.active && now > this.backAt + .5) { this.from = me.slots[0].weapon ? 0 : 1; this.stow(0); }
     if (this.back && now > this.backAt) {
@@ -20241,40 +20222,54 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     emitEvent({ t: 'sfx', s: 'hit_heavy', x });
     return true;
   },
-  // Near a fighter the barrel turns slower than the thumb, and never jumps.
+  // The thumb must already point at somebody. Then the barrel leads a bot's run, so pointing at the body is enough, and a line
+  // that passes just beside the body is drawn part of the way in. Where on the body, head or chest, stays the thumb's choice.
   steady(px, py, a) {
     if (!this.help || inWest()) return a;
-    // Closest to the thumb's own line wins. Bots pull harder than people, more so up close where they fill more of the view.
-    let u = 1, off = 0, core = .35;
+    let u = 1, off = 0, lead = 0, pull = 0;
     for (const f of this.foes) {
-      const bot = f.q.isBot, most = bot ? Math.max(.2, Math.min(.38, 22 / f.d)) : .17;
-      let d = a - Math.atan2(f.ay - py, f.ax - px); d -= Math.round(d / Math.PI / 2) * Math.PI * 2;
-      if (Math.abs(d) / most < u) { u = Math.abs(d) / most; off = d; core = bot ? .1 : .35; }
+      const bot = f.q.isBot !== false, most = bot ? Math.max(.09, Math.min(.22, 15 / f.d)) : Math.max(.07, Math.min(.16, 11 / f.d));
+      const d = this.beside(px, py, a, f), k = Math.abs(d) / most;
+      if (k >= u && u < 1 || k >= 1) continue;
+      u = k; off = d; pull = bot ? .65 : .5;
+      lead = this.turn(Math.atan2(f.ay - py, f.ax - px) - Math.atan2(f.y - py, f.x - px));
     }
-    return u >= 1 ? a : a - off + off * (core + (1 - core) * u * u);
+    return a + (lead - off * pull) * (1 - u * u);
+  },
+  turn: d => d - Math.round(d / Math.PI / 2) * Math.PI * 2,
+  // How far a line at angle `a` passes beside this body, 0 when it goes through.
+  beside(px, py, a, f) {
+    const s = f.x < px ? -1 : 1, up = this.turn(a - Math.atan2(f.top - py, f.x - px)) * s, down = this.turn(a - Math.atan2(f.low - py, f.x - px)) * s;
+    return (up < 0 ? up : down > 0 ? down : 0) * s;
   },
   // Puts the cursor where the barrel should point. False leaves it to the mouse.
   point(p) {
     const me = p || State.players.find(q => q.id === State.myId);
     if (!me?.alive || State.screen !== 'playing') return false;
     const px = p ? me.x : me.rx ?? me.x, py = (p ? me.y : me.ry ?? me.y) - getAimOffY(me);
-    const cast = this.cast?.drag, f = cast ? this.cast : this.trigger, h = this.hold?.until > simClock && this.hold.until < simClock + 1 ? this.hold : null, foe = this.foe;
-    let a, d = 130, x, y, show = true;
-    const sure = h?.auto && !cast ? this.castAim(me) : null;
-    if (sure) { a = sure.a; d = sure.d; this.face = sure.x < px ? -1 : 1; }
-    else if (f?.drag || h && !h.auto) {
+    const cast = this.cast?.drag, f = cast ? this.cast : this.trigger, h = this.hold?.until > simClock && this.hold.until < simClock + 1 ? this.hold : null, w = WEAPONS[me.weapon];
+    let a, d = 130, show = true;
+    if (f?.drag || h) {
       const at = f?.drag ? this.pulled(f) : h;
-      a = WEAPONS[me.weapon].type === 'throw' && !cast && !(h?.cast && !f?.drag) ? this.tossAim(me, at.a) : this.steady(px, py, at.a);
+      a = w.type === 'throw' && !cast && !(h?.cast && !f?.drag) ? this.tossAim(me, at.a) : this.steady(px, py, at.a);
       d = 40 + 250 * (at.pull ?? .4); // a longer pull looks further, and drops a shell further
       if (!h) this.face = Math.cos(a) < 0 ? -1 : 1; else show = 'pull' in h;
+      this.last = { a: at.a, t: simClock };
     } else if (inWest()) { a = Math.PI / 2 - .1 * this.face; d = 40; show = false; }
-    else if (foe) {
-      const w = WEAPONS[me.weapon], t = this.track;
-      x = t ? t.x : foe.ax; y = t ? t.y : foe.ay;
-      if (w.type === 'throw') { a = this.lob(me, foe); x = undefined; }
-      this.face = foe.q.x < px ? -1 : 1;
-    } else { a = this.face > 0 ? 0 : Math.PI; show = !!f && ['throw', 'rocket'].includes(WEAPONS[me.weapon].type); }
-    if (x === undefined) { x = px + Math.cos(a) * d; y = py + Math.sin(a) * d; }
+    else {
+      // Not dragged: straight ahead, or along the last line for a moment, until the stick turns me round. Nobody is picked for me.
+      a = this.face > 0 ? 0 : Math.PI; show = !!f;
+      const l = this.last;
+      if (l && (Math.cos(l.a) * this.face < -.05 || simClock - l.t > 1.5 || simClock < l.t)) this.last = null;
+      else if (l && w.type !== 'melee') { a = l.a; show = true; if (f) l.t = simClock; }
+      if (w.type === 'throw') a = this.tossAim(me, this.last ? a : this.face > 0 ? -.6 : Math.PI + .6);
+      else if (w.type === 'melee' && this.help) { // a blade needs no line, only somebody in front and in reach
+        let near = (w.range || 30) + 24;
+        for (const q of this.foes) if (q.d < near && (q.x - px) * this.face > -6) { near = q.d; a = Math.atan2(q.y - py, q.x - px); }
+      }
+    }
+    this.foe = w.type === 'gun' && show ? this.foes.find(q => Math.abs(this.turn(a - Math.atan2(q.ay - py, q.ax - px))) < Math.max(.05, 9 / q.d)) || null : null;
+    const x = px + Math.cos(a) * d, y = py + Math.sin(a) * d;
     Input.mouseX = x; Input.mouseY = y;
     Input.mouseSX = (x - Cam.x) * Cam.zoom + W / 2; Input.mouseSY = (y - Cam.y) * Cam.zoom + H / 2;
     Input.mouseInside = show;
@@ -20291,44 +20286,6 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     const cx = Math.cos(a), sy = Math.sin(a), spd = WEAPONS.grenade.spd;
     return { x: x + cx * 10, y: y - getAimOffY(me) + sy * 10, vx: cx * spd + me.vx * .25, vy: sy * spd - 95, fuse: me.cookTimer || GRENADE_FUSE,
       pierceUntilY: targetPierceUntilY({ y, aimY }, sy), ignorePropId: me.coverId > 0 ? me.coverId : 0, ignoreSolidIdx: me.coverId < 0 ? -me.coverId - 1 : -1, ignoreCoverTimer: me.coverId ? .16 : 0 };
-  },
-  // The throw of the held weapon that reaches the closest foe in range, seen or just past the edge: { a, d, x }, null when none can.
-  // The flat throw first, then the high one that comes down over whatever stands between.
-  castAim(me) {
-    if (this.castAt === simClock) return this.castTo;
-    this.castAt = simClock; this.castTo = null;
-    if (!this.help) return null;
-    const spd = throwSpeed(me.weapon), grav = GRENADE_GRAVITY * .82, y0 = me.y - getAimOffY(me);
-    const near = State.players.filter(q => q !== me && q.alive && !isFriendly(me.id, q) && !(State.op && q.team === me.team) && Math.abs(q.x - me.x) < W / 2 && Math.abs(q.y - me.y) < H / 2)
-      .sort((p, q) => Math.hypot(p.x - me.x, p.y - me.y) - Math.hypot(q.x - me.x, q.y - me.y));
-    for (const q of near) {
-      const lead = q.isBot ? q.vx || 0 : 0; // no lead against a person
-      let was = false;
-      for (let n = 1; n < 90; n++) {
-        const t = n * FIXED_DT, reach = spd * t + 10, c = (q.x + lead * t - me.x - me.vx * .2 * t) / reach, s = (q.y - q.h * .55 - y0 - grav * t * t / 2 + 54 * Math.abs(c) * t) / reach, can = c * c + s * s <= 1;
-        if (can === was) continue;
-        was = can;
-        const a = Math.atan2(s, c), d = s > .1 ? Math.max(130, (q.y - 2 - y0) / s) : 130; // thrown downward, it passes the decks above their feet
-        const g = this.toss(me, a, y0 + Math.sin(a) * d);
-        g.vx = Math.cos(a) * spd + me.vx * .2; g.vy = Math.sin(a) * spd - 54 * Math.abs(Math.cos(a)); g.fuse = 9;
-        let k = 0;
-        while (k < n && g.fuse) { this.cut(g, me); g.ignoreCoverTimer -= FIXED_DT; k++; }
-        if (k > n - 3 || Math.abs(g.x - q.x) < 16 && g.y > q.y - q.h - 8 && g.y < q.y + 4) return this.castTo = { a, d, x: q.x };
-      }
-    }
-    return null;
-  },
-  // The throw whose blast ends nearest to them, by the grenade's own flight. Worked out ten times a second.
-  lob(me, foe) {
-    if (simClock - this.lobAt < .1 && simClock >= this.lobAt) return this.lobAim;
-    this.lobAt = simClock;
-    const spd = WEAPONS.grenade.spd, side = foe.q.x < me.x ? -1 : 1; let low = Infinity;
-    for (let up = .5; up > -1.5; up -= .1) {
-      const a = Math.atan2(Math.sin(up), Math.cos(up) * side), at = grenadeSpot(this.toss(me, a, me.y - getAimOffY(me) + Math.sin(a) * 130));
-      const miss = at ? Math.hypot(at.x - foe.q.x, at.y - foe.q.y + 10) : Infinity;
-      if (miss < low) { low = miss; this.lobAim = a; }
-    }
-    return this.lobAim;
   },
   // The held weapon thrown now, up to the first thing in its way. The numbers are stepPlayer's and stepWorldThrown's.
   // shortcut: deck breaches and lifts are left out, add them if the mark is seen to lie there.
@@ -20390,7 +20347,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     for (let i = 20; i < d - 12; i += 7) {
       const u = Math.round(x + dx * i / d), v = Math.round(y + dy * i / d);
       ctx.fillStyle = 'rgba(10,12,17,.6)'; ctx.fillRect(u, v + 1, 2, 2);
-      ctx.fillStyle = '#e6e2d8'; ctx.fillRect(u, v, 2, 1);
+      ctx.fillStyle = this.foe ? '#ffcf76' : '#e6e2d8'; ctx.fillRect(u, v, 2, 1); // lit while it lies on somebody
     }
     return null;
   },
@@ -22486,7 +22443,7 @@ function opRoundHit(b,t,head){
  (b.opHit||=[]).push(t.id);
  if(a.lineup&&b.opHit.length===2){opGive(p,a.lineup);opUfx('motes',t.x,t.y-14,{id:p.id,v:'ammo',n:a.lineup})}
  if(b.seek>0&&!b.extra&&t.opMarkUntil>simClock&&opEvolved(p,'bounty')){b.extra=true;b.seek+=1;opProc(p,'bounty',t)}
- if(a.turn&&!b.turned)b.turnAt??=simClock+.09;
+ if(a.turn&&!b.turned)b.turnAt??=simClock+.09/shotPace;
  if(b.pierce>0){b.pierce--;b.dmg*=b.grow;b.hsDmg*=b.grow;return true}
  if(!(b.seek>0))return false;
  const near=opSeek(b.x,b.y,240,b.opHit);
@@ -25433,7 +25390,7 @@ const OP_MOVES={
     const stop=a.quick?OP_SNAP:OP_LOCK;
     if(a.t>stop&&to){a.ang=opAimAt(b,to);a.dir=b.dir=Math.cos(a.ang)<0?-1:1;const beep=Math.floor((a.T-a.t)*7);if(beep!==a.beep){a.beep=beep;opSfx('b_track',b.x)}}
     else if(!a.lock){
-     if(to&&(a.lead||a.quick))a.ang=opLead(b,Object.assign({},to,{vx:q.driftOf===to.id?(to.vx+q.drift)/2:to.vx}),Math.max(0,a.t)+s.dist/WEAPONS.sniper.spd);
+     if(to&&(a.lead||a.quick))a.ang=opLead(b,Object.assign({},to,{vx:q.driftOf===to.id?(to.vx+q.drift)/2:to.vx}),Math.max(0,a.t)+s.dist/WEAPONS.sniper.spd/shotPace);
      a.dir=b.dir=Math.cos(a.ang)<0?-1:1;a.lock=1;a.ang=Math.round(a.ang*1000)/1000;opRun.send=0;opSfx('b_lock',b.x);
     }
     if(over){if(to&&!to.onGround&&to.onLadder<0&&to.onZip<0)q.air=(q.air||0)+1;a.soft=a.quick;opShot(q,b,'sniper',a.ang);opPhase(a,'go',.16,{len:0,n:a.n-1})}
@@ -25658,7 +25615,7 @@ const OP_MOVES={
  focus:{warn:.42,cd:4.2,can:(q,b,s)=>q.phase<3&&s.sees&&s.dist<540&&s.dist>70&&opFirm(b)?7:0,start:(q,b,s)=>({to:s.to.id,ang:opAimAt(b,s.to)}),
   go(q,b,a,s,dt,over){
    const to=opLive(a.to)||s.to;
-   if(to&&a.ph!=='open'&&!(a.ph==='go'&&a.hold)){a.ang=opTurn(a.ang,a.ph==='go'?opLead(b,to,.1+s.dist/WEAPONS.burst.spd):opAimAt(b,to),9*dt);a.dir=b.dir=Math.cos(a.ang)<0?-1:1}
+   if(to&&a.ph!=='open'&&!(a.ph==='go'&&a.hold)){a.ang=opTurn(a.ang,a.ph==='go'?opLead(b,to,.1+s.dist/WEAPONS.burst.spd/shotPace):opAimAt(b,to),9*dt);a.dir=b.dir=Math.cos(a.ang)<0?-1:1}
    if(a.ph==='warn'){
     a.drift=1;a.move=opCapStep(b,s.dist<150*opNarrow(to)?-a.dir:s.dist>300*opNarrow(to)?a.dir:0);
     if(!a.mark){a.mark=1;opRun.focus={id:a.to,t:3.4};opThing(b,{k:'mark',to:a.to,x:0,y:0,T:3.4});opSfx('whistle',b.x)}
@@ -25724,7 +25681,7 @@ const OP_MOVES={
  strafe:{warn:.16,cd:2.4,can:(q,b,s)=>q.phase<3&&s.sees&&s.dist<430&&opFirm(b)?s.dist<130?9:6:0,start:(q,b,s)=>({to:s.to.id,ang:opAimAt(b,s.to),side:Math.random()<.5?-1:1}),
   go(q,b,a,s,dt,over){
    const to=opLive(a.to)||s.to;
-   if(to&&a.ph!=='open'){a.ang=opTurn(a.ang,opLead(b,to,.08+s.dist/WEAPONS.burst.spd),7*dt);a.dir=b.dir=Math.cos(a.ang)<0?-1:1}
+   if(to&&a.ph!=='open'){a.ang=opTurn(a.ang,opLead(b,to,.08+s.dist/WEAPONS.burst.spd/shotPace),7*dt);a.dir=b.dir=Math.cos(a.ang)<0?-1:1}
    if(a.ph==='warn'){a.drift=1;a.move=opCapStep(b,a.side);if(over){a.shot=0;opPhase(a,'go',1.2)}return}
    if(a.ph!=='go')return;
    let way=s.dist<140*opNarrow(to)?-a.dir:s.dist>270*opNarrow(to)?a.dir:a.side;
@@ -31865,7 +31822,7 @@ const Intro = {
       if (me.x >= TUT_CHECKPOINTS[0].x + 28) this.moved = true;
       if (!this.moved) { keys = ['right']; text = opText('Move right', 'Đi sang phải'); }
       else if (me.x < 436) { keys = ['right', 'spaceJump']; text = opText('Jump over the crate', 'Nhảy qua thùng'); }
-      else { keys = ['attack']; text = TouchPad.on ? opText('Hold: it aims for you. Drag: aim yourself', 'Giữ để bắn, máy tự ngắm. Kéo để ngắm tay') : opText('Aim with the mouse and fire', 'Ngắm bằng chuột và bắn'); this.cue = [target.x, target.y - 40]; }
+      else { keys = ['attack']; text = TouchPad.on ? opText('Drag towards them to aim and fire', 'Kéo nút về phía địch để ngắm bắn') : opText('Aim with the mouse and fire', 'Ngắm bằng chuột và bắn'); this.cue = [target.x, target.y - 40]; }
       if (me.x < 436) target.hp = 60;
     } else if (this.stage === 1) {
       if (this.slideStep === 'dodge' && me.slideTimer > 0) this.slideStep = 'sliding';
@@ -32013,14 +31970,14 @@ const TUT_TOUCH={
   jump:['Left stick moves you, [left] or [right] · [spaceJump] onto the step','Cần bên trái để chạy [left] [right] · [spaceJump] lên bậc'],
   drop:['On the grate, hold [down] and tap [spaceJump]','Trên lưới, giữ [down] rồi chạm [spaceJump]'],
   duct:['Run right: you duck under it by yourself','Cứ chạy sang phải, nhân vật tự cúi'],
-  shoot:['Hold [attack] to shoot. It aims by itself, or drag it to aim','Giữ [attack] để bắn. Game tự ngắm, kéo nút nếu muốn tự ngắm'],
+  shoot:['Drag [attack] towards the target to aim and shoot','Kéo [attack] về phía bia để ngắm và bắn'],
   slide:['Run right and tap [dodge]: nothing hits you for a moment','Chạy sang phải rồi chạm [dodge], né được đòn trong chốc lát'],
   heavy:['Get close and tap [alt] for a heavy chop','Áp sát bia rồi chạm [alt] để bổ mạnh'],
   parry:['Face the target, tap [alt] when the line turns bright red','Hướng về bia, chạm [alt] khi vạch đỏ sáng để phản đạn'],
   combo:['Walk up to the target and hold [attack]','Áp sát bia rồi giữ [attack]'],
   pick:['Go to the sniper rifle and tap [pickup]','Tới chỗ khẩu Sniper, chạm [pickup] để nhặt'],
   swap:['Tap [swap] to switch between gun and melee','Chạm [swap] để đổi giữa súng và cận chiến'],
-  grenade:['Pick up the grenades with [pickup], then tap [slot3] to throw. Hold it to time the blast, drag it to aim','Chạm [pickup] nhặt lựu đạn, rồi chạm [slot3] để ném. Giữ nút để canh giờ nổ, kéo để tự ngắm'],
+  grenade:['Pick up the grenades with [pickup], then tap [slot3] to throw. Hold it to time the blast, drag it to aim','Chạm [pickup] nhặt lựu đạn, rồi chạm [slot3] để ném. Giữ nút để canh giờ nổ, kéo để ngắm'],
   zip:['Tap [pickup] at the right post and ride into the final room','Chạm [pickup] ở trụ bên phải và trượt dây sang phòng cuối']
 };
 // Lessons for moves the phone does not have.
@@ -39394,7 +39351,7 @@ const BotAI = {
     const dirToEnemy = enemy.x >= p.x ? 1 : -1;
     const gunNow = WEAPONS[p.weapon] || WEAPONS.fists;
     // Aim for where the target will be once the hand and the bullet get there.
-    this.watch(enemy, b, prof, dt, (gunNow.spd > 0 && gunNow.type !== 'throw' ? Math.min(0.50, distE / gunNow.spd) : 0) + 1.6 * prof.damp / prof.hz);
+    this.watch(enemy, b, prof, dt, (gunNow.spd > 0 && gunNow.type !== 'throw' ? Math.min(0.50, distE / gunNow.spd / (gunNow.type === 'gun' ? shotPace : 1)) : 0) + 1.6 * prof.damp / prof.hz);
     b.aimJitter = b.tremor / (40 + distE * 0.7);
     b.underFire = this.underAim(p, enemy, b, prof, dt, distE);
     if (p.weapon === b.wpnWas && p.ammo < b.ammoWas) { // The gun climbs, and a weak grip lets it.
@@ -41715,7 +41672,10 @@ function stepWorldPickups(dt, inCountdown) {
   }
 }
 
+// Alone on a phone every round takes nearly twice as long to arrive: there is time to see it and step aside. Range, damage and path stay the same.
+let shotPace = 1;
 function stepProjectiles(dt) {
+  shotPace = TouchPad.on && touchEase(State.players.find(p => p.id === State.myId) || 0) ? .55 : 1;
   // Fast-path flag: skip Katana deflect checks inside bullet/grenade loops when nobody is actively deflecting!
   let anyDeflecting = false;
   for (let i = 0; i < State.players.length; i++) {
@@ -41725,7 +41685,7 @@ function stepProjectiles(dt) {
     }
   }
   if (State.bullets.length || State.thrown.length) collectChutes();
-  stepWorldBullets(dt, anyDeflecting);
+  stepWorldBullets(dt * shotPace, anyDeflecting);
   stepWorldGrenades(dt, anyDeflecting);
   stepWorldRockets(dt);
   if (State.thrown.length) stepWorldThrown(dt, anyDeflecting);
@@ -44035,7 +43995,7 @@ function drawCrosshair(me) {
     Input.syncMouseWorld();
     block = shotBlock(me);
   }
-  const armCol = block ? '#e59a45' : (precision ? '#f0ede4' : '#e6e2d8');
+  const armCol = block ? '#e59a45' : TouchPad.on && TouchPad.foe ? '#ffcf76' : (precision ? '#f0ede4' : '#e6e2d8');
   const dotCol = precision ? '#cf4848' : '#b84042';
 
   ctx.save();
@@ -49740,10 +49700,10 @@ const MOVES = [
   ['{alt}: katana deflects, axe chops hard, scythe pulls', '{alt}: Katana phản đạn, rìu bổ mạnh, lưỡi hái kéo địch']
 ];
 const PAD_MOVES = [
-  ['Hold {attack}: it aims by itself. Drag it to aim yourself', 'Giữ {attack}: game tự ngắm. Kéo nút nếu muốn tự ngắm'],
+  ['Drag {attack} to aim and fire. A tap fires straight ahead', 'Kéo {attack} để ngắm bắn. Chạm nhanh thì bắn thẳng'],
   ['{dodge} dodges attacks for a moment. The ring is your breath', '{dodge} né được đòn trong chốc lát. Vòng quanh nút là thể lực'],
   ['{swap} switches between gun and melee', '{swap} đổi giữa súng và cận chiến'],
-  ['Tap {slot3} to throw a grenade. Hold it to time the blast, drag it to aim', 'Chạm {slot3} để ném lựu đạn. Giữ nút để canh giờ nổ, kéo để tự ngắm'],
+  ['Tap {slot3} to throw a grenade. Hold it to time the blast, drag it to aim', 'Chạm {slot3} để ném lựu đạn. Giữ nút để canh giờ nổ, kéo để ngắm'],
   ['Stick up climbs a ladder, stick down drops a floor', 'Đẩy cần lên để leo thang, kéo cần xuống để tụt xuống sàn dưới'],
   ['{alt}: katana deflects, axe chops hard, scythe pulls', '{alt}: Katana phản đạn, rìu bổ mạnh, lưỡi hái kéo địch']
 ];
