@@ -45837,10 +45837,12 @@ function strideFeet(p,m,pose,dir,dx,keep,floor){
   m.gait=g; m.travel=travel; m.stride=phase;
   const u=phase%step, near=phase<step;
   const a=(near?u:u+step)-g.plant, b=(near?u+step:u)-g.plant;
-  m.fx=travel*(a<0?g.lead-g.plant-a:g.x[a]);
-  m.bx=travel*(b<0?g.lead-g.plant-b:g.x[b]);
+  // A body on half a pixel lands between two entries: read the one before.
+  const i=Math.floor(a),j=Math.floor(b);
+  m.fx=travel*(a<0?g.lead-g.plant-a:g.x[i]);
+  m.bx=travel*(b<0?g.lead-g.plant-b:g.x[j]);
   if(g===GAIT.back){ m.fx+=dir; m.bx-=dir; }
-  m.fy=a<0?0:-g.lift[a]; m.by=b<0?0:-g.lift[b];
+  m.fy=a<0?0:-g.lift[i]; m.by=b<0?0:-g.lift[j];
   // The opposite arm leads the contact, then drives back through push-off.
   m.pump=(back?-1:1)*(near?1:-1)*Math.cos(Math.PI*(u+2)/step);
   m.compress=u>=2 && u<=step*0.45;
@@ -46396,7 +46398,7 @@ function drawPlayer(p, cullL = -9999, cullR = 99999, cullT = -Infinity, cullB = 
   const bp=bossRow ? bossPose(p,subTick,bossRow) : null;
   const arm=inWest()&&p.weapon==='revolver'?westRevolver(westKit(p.id)?.[1]):bossRow ? bossArm(bossRow[1],p.weapon) : wornSprite(p.id,p.weapon);
   const fin=bossRow && !(bossRow[1]===0&&p.weapon==='axe'||bossRow[1]===5&&p.weapon==='revolver'||bossRow[1]===6||bossRow[1]===4&&p.weapon==='burst') ? undefined : finishFx(p.id,p.weapon);
-  const gesture=bp?.mix ? bp : motion.live?.active || bp ? null : fighterGesture(p,subTick,motion);
+  const gesture=bp?.mix ? bp : motion.live?.active || bp || living && !minimal && p.braceTime>0 && !p.finish ? null : fighterGesture(p,subTick,motion);
   const freeGun=!!KICK_PROFILE[p.weapon] && !bossRow && !gesture && !p.finish && !motion.live?.active &&
     !p.hitFlash && !p.atkAnim && !kick && !pump && !p.burstLeft && !p._visEquipT &&
     canGesture(p) && !opLoadLook(p)?.f && !fxCalm();
