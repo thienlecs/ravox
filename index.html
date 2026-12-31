@@ -44,7 +44,7 @@ canvas#game {display:block;width:100vw;height:100vh;max-width:calc(100vh*16/9);m
 canvas#game.playing-cursor {cursor:none}
 
 /* ---- touch */
-.touch canvas#game {max-width:none}
+.touch canvas#game {max-width:none;will-change:transform}
 @media(orientation:landscape){.touch canvas#game {width:100%;height:100%;max-height:none}}
 #pad {display:none;position:absolute;inset:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);touch-action:none}
 #pad.show,.pad-edit #pad {display:block}
@@ -7525,13 +7525,8 @@ const Feel = {
   addTrauma(amount) {
     this.trauma = Math.min(1, this.trauma + amount);
   },
-  stopAt: 0,
   triggerHitStop(dur) {
-    if (TouchPad.on) {
-      const now = performance.now();
-      if (now - this.stopAt < 450) return;
-      this.stopAt = now; dur *= .7;
-    }
+    if (TouchPad.on) return; // on a small screen a held frame reads as the game stuttering
     if (dur > this.hitStopTimer) this.hitStopTimer = dur;
   },
   get slowRate() { return this.slowMoTimer > this.deepAt ? 0.12 : 0.32; },
@@ -7798,8 +7793,8 @@ const desktopGraphics = {
 };
 const mobileGraphics = {
   tier:3, warm:350, window:500, tilt:2, textureBytes:4*1024*1024,
-  // At the default 5/3 zoom, 1.2 gives exactly two screen pixels per art pixel.
-  scale() { return vfxTier>=3 && Cam.rest>1.5 ? 1.2 : 1.5; },
+  // Two canvas pixels per art pixel at any resting zoom. It never changes with the load: a resize costs a frame.
+  scale() { return Cam.rest>1 ? 2/Cam.rest : 1.5; },
   caps:[
     { particles:40, shells:8, debris:8, burst:.5, chips:2 },
     { particles:28, shells:6, debris:6, burst:.36, chips:1 },
@@ -7814,8 +7809,16 @@ let displayHz = 0;
 let fpsChoice = IS_HEADLESS_SERVER ? null : localStorage.getItem('sf_fps');
 // 120 Hz divides evenly into 60. Avoid an uneven 1/2-refresh pattern on 90 Hz phones.
 function limitTo60() {
-  return fpsChoice==='60' || (fpsChoice==null && TouchPad.on && displayHz>=115 && displayHz<=125);
+  return fpsChoice==='60';
 }
+// A phone screen of 120 Hz or more gets every other refresh: always the same step, and half the work.
+let beat = 1, beatSeen = 0;
+function noteBeat(hz) {
+  // The panel may slow itself down to 90, where every other refresh would be too few.
+  if (hz >= 115) { beat = 2; beatSeen = 0; }
+  else if (hz > 80 && hz < 100 && ++beatSeen > 1) beat = 1;
+}
+const everyOther = () => beat === 2 && fpsChoice==null && TouchPad.on;
 
 function resetVfxClock() {
   vfxAcc = 0;
@@ -7873,10 +7876,12 @@ const vfxLoad = {
     // never gone faster. Otherwise it is a GPU that misses every other refresh.
     const capped = fps < 55 && light && this.largest < 1.15 * this.elapsed / this.count && displayHz < 1.2 * fps;
     const target = capped ? 0 : fps < 30 ? 4 : fps < 40 ? 3 : fps < 48 ? 2 : fps < 55 ? 1 : 0;
-    const need = mobile && !capped && fps<58 ? (fps<53 || vfxTier>=3 ? 4 : 3)
+    // A 90 Hz screen fed 70 pictures a second is as uneven as a 60 Hz one fed 50.
+    const even = mobile && displayHz>80 && displayHz<100 && fpsChoice==null ? 84 : 58;
+    const need = mobile && !capped && fps<even ? (fps<53 || vfxTier>=3 ? 4 : 3)
       : busy ? Math.max(target, Math.min(4, vfxTier + 1)) : target;
     this.bad = need > vfxTier ? this.bad + 1 : 0;
-    this.good = (mobile ? fps >= 59 && this.elapsed >= 1000 : fps >= 58 || capped) && light ? this.good + 1 : 0;
+    this.good = (mobile ? fps >= even + 1 && this.elapsed >= 1000 : fps >= 58 || capped) && light ? this.good + 1 : 0;
     this.cooldown = Math.max(0, this.cooldown - this.elapsed);
     if (!this.cooldown && (this.bad >= 2 || (vfxTier > (mobile ? 2 : 0) && this.good >= this.patience))) {
       const now = performance.now();
@@ -14996,7 +15001,7 @@ function drawTrainSigns(P){
 function drawTrainCue(me){
   const T=trainPose();
   if(!me||!me.alive||!T.warn||me.y<=T.rail.top+2)return;
-  const x=Math.round(me.rx??me.x),y=Math.round(me.ry??me.y)-72-(viewPrefs.reducedFlash?0:Math.floor(simClock*6)%2);
+  const x=onGrid(me.rx??me.x),y=onGrid(me.ry??me.y)-72-(viewPrefs.reducedFlash?0:Math.floor(simClock*6)%2);
   for(const [c,o] of [['#0e121a',1],['#f0c45c',0]]){
     ctx.fillStyle=c;
     for(let i=0;i<4;i++){ctx.fillRect(x-i-1-o,y+i-o,2+o*2,2+o*2);ctx.fillRect(x+i-1-o,y+i-o,2+o*2,2+o*2)}
@@ -19336,6 +19341,7 @@ const Input = {
   mouseInside: false,
   canvasEl: document.getElementById('game'),
   _rect: null,
+  glideAt: '',
   _wheelAccum: 0,
   _wheelAccumAt: 0,
   _wheelLastMs: -1000,
@@ -19344,7 +19350,9 @@ const Input = {
   _wheelSlotAt: 0,
 
   updateRect() {
-    const c = this.canvasEl, r = c.getBoundingClientRect();
+    const c = this.canvasEl;
+    c.style.transform = this.glideAt = ''; // measure the canvas itself, without the camera's glide
+    const r = c.getBoundingClientRect();
     const width = TouchPad.on && r.height && r.width>r.height ? 2*Math.round(H*r.width/(2*r.height)) : BASE_W;
     if(W!==width){
       this.mouseSX+=(width-W)/2;
@@ -19814,7 +19822,7 @@ const PAD_GLYPHS = {
 const TouchPad = {
   on:false, edit:false, help:true, size:1, zoom:5 / 3 /* the one touch camera, not a setting */, ink:1, fixed:true, auto:true, at:{},
   fingers:new Map(), dirs:{}, hits:new Map(), w:0, h:0, dot:1, left:0, top:0,
-  trigger:null, cast:null, foe:null, foes:[], last:null, hold:null, face:1, grabAt:0, from:0, lobDue:0, sunk:false, safe:null, back:'', backAt:0, swungAt:0, calmAt:0, ask:[], seen:'',
+  trigger:null, cast:null, foe:null, foes:[], last:null, hold:null, face:1, skill:-1, grabAt:0, from:0, lobDue:0, sunk:false, safe:null, back:'', backAt:0, swungAt:0, calmAt:0, ask:[], seen:'',
 
   init() {
     this.el = document.getElementById('pad'); this.cv = this.el.querySelector('canvas'); this.g = this.cv.getContext('2d');
@@ -20081,6 +20089,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     if (now.left || now.right) this.face = now.right ? 1 : -1;
   },
   press(f, id) {
+    if (id === 'alt') this.skill = simClock + .2;
     f.act = id;
     if (id === 'attack' || id === 'drop') { // both aim when dragged; a throw waits for the release
       Object.assign(f, { x0: f.x, y0: f.y, t: performance.now(), shot: false, drag: false, far: false });
@@ -20236,6 +20245,13 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     }
     return a + (lead - off * pull) * (1 - u * u);
   },
+  // Whom a hook, a heavy chop or a parry turns to: the closest in its reach, seen from here.
+  nearest(me) {
+    let best = null, reach = me.weapon === 'scythe' ? SCYTHE_HOOK_RANGE + 16 : me.weapon === 'katana' ? 220 : (WEAPONS[me.weapon].range || 30) + 40;
+    for (const q of this.foes) if (q.d < reach && !(q.q.w && q.q.kind)) { reach = q.d; best = q; }
+    if (best && best.q.isBot && me.weapon === 'scythe') best.ax = best.x + (best.q.vx || 0) * best.d / SCYTHE_HOOK_RANGE * SCYTHE_HOOK_DUR; // it takes a moment to get there
+    return best;
+  },
   turn: d => d - Math.round(d / Math.PI / 2) * Math.PI * 2,
   // How far a line at angle `a` passes beside this body, 0 when it goes through.
   beside(px, py, a, f) {
@@ -20249,7 +20265,9 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     const px = p ? me.x : me.rx ?? me.x, py = (p ? me.y : me.ry ?? me.y) - getAimOffY(me);
     const cast = this.cast?.drag, f = cast ? this.cast : this.trigger, h = this.hold?.until > simClock && this.hold.until < simClock + 1 ? this.hold : null, w = WEAPONS[me.weapon];
     let a, d = 130, show = true;
-    if (f?.drag || h) {
+    const mark = w.type === 'melee' && (this.skill > simClock && this.skill < simClock + 1 || me.altBuf > 0) ? this.nearest(me) : null;
+    if (mark) { a = Math.atan2(mark.ay - py, mark.ax - px); d = mark.d; show = false; this.face = mark.x < px ? -1 : 1; }
+    else if (f?.drag || h) {
       const at = f?.drag ? this.pulled(f) : h;
       a = w.type === 'throw' && !cast && !(h?.cast && !f?.drag) ? this.tossAim(me, at.a) : this.steady(px, py, at.a);
       d = 40 + 250 * (at.pull ?? .4); // a longer pull looks further, and drops a shell further
@@ -22520,7 +22538,7 @@ const OP_FLOW=[4,7],opFlowing=p=>opUp(p,'momentum')>0&&(p.opFlow||0)>=opAt(opUp(
 const opCharged=p=>p.opRunUp>simClock||simClock-(p.opRunAt??simClock)>=1.5;
 const opShieldUp=p=>opUp(p,'shield')>0&&simClock>=(p.opShieldAt||0);
 // The drone hovers behind the shoulder. Every screen finds it in the same place.
-const opDroneAt=p=>[Math.round(p.rx??p.x)-(p.dir||1)*25,Math.round(p.ry??p.y)-27+(fxCalm()?0:Math.round(Math.sin(simClock*3)*2))];
+const opDroneAt=p=>[onGrid(p.rx??p.x)-(p.dir||1)*25,onGrid(p.ry??p.y)-27+(fxCalm()?0:Math.round(Math.sin(simClock*3)*2))];
 const opPent=p=>opUp(p,'pent')>0&&simClock-(p.opFiredAt??simClock)>=2;
 // Firing on blood once the magazine is dry. One pull costs its share of a whole magazine and never kills.
 const opPrice=p=>{const a=opArmDef(p);return opAt(opUp(p,'price'),[45,30])*(a.burstCount||1)/a.ammo};
@@ -27785,7 +27803,7 @@ const UpFx={
   ctx.restore();
  },
  proc(e,t,u,f,calm){
-  const p=opWho(e.id),x=Math.round(p?.alive?p.rx??p.x:e.x),y=p?.alive?Math.round(p.ry??p.y)-14:e.y;
+  const p=opWho(e.id),x=onGrid(p?.alive?p.rx??p.x:e.x),y=p?.alive?onGrid(p.ry??p.y)-14:e.y;
   for(const g of UP_COMBO[e.v]||'')UP_GLYPH[g](e,x,y,u,f,calm);
  },
  bolt(e,t,u,f){upBolt(e.x,e.y,e.x2,e.y2,e.seed,f)},
@@ -27847,7 +27865,7 @@ const UpFx={
  },
  // Judgment Day: one sickle of shadow sweeps the whole way round the reaper.
  doom(e,t,u,f){
-  const p=opWho(e.id),x=p?.alive?Math.round(p.rx??p.x):e.x,y=p?.alive?Math.round(p.ry??p.y)-14:e.y,head=-Math.PI/2+Math.PI*2.2*opOut(t/.4),tail=head-2.6*(1-Math.max(0,u-.4)/.6);
+  const p=opWho(e.id),x=p?.alive?onGrid(p.rx??p.x):e.x,y=p?.alive?onGrid(p.ry??p.y)-14:e.y,head=-Math.PI/2+Math.PI*2.2*opOut(t/.4),tail=head-2.6*(1-Math.max(0,u-.4)/.6);
   if(u<.9){upSeg(x,y,58,tail,head,UP_SHADE[2],4);upSeg(x,y,60,tail+.5,head,UP_SHADE[0],2);if(f<20)upSeg(x,y,61,head-.9,head,upHot(UP_SHADE))}
  },
  // The same sickle, small, comes down on each of them.
@@ -27867,7 +27885,7 @@ const UpFx={
  },
  // Not Tonight: death cracks open around him, and he stands back up in red.
  refuse(e,t,u,f,calm){
-  const p=opWho(e.id),x=Math.round(p?.rx??e.x),y=Math.round(p?.ry??e.y)-14;
+  const p=opWho(e.id),x=onGrid(p?.rx??e.x),y=onGrid(p?.ry??e.y)-14;
   if(f<16&&!calm){for(const s of [-1,1])upShadow(p,x+s*Math.round(f*.8),y+14,UP_BLOOD[0],.75-f*.045);for(let i=0;i<7;i++){const q=opHash(i,3),a=-Math.PI+(i+.3+q*.5)*Math.PI/7,d=22+opOut(f/12)*(20+22*q);upSlash(x+Math.cos(a)*(d-14*(1-f/16)),y+Math.sin(a)*(d-14*(1-f/16)),x+Math.cos(a)*d,y+Math.sin(a)*d,2,0,[UP_BLOOD[0],f<4?upHot(UP_BLOOD):UP_BLOOD[0]])}}
   for(let i=0;i<(calm?4:8);i++){const q=calm?.4:u*1.4-i*.05;if(q<.05||q>1)continue;const X=x+(i%2?1:-1)*(8+opHash(i,e.seed)*17),Y=y+15-q*40*(.6+.6*opHash(e.seed,i));upLine(X,Y,X,Y+3+6*(1-q),q<.5?UP_BLOOD[0]:UP_BLOOD[2])}
  },
@@ -27884,13 +27902,13 @@ const UpFx={
  spark(e,t,u,f){upSparks(e.x,e.y,f,11,3,UP_BRASS,e.seed)},
  // Where the shell will land. The bars close as it comes.
  aim(e,t,u,f,calm){
-  const p=e.id!=null&&opWho(e.id),x=Math.round(p?.alive?p.rx??p.x:e.x),y=Math.round(p?.alive?p.ry??p.y:e.y+12),r=Math.round(10+14*(1-u)),c=UP_FIRE[calm||f%10<6?0:1];
+  const p=e.id!=null&&opWho(e.id),x=onGrid(p?.alive?p.rx??p.x:e.x),y=onGrid(p?.alive?p.ry??p.y:e.y+12),r=Math.round(10+14*(1-u)),c=UP_FIRE[calm||f%10<6?0:1];
   for(const s of [-1,1]){upR(s>0?x+r:x-r-4,y,5,1,c);upR(x+s*r,y-3,1,3,c)}
   upFade(.12+.25*u,()=>upR(x,y-170,1,130,UP_FIRE[0]));
  },
  // The bubble takes the hit whole and comes apart like glass.
  crack(e,t,u,f,calm){
-  const p=opWho(e.id),x=Math.round(p?.rx??e.x),y=p?Math.round(p.ry??p.y)-14:e.y,n=calm?5:9;
+  const p=opWho(e.id),x=onGrid(p?.rx??e.x),y=p?onGrid(p.ry??p.y)-14:e.y,n=calm?5:9;
   if(f<3)for(let i=0;i<5;i++)upSeg(x,y,18,i*1.257,i*1.257+.9,upHot(UP_ICE));
   else for(let i=0;i<n;i++){const a=i*Math.PI*2/n+.2,d=18+opOut(u*1.4)*16*(.5+.6*opHash(e.seed,i));upRay(x+Math.cos(a)*d,y+Math.sin(a)*d+u*u*24,a+1.4+u*(i%2?3:-3),-(i%2?2:4),i%2?2:4,f<7&&i%2===0?upHot(UP_ICE):UP_ICE[0])}
  },
@@ -27901,7 +27919,7 @@ const UpFx={
  // Steel from behind: one short thrust.
  stab(e,t,u,f){const d=e.d||1;upSlash(e.x-d*20,e.y+3,e.x+d*13,e.y-1,2,0,[UP_SHADE[0],f<4?upHot(UP_SHADE):UP_SHADE[0]],u*1.8-.5,opOut(u*5));if(f>2)upNick(e.x+d*14,e.y-1,Math.PI/2,f-3,UP_BLOOD,3)},
  // A price on his head: the frame drops around him and shuts.
- wanted(e,t,u,f,calm){const p=opWho(e.id),x=Math.round(p?.rx??e.x),y=p?Math.round(p.ry??p.y)-14:e.y;upCorners(x,y,calm?16:Math.round(16+11*(1-opOut(u*3))),f>8&&f<12?upHot(UP_BRASS):UP_BRASS[0],5)},
+ wanted(e,t,u,f,calm){const p=opWho(e.id),x=onGrid(p?.rx??e.x),y=p?onGrid(p.ry??p.y)-14:e.y;upCorners(x,y,calm?16:Math.round(16+11*(1-opOut(u*3))),f>8&&f<12?upHot(UP_BRASS):UP_BRASS[0],5)},
  // The price is paid: brass jumps out of him.
  paid(e,t,u,f,calm){upSparks(e.x,e.y-4,f>>1,30,calm?4:7,UP_BRASS,-Math.PI*.85,Math.PI*.7)},
  raise(e,t,u,f,calm){const k=opOut(u*3);for(const s of [-1,1])upSlash(e.x+s*6,e.y,e.x+s*(8+80*k),e.y,1,0,[UP_BLOOD[0],UP_BLOOD[0]],u*1.7-.6,1);upGrit(e.seed,e.x,e.y,u,calm?3:6,16)},
@@ -27919,7 +27937,7 @@ const UpFx={
  keg(e,t,u,f,calm){upGrit(e.seed,e.x,e.y-1,u,calm?4:9,22);for(const s of [-1,1])upSlash(e.x+s*9,e.y,e.x+s*(11+opOut(u*3)*10),e.y,1,0,[UP_FIRE[0],UP_FIRE[0]],u*1.6-.5,1)},
  // The bomb on his chest. The arcs at his sides shrink with the time left.
  fuse(e,t,u,f,calm){
-  const p=opWho(e.id),x=Math.round(p?.rx??e.x),y=p?Math.round(p.ry??p.y)-13:e.y,lit=calm||Math.floor(t*(6+u*14))%2,left=calm?1:1-t;
+  const p=opWho(e.id),x=onGrid(p?.rx??e.x),y=p?onGrid(p.ry??p.y)-13:e.y,lit=calm||Math.floor(t*(6+u*14))%2,left=calm?1:1-t;
   upR(x-2,y-1,5,2,UP_STEEL[2]);upR(x-2,y-1,5,1,UP_STEEL[0]);if(lit)upR(x,y-2,1,1,upHot(UP_FIRE));
   for(const s of [0,Math.PI])upSeg(x,y,12,s-.95*left,s+.95*left,UP_FIRE[lit&&u>.6?1:0]);
  },
@@ -28007,7 +28025,7 @@ function upTie(a,b){
 }
 // What an enemy carries: rime at his feet, nails in him, blood running off, a mark over his head.
 function upStatus(p,s){
- const x=Math.round(p.rx??p.x),y=Math.round(p.ry??p.y),calm=fxCalm(),t=calm?0:simClock;
+ const x=onGrid(p.rx??p.x),y=onGrid(p.ry??p.y),calm=fxCalm(),t=calm?0:simClock;
  if(s.c)for(const [dx,h,l] of [[-10,4,-1],[-7,2,-1],[7,3,1],[11,5,1]]){upLine(x+dx,y-1,x+dx+l*(h>>1),y-h,UP_ICE[0]);upR(x+dx-1,y,3,1,UP_ICE[2])}
  for(let i=0;i<Math.min(8,s.n||0);i++){const side=i%2?1:-1,nx=x+side*4,ny=y-9-((i*7)%14);upLine(nx,ny,nx+side*3,ny+i%3-1,UP_STEEL[0])}
  if(s.b)for(let i=0;i<(s.b>1?3:2);i++){
@@ -28029,7 +28047,7 @@ function upDrone(p){
 }
 // What the player is holding ready: a few pixels at the feet, the hand or the back.
 function upState(p,s,up){
- const x=Math.round(p.rx??p.x),y=Math.round(p.ry??p.y),d=p.dir||1,calm=fxCalm(),t=calm?0:simClock,a=p.aim||0;
+ const x=onGrid(p.rx??p.x),y=onGrid(p.ry??p.y),d=p.dir||1,calm=fxCalm(),t=calm?0:simClock,a=p.aim||0;
  const hx=x+Math.round(Math.cos(a)*13),hy=y-15+Math.round(Math.sin(a)*13);
  // Three streaks of air behind him, for what makes him faster.
  const run=(c,top)=>{for(let i=0;i<3;i++){const q=calm?.3:(t*3+i*.33)%1,b=x-d*(9+q*10);upSlash(b-d*11*(1-q),y-top-i*6,b,y-top-i*6,1,0,[c[q<.5?0:2],c[0]])}};
@@ -28661,7 +28679,7 @@ function drawWidowSight(x,y,a,max,from=16,ghost=false,strength=1){
 function drawOpAct(m,camL,camT){
  const age=simClock-m.at,u=Math.max(0,Math.min(1,age/m.T)),left=m.T-age,b=State.players.find(p=>p.id===m.id);
  if(!b?.alive)return;
- const w=m.ph==='warn',go=m.ph==='go',open=m.ph==='open',hot=w&&left<.1,x=Math.round(b.rx),y=Math.round(b.ry),d=b.dir||1,ay=y-getAimOffY(b);
+ const w=m.ph==='warn',go=m.ph==='go',open=m.ph==='open',hot=w&&left<.1,x=onGrid(b.rx),y=onGrid(b.ry),d=b.dir||1,ay=y-getAimOffY(b);
  const glint=(gx,gy,k)=>opGlint(gx,gy,1+4*Math.sin(Math.max(0,Math.min(1,k))*Math.PI));
  const ray=(ang,max,from=14)=>opReach(b.rx+Math.cos(ang)*from,ay+Math.sin(ang)*from,ang,max);
  ctx.globalAlpha=1;
@@ -28682,7 +28700,7 @@ function drawOpAct(m,camL,camT){
  if(m.aid&&w){
   const mate=State.players.find(o=>o.id===m.aid);
   for(const p of [b,mate])if(p?.alive){
-   const cx=Math.round(p.rx),cy=Math.round(p.ry)-32-Math.round(3*(1-u)**2);
+   const cx=onGrid(p.rx),cy=onGrid(p.ry)-32-Math.round(3*(1-u)**2);
    for(const sign of [-1,1]){
     ctx.fillStyle=OP_INK;opLine(cx+sign*5,cy-3,cx,cy+1,3);
     ctx.fillStyle=hot?OP_HOT:p===b?'#91e6fc':'#ffc276';opLine(cx+sign*5,cy-4,cx,cy,2);
@@ -29153,14 +29171,14 @@ function drawOpThing(v,camT){
   ctx.globalAlpha=1;
  }else if(v.k==='mark'){
   const p=State.players.find(q=>q.id===v.to);if(!p?.alive||t>v.T)return;
-  const x=Math.round(p.rx),y=Math.round(p.ry)-12,g=Math.round(14+(1-opOut(t/.35))*26),c=t<.4||blink(5)?OP_RED:'#b8473d';
+  const x=onGrid(p.rx),y=onGrid(p.ry)-12,g=Math.round(14+(1-opOut(t/.35))*26),c=t<.4||blink(5)?OP_RED:'#b8473d';
   for(const sx of [-1,1])for(const sy of [-1,1]){const ax=x+sx*g,by=y+sy*(g+2);ctx.fillStyle=OP_INK;ctx.fillRect(sx>0?ax-6:ax-1,by-1,8,3);ctx.fillRect(ax-1,sy>0?by-6:by-1,3,8);ctx.fillStyle=c;ctx.fillRect(sx>0?ax-5:ax,by,6,1);ctx.fillRect(ax,sy>0?by-5:by,1,6)}
  }
 }
 // What a later phase does to them, always on.
 function drawBossAura(row){
  const p=State.players.find(q=>q.id===row[0]),m=p&&opActOf(p);if(!p?.alive||row[4]<2||m?.ph==='gone')return;
- const x=Math.round(p.rx),y=Math.round(p.ry),low=p.h<20?8:0;
+ const x=onGrid(p.rx),y=onGrid(p.ry),low=p.h<20?8:0;
  if(row[1]===1||row[1]===2)for(let i=0;i<8;i++){const q=(simClock*.8+i*.125)%1;ctx.globalAlpha=1-q*.7;ctx.fillStyle=i%2?TWIN_INK.body:ICE_INK.body;ctx.fillRect(Math.round(x+(i%2?-1:1)*(6+(i>>1)*2)+Math.sin(q*6+i)*2),Math.round(y-2-q*32),q<.6?2:1,q<.6?3:2);ctx.globalAlpha=1}
  if(row[1]===0)for(let i=0;i<4;i++){const q=(simClock*.9+i*.25)%1,s=opHeld(q,8);ctx.globalAlpha=.75-q*.5;ctx.fillStyle=q<.4?'#a39b90':'#6a645d';const sx=Math.round(x+(i%2?-1:1)*(5+(i>>1)*2)+Math.sin(q*5+i)*2-p.vx*.05*q),sy=Math.round(y-15+low-s*20),z=q<.25?2:q<.7?3:2;ctx.fillRect(sx,sy,z,z);ctx.fillRect(sx+1,sy-1,z-1,z);ctx.globalAlpha=1}
  if(row[1]===1||row[1]===2||row[1]===0){ // the eyes leave a line when they move
@@ -29335,7 +29353,7 @@ function opDrawMission(v,camL,camT){
  if(v.ids)for(const id of v.ids){
   const p=State.players.find(p=>p.id===id);
   if(!p?.alive)continue;
-  const x=Math.round(p.rx),y=Math.round(p.ry)-52;
+  const x=onGrid(p.rx),y=onGrid(p.ry)-52;
   ctx.fillStyle='#10191d';ctx.fillRect(x-5,y-1,11,3);ctx.fillRect(x-3,y+2,7,2);ctx.fillRect(x-1,y+4,3,2);
   ctx.fillStyle='#ff6a55';ctx.fillRect(x-4,y,9,1);ctx.fillRect(x-2,y+1,5,2);ctx.fillRect(x,y+3,1,2);
  }
@@ -29792,8 +29810,8 @@ function drawPlayerEmotes(camL, camT) {
     if (p.armor > 0) overheadOff += 4;
     if (p.cookTimer > 0) overheadOff += 4;
     if (p.coverId !== 0 && p.peekTimer <= 0) overheadOff += 7;
-    const px = Math.round(p.rx ?? p.x);
-    const py = Math.round(p.ry ?? p.y);
+    const px = onGrid(p.rx ?? p.x);
+    const py = onGrid(p.ry ?? p.y);
     const ex = Math.max(camL + sp.ox, Math.min(camL + W - sp.img.width + sp.ox, px));
     const ey = Math.max(camT + sp.oy + 2, py - overheadOff + dy - (sp.oy - (EMOTE_SIZE >> 1)));
 
@@ -43247,12 +43265,25 @@ const ctx = canvas.getContext('2d', { alpha: false });
 // Use the existing input bounds, never a synchronous layout read in render().
 // Resize only at a frame boundary because changing canvas size resets its state.
 let artScale=2;
+// Moving things and the camera sit on half art pixels on a phone, where one art pixel is five of the screen's.
+let artGrid=1;
+const onGrid=v=>Math.round(v*artGrid)/artGrid;
 ctx.scale(canvas.width / W, canvas.height / H);
 ctx.imageSmoothingEnabled = false;
 // A restored context starts over with no transform, exactly like a resized one.
 canvas.addEventListener('contextrestored',()=>{artScale=0});
+
+function glideCanvas(x,y){
+  let at='';
+  if(TouchPad.on&&Input._rect){
+    const k=Input._rect.width/W*Cam.zoom;
+    at=`translate(${(-x*k).toFixed(2)}px,${(-y*k).toFixed(2)}px) scale(1.004)`; // the scale keeps the edges covered
+  }
+  if(at!==Input.glideAt)canvas.style.transform=Input.glideAt=at;
+}
 function syncArtScale(){
   const k=graphics.scale(Input._rect),width=Math.round(W*k);
+  artGrid=TouchPad.on&&Cam.rest>1?2:1;
   if(k===artScale&&canvas.width===width)return;
   artScale=k;
   canvas.width=width;canvas.height=H*k;
@@ -43648,7 +43679,7 @@ function renderHangingCrate(cullL, cullR) {
   const s = SOLIDS[hc.solidIdx];
   if (!s || s.x + s.w < cullL || s.x > cullR) return;
   const P = MAP_PALETTES[State.mapId] || MAP_PALETTES.warehouse;
-  const sx = Math.round(sceneCoord(s,true)), sy = Math.round(sceneCoord(s,false)), sw = s.w, sh = s.h;
+  const sx = onGrid(sceneCoord(s,true)), sy = onGrid(sceneCoord(s,false)), sw = s.w, sh = s.h;
   const midX = Math.round(sx + sw * 0.5);
   let roll=living ? cargo5.old+(cargo5.angle-cargo5.old)*sceneMix : 0;
   if(roll){
@@ -43855,8 +43886,8 @@ function renderElevators(left=-Infinity,right=Infinity) {
     const el = State.elevators[i];
     if(living && el.x<0)continue;
     if(el.x+el.w<left || el.x>right)continue;
-    const ex = Math.round(el.x);
-    const ey = Math.round(State.role!=='client' && Math.abs(el.y-el.prevY)<45 ? el.prevY+(el.y-el.prevY)*sceneMix : el.y);
+    const ex = onGrid(el.x);
+    const ey = onGrid(State.role!=='client' && Math.abs(el.y-el.prevY)<45 ? el.prevY+(el.y-el.prevY)*sceneMix : el.y);
     const ew = el.w, eh = el.h;
     const occupied = someoneUnderLift(el);
     if (occupied && P.strict16) {
@@ -44230,8 +44261,8 @@ function drawTiltedImage(c,img,x,y,angle,w=img.width,h=img.height,sourceH=img.he
   else c.drawImage(src,x,y,w,h);
 }
 function drawPixelRotation(c, img, x, y, ox, oy, angle, flipX = 1, flipY = 1, crisp = false) {
-  x = Math.round(x);
-  y = Math.round(y);
+  x = onGrid(x);
+  y = onGrid(y);
   if (!angle && flipX === 1 && flipY === 1) {
     c.drawImage(img, x - ox, y - oy);
     return;
@@ -46219,8 +46250,8 @@ function drawPlayer(p, cullL = -9999, cullR = 99999, cullT = -Infinity, cullB = 
   const pal = SLOTS[slotIdx];
   const fSp = SPRITES.fighters[slotIdx];
   const fMeta = SPRITES.fighterMeta;
-  const px = Math.round(p.rx);
-  const py = Math.round(p.ry);
+  const px = onGrid(p.rx);
+  const py = onGrid(p.ry);
   const d = p.dir || 1;
 
   // Pure visual-only state transition tracking (works identically on Solo, Host & WebRTC Client with 0 net overhead!)
@@ -47776,7 +47807,7 @@ function drawLightKo(k,head,parts) {
     drawKoParts(c,pose,facing,head,parts);
     cache[index]=img;
   }
-  ctx.drawImage(cache[index],Math.round(k.x)-22,Math.round(k.y)-36,44,36);
+  ctx.drawImage(cache[index],onGrid(k.x)-22,onGrid(k.y)-36,44,36);
 }
 
 function bulletPass(b,me,dx,dy,dist) {
@@ -48105,18 +48136,22 @@ function drawGunFlash(c,f,t) {
 
 // The cached art is framed for 640x360. Keep its centre when the screen widens.
 // Sample just the visible slice. Only a zoomed-out KO can outgrow the baked layer.
-function drawBackdropSlice(layer,fx,fy,dx,dy,shakeX,shakeY,life,scroll=0){
+function drawBackdropSlice(layer,fx,fy,dx,dy,shakeX,shakeY,life,scroll=0,overX=0,overY=0){
   if(!layer?.width||!layer.height)return;
   const w=W-2*dx,h=H-2*dy,k=Math.max(1,w/layer.width);
   const sw=w/k,sh=h/k;
   const cx=(Cam.x-BASE_W/2)*fx+BASE_W/2,cy=(Cam.y-H/2)*fy+H/2;
   // On phones apply shake inside the clamp so the far layer always fills the screen.
   const mobile=TouchPad.on;
-  const x=Math.max(0,Math.min(layer.width-sw,Math.round(cx-sw/2)-(mobile?shakeX:0)));
-  const y=Math.max(0,Math.min(layer.height-sh,Math.round(cy-sh/2)-(mobile?shakeY:0)));
+  const x=Math.max(0,Math.min(layer.width-sw,onGrid(cx-sw/2-overX)-(mobile?shakeX:0)));
+  const y=Math.max(0,Math.min(layer.height-sh,onGrid(cy-sh/2-overY)-(mobile?shakeY:0)));
   const ox=dx+(mobile?0:shakeX),oy=dy+(mobile?0:shakeY);
   const start=scroll?(x+scroll)%layer.width:x,part=scroll?Math.min(sw,layer.width-start):sw;
-  ctx.drawImage(layer,start,y,part,sh,ox,oy,part*k,h);
+  const px=Math.floor(start),py=Math.floor(y);
+  if(px!==start||py!==y){ // between two art pixels: copy whole ones and place them half a step back
+    const cw=Math.min(Math.ceil(sw)+1,layer.width-px),ch=Math.min(Math.ceil(sh)+1,layer.height-py);
+    ctx.drawImage(layer,px,py,cw,ch,ox-(start-px)*k,oy-(y-py)*k,cw*k,ch*k);
+  }else ctx.drawImage(layer,start,y,part,sh,ox,oy,part*k,h);
   if(part<sw)ctx.drawImage(layer,0,y,sw-part,sh,ox+part*k,oy,w-part*k,h);
   if(life){
     if(k===1)life.call(backLife,ctx,ox-x,oy-y,simClock);
@@ -48135,7 +48170,8 @@ function render() {
 
   // Cinematic KO zoom. At 1.0x, straight art pixels cover integer blocks.
   if (Cam.zoom > 1.0005) {
-    ctx.translate(W * 0.5, H * 0.5);
+    if (artGrid>1 && Cam.zoom===Cam.rest) ctx.translate(Math.round(W*.5*(1-Cam.zoom)*artScale)/artScale+W*.5*Cam.zoom, Math.round(H*.5*(1-Cam.zoom)*artScale)/artScale+H*.5*Cam.zoom);
+    else ctx.translate(W * 0.5, H * 0.5);
     ctx.scale(Cam.zoom, Cam.zoom);
     ctx.translate(-W * 0.5, -H * 0.5);
   }
@@ -48145,8 +48181,11 @@ function render() {
   const syShake = Math.round(Feel.shakeY + mapPulse.y);
   const camBaseX = Cam.x - W / 2;
   const camBaseY = Cam.y - H / 2;
-  const camL = Math.round(camBaseX) - sxShake;
-  const camT = Math.round(camBaseY) - syShake;
+  const camL = onGrid(camBaseX) - sxShake;
+  const camT = onGrid(camBaseY) - syShake;
+  // What the grid leaves over, the page shifts: the view glides instead of stepping.
+  const overX = camBaseX - sxShake - camL, overY = camBaseY - syShake - camT;
+  glideCanvas(overX, overY);
   // Zoom is centered on the canvas. Round outwards and retain room for trails,
   // overhead tags and melee swings. Offscreen snipers still draw their laser.
   const crop = TouchPad.on && Cam.zoom > 1.0005 ? (1 - 1/Cam.zoom) * 0.5 : 0;
@@ -48155,9 +48194,9 @@ function render() {
 
   const animate=!TouchPad.on||inWest();
   drawBackdropSlice(farCanvas,FAR_PARALLAX_X,FAR_PARALLAX_Y,dx,dy,sxShake,syShake,
-    (animate||State.mapId==='subway')&&backLife?.far);
+    (animate||State.mapId==='subway')&&backLife?.far,0,overX,overY);
   if(midCanvas)drawBackdropSlice(midCanvas,MID_PARALLAX_X,MID_PARALLAX_Y,dx,dy,sxShake,syShake,
-    animate&&backLife?.mid,State.mapId==='ironhorse'&&!fxCalm()?Math.floor(simClock*16):0);
+    animate&&backLife?.mid,State.mapId==='ironhorse'&&!fxCalm()?Math.floor(simClock*16):0,overX,overY);
 
   // Supports sit behind the play-plane architecture and follow the live spans.
   ctx.save();ctx.translate(-camL,-camT);
@@ -48169,12 +48208,12 @@ function render() {
   }
   ctx.restore();
   // 1. Pre-baked Play-Plane Architecture & Terrain (1.0x) — clamped 1 drawImage!
-  const bgSrcX = Math.max(0, left);
-  const bgSrcY = Math.max(0, top);
+  const bgSrcX = Math.floor(Math.max(0, left));
+  const bgSrcY = Math.floor(Math.max(0, top));
   const bgDstX = bgSrcX - camL;
   const bgDstY = bgSrcY - camT;
-  const bgCopyW = Math.min(bgCanvas.width,right)-bgSrcX;
-  const bgCopyH = Math.min(bgCanvas.height,bottom)-bgSrcY;
+  const bgCopyW = Math.ceil(Math.min(bgCanvas.width,right))-bgSrcX;
+  const bgCopyH = Math.ceil(Math.min(bgCanvas.height,bottom))-bgSrcY;
   if (bgCopyW > 0 && bgCopyH > 0 && !(simClock-deckPulse.at<0.23 &&
       drawFlexDeck(bgSrcX,bgSrcY,bgCopyW,bgCopyH,camL,camT))) {
     ctx.drawImage(bgCanvas, bgSrcX, bgSrcY, bgCopyW, bgCopyH, bgDstX, bgDstY, bgCopyW, bgCopyH);
@@ -48266,8 +48305,8 @@ function render() {
       }
     }
     const jx = pr._jiggle > 0 ? (pr._jiggleDir || 1) : 0;
-    const x = Math.round(px - pr.w / 2) + jx;
-    const y = Math.round(py - pr.h);
+    const x = onGrid(px - pr.w / 2) + jx;
+    const y = onGrid(py - pr.h);
     const a=pr.tilt||0;
     const tilt=State.role==='client' ? netChannel(pr,'angle',a,true) :
       mixAngle(pr._oldA??a,a,poseFraction(pr));
@@ -48534,7 +48573,7 @@ function render() {
   for (let i = 0; i < State.grenades.length; i++) {
     const g = State.grenades[i];
     if (g.x < cullL || g.x > cullR) continue;
-    const gx = Math.round(g.x), gy = Math.round(g.y);
+    const gx = onGrid(g.x), gy = onGrid(g.y);
     // Projected floor shadow so grenade height & bounces read crisply
     const shY = findPickupShadowY(g.x, g.y);
     if (shY > 0) {
@@ -48594,7 +48633,7 @@ function render() {
     const nx = vx / vLen, ny = vy / vLen;
     const spin = tw.spin || 0;
     const flipY = tw.flipY || (spin < 0 ? -1 : 1);
-    const tx = Math.round(tw.x), ty = Math.round(tw.y);
+    const tx = onGrid(tw.x), ty = onGrid(tw.y);
     // 1) Speed lines and tinted afterimages, coloured by the weapon or the finish its owner wears.
     const sp = wornSprite(tw.wearer??tw.ownerId, tw.wpn) || SPRITES[tw.wpn];
     const look = finishFx(tw.wearer??tw.ownerId, tw.wpn);
@@ -55653,6 +55692,7 @@ function frame(now) {
   hzCount++;
   if (now - hzFrom >= 1000) {
     displayHz = Math.max(displayHz, 1000 * hzCount / (now - hzFrom));
+    noteBeat(1000 * hzCount / (now - hzFrom));
     hzFrom = now;
     hzCount = 0;
     if (now > 2500) MapBaker.plan();
@@ -55663,6 +55703,8 @@ function frame(now) {
   } else if (pausedFrames) {
     pausedFrames = 0;
     lastTime = now - 1000 / 60;
+  } else if (everyOther()) {
+    if (now - lastTime < 12) return;
   } else if (displayHz > 70 && limitTo60()) {
     if (now < drawDue - 2) return;
     drawDue = Math.max(drawDue, now - 1000 / 60) + 1000 / 60;
@@ -55670,7 +55712,7 @@ function frame(now) {
   runFrame(now);
 }
 
-let draftDrawDue = 0;
+let draftDrawDue = 0, warmTick = 0;
 function runFrame(now) {
   if(Net.linkPaused){
     Net.drawWait();lastTime=now;accumulator=0;
@@ -55696,7 +55738,11 @@ function runFrame(now) {
     }
   }
 
-  if (State.screen === 'playing') for (const p of State.players) if (SPRITES.fighters[p.slot % SLOTS.length].warm(p.skinVariant || (!State.op && State.mode === '2v2' ? p.team : 'norm'))) break;
+  if (State.screen === 'playing' && (!TouchPad.on || OpDraft.open || State.roundPhase !== 'fight' || ++warmTick % 6 === 0)) {
+    let busy = false;
+    for (const p of State.players) if (busy = SPRITES.fighters[p.slot % SLOTS.length].warm(p.skinVariant || (!State.op && State.mode === '2v2' ? p.team : 'norm'))) break;
+    if (!busy && TouchPad.on && State.op && OpDraft.open) for (let i = 0; i < FOE_LOOKS.length; i++) if (SPRITES.fighters[FOE_SLOT + i].warm('norm')) break;
+  }
   Feel.updateRealTime(realDt);
   stepMapMoments(realDt);
   const scaledDt = realDt * Feel.getTimeScale();
