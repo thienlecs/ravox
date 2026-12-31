@@ -23886,8 +23886,8 @@ function opGuard(side=0){
 // The other Twin, whoever else is in the fight.
 const opTwinOf=q=>opRun.boss.find(x=>x!==q&&OP_FACES[x.look].pair);
 const opLive=id=>State.players.find(p=>p.id===id&&p.alive);
-const opBossRows=(looks,tough=1)=>looks.map(look=>{
- const hp=Math.ceil(OP_FACES[look].hp*OP_BOSS_SCALE[opRun.count]*tough-1e-9);
+const opBossRows=(looks,tough=1,part=null)=>looks.map(look=>{
+ const hp=Math.ceil(OP_FACES[look].hp*OP_BOSS_SCALE[opRun.count]*tough*(part?part[look]:1)-1e-9);
  return {look,hp,max:hp,id:'',dead:null,phase:1,act:null,wait:.4,cd:{},poise:0,firm:0,hide:0,far:0,sore:0,spent:0,last:'',ready:false};
 });
 function opStage(){
@@ -26486,6 +26486,9 @@ function opReturn(time){
 }
 // All six fights come round before any of them returns. Each visit is tougher than the last.
 // From wave 30 two bosses come together, from wave 40 three. The Twins count as two of them.
+// Survival meets them without the preparation an Operation gives, so each has part of its health and of its bite there. By look:
+// Butcher, Castor, Pollux, Widow, Captain, Broker, Digger.
+const OP_WILD_HP=[.8,.85,.85,.75,.55,.8,.65],OP_WILD_HIT=[.65,.75,.75,.8,.5,.65,.55];
 function opMeetBoss(){
  const r=opRun,want=r.wave<30?1:r.wave<40?2:3,looks=[];
  while(looks.length<want){
@@ -26495,7 +26498,7 @@ function opMeetBoss(){
   r.bag.splice(r.bag.indexOf(pick),1);
   looks[pick.length>1?'unshift':'push'](...pick); // the Twins' joint moves read rows 0 and 1
  }
- r.met=r.wave;r.boss=opBossRows(looks,1.13**(Math.min(r.wave,OP_HP_SLOW)-6)*1.05**Math.max(0,r.wave-OP_HP_SLOW));
+ r.met=r.wave;r.boss=opBossRows(looks,1.11**(Math.min(r.wave,OP_HP_SLOW)-6)*1.05**Math.max(0,r.wave-OP_HP_SLOW),OP_WILD_HP);
  for(const p of State.players)if(!p.isBot&&p.alive)opRecover(p);
  Object.assign(r,{things:[],focus:null,moves:r.moves||0,saveTwin:null,pairLast:'',link:0,tug:0,rescue:0,send:0});
 }
@@ -33324,6 +33327,8 @@ function damagePlayer(target, amount, kbX, kbY, attackerId, weaponName, isHeadsh
 
   let breaker;
   if(State.op===OP_ENDLESS){
+    const boss=!target.isBot&&opBossRow(attackerId);
+    if(boss)amount*=OP_WILD_HIT[boss.look];
     const impact={chip:nonLethal};
     amount=opUpDamage(target,amount,attackerId,weaponName,isHeadshot,blast,impact,bullet);
     if(impact.breaker){breaker=impact.breaker;stunDur=Math.max(stunDur,.32)}
