@@ -21725,7 +21725,7 @@ function opInit(){
  opMarks.clear();
  const count=State.players.length;
  opRun={scale:[0,1,1.35,1.7,2.0][count],squadLvl:[0,0,.6,1,1.2][count],count,
-   supportTimer:3,medkitLeft:true,squad:new Map(),
+   supportTimer:3,medkitLeft:true,kitTimer:3,kitSide:1,squad:new Map(),
    wave:0,left:0,next:0,prep:0,serial:0,site:0,held:0,send:0,done:false,
    up:{},after:[],refused:{},draft:null,
    debugUsed:!!(opDebugGod&&isLocalOp())};
@@ -21753,15 +21753,26 @@ function opInit(){
  opStage();
 }
 // Recovery items have their own budget so enemy weapon drops cannot block them.
-function stepOpSupport(dt){
+// Survival medkits run on their own clock, which rests while enough of them lie out. A blocked spot is tried again soon.
+const OP_KIT_WAIT=10;
+function stepOpKits(dt){
  const r=opRun;
+ if(State.pickups.reduce((n,p)=>n+(p.opSupport&&p.kind==='medkit'?1:0),0)>=2*Math.ceil(r.count/2)||(r.kitTimer-=dt)>1e-9)return;
+ // Below half health it lands on the hurt player's half of the map, otherwise the halves take turns.
+ const hurt=State.players.filter(p=>!p.isBot&&p.alive&&p.hp<getPlayerMaxHp(p)/2).sort((a,b)=>a.hp-b.hp)[0];
+ r.kitSide=hurt?Math.sign(hurt.x-MAPS[State.mapId].w/2)||1:-r.kitSide;
+ r.kitTimer=spawnOpSupport('medkit',r.kitSide)?OP_KIT_WAIT*(1-(r.count-1)/6):1;
+}
+function stepOpSupport(dt){
+ const r=opRun,own=State.op===OP_ENDLESS;
+ if(own)stepOpKits(dt);
  if((r.supportTimer-=dt)>1e-9)return;
  r.supportTimer=18-3*(r.count-1);
  const cap=Math.ceil(r.count/2),laid=fit=>State.pickups.reduce((n,p)=>n+(p.opSupport&&fit(p.kind)?1:0),0);
  // Once a boss fight is well under way, one recovery slot hands out a gun instead.
  const armed=r.kind==='boss'&&r.bossAt!=null&&State.fightTime-r.bossAt>=20;
  for(const kind of armed&&!r.medkitLeft?[...ITEM_POOL].reverse():ITEM_POOL){
-  if(laid(k=>k===kind)>=cap||(armed&&laid(k=>ITEM_POOL.includes(k))>=cap*ITEM_POOL.length-1))continue;
+  if(own&&kind==='medkit'||laid(k=>k===kind)>=cap||(armed&&laid(k=>ITEM_POOL.includes(k))>=cap*ITEM_POOL.length-1))continue;
   const left=(kind==='medkit')===r.medkitLeft;
   spawnOpSupport(kind, left ? -1 : 1);
  }
@@ -30289,6 +30300,7 @@ function placeLoot(kind, { x, y }, flags) {
 function spawnOpSupport(kind, side) {
   const spot = findLootSpot(side, false, true) || findLootSpot(-side, false, true) || findLootSpot(0, false, true);
   if (spot) placeLoot(kind, spot, { opSupport: true });
+  return !!spot;
 }
 
 function rememberLoot({ x, y }) {
