@@ -19909,7 +19909,7 @@ const AIM_CONE = .26, AIM_NEAR = 190, AIM_LEVEL = .6;
 const TouchPad = {
   on:false, edit:false, help:true, size:1, zoom:5 / 3 /* the one touch camera, not a setting */, ink:1, fixed:true, auto:true, at:{},
   fingers:new Map(), dirs:{}, hits:new Map(), w:0, h:0, dot:1, left:0, top:0,
-  trigger:null, cast:null, foe:null, foes:[], last:null, hold:null, held:null, lock:null, lockA:0, lockF:null, lockSeen:0, lockAt:0, lockOwn:false, face:1, skill:-1, grabAt:0, from:0, lobDue:0, sunk:false, safe:null, back:'', backAt:0, swungAt:0, calmAt:0, ask:[], seen:'',
+  trigger:null, cast:null, foe:null, foes:[], last:null, hold:null, held:null, lock:null, lockA:0, lockF:null, lockAt:0, lockOwn:false, face:1, skill:-1, grabAt:0, from:0, lobDue:0, sunk:false, safe:null, back:'', backAt:0, swungAt:0, calmAt:0, ask:[], seen:'',
 
   init() {
     this.el = document.getElementById('pad'); this.cv = this.el.querySelector('canvas'); this.g = this.cv.getContext('2d');
@@ -20205,21 +20205,25 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
   clear() { if(!this.edit)for (const [id, f] of this.fingers) if (f.act !== 'stick') this.fingers.delete(id); this.dirs = {}; this.trigger = this.cast = this.hold = this.last = this.lock = this.lockF = null; this.back = ''; this.lobDue = 0; },
 
   /* ---- aiming */
-  // Who can be hit from here, chest first, else the head over a box. Only to help a thumb that already points that way.
+  // A body entering the viewport can be framed even behind cover.
   look(me) {
     const px = me.x, py = me.y - getAimOffY(me), out = {};
+    const halfW = W / (2 * Cam.zoom), halfH = H / (2 * Cam.zoom);
     this.foes.length = 0;
     // A grenade is for whoever hides, so it needs no clear line.
     const open = (x, y) => WEAPONS[me.weapon].type === 'throw' || !visualWallBetween(px, py, x - px, y - py) && !State.props.some(o => o.kind !== 'barrel' && !(o.kind === 'crate' && (o.hp <= 0 || me.weapon === 'sniper')) &&
       o.id !== me.coverId && sweepSegAABB(px, py, x, y, o.x - o.w / 2, o.y - o.h, o.w, o.h, out));
     const add = (q, x, top, bottom) => {
-      if (Math.abs(x - Cam.x) > W / 2 / Cam.zoom - 4 || Math.abs(top - Cam.y) > H / 2 / Cam.zoom - 4) return;
-      let y = bottom - (bottom - top) * .55, low = bottom - 5;
+      if (Math.abs(x - Cam.x) >= halfW + q.w / 2 || bottom <= Cam.y - halfH || top >= Cam.y + halfH) return;
+      const chest = bottom - (bottom - top) * .55;
+      let y = chest, low = bottom - 5, blocked = false;
       if (!open(x, y)) {
-        y = top + 4; low = top + 6;
-        if (!open(x, y)) return;
+        if (open(x, top + 4)) { y = top + 4; low = top + 6; }
+        else if (q.isBot || q.isDummy) blocked = true;
+        else return;
       }
-      const f = { q, x, y, top: top + 4, low, d: Math.hypot(x - px, y - py) }; this.foes.push(f);
+      // Compare distances to bodies, independent of which part clears a crate.
+      const f = { q, x, y, top: top + 4, low, blocked, d: Math.hypot(x - px, chest - py) }; this.foes.push(f);
       this.ahead(me, f);
     };
     const teams = State.op || State.mode === '2v2';
@@ -20326,6 +20330,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     if (!this.help || inWest()) return a;
     let u = 1, best = null, off = 0;
     for (const f of this.foes) {
+      if (f.blocked) continue;
       const kept = f.q === this.held, d = this.beside(px, py, a, f), k = Math.abs(d) / (this.cone(f) * (kept ? 1.35 : 1)), w = kept ? k * .6 : k;
       if (k < 1 && w < u) { u = w; best = f; off = d; }
     }
@@ -20350,26 +20355,22 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
       if (off < 1 && k < low) { low = k; best = q; }
     }
     if (best?.q !== this.lock) this.lockAt = simClock;
-    this.lock = best?.q || null; this.lockF = f; this.lockA = a; this.lockSeen = simClock; this.lockOwn = !!best;
+    this.lock = best?.q || null; this.lockF = f; this.lockA = a; this.lockOwn = !!best;
     return best;
   },
-  // Lets go of whoever fell, left the screen or has been behind a wall for a while, then picks the closest one in sight.
-  // A thumb's own pick is kept longer and never traded away. The game's pick moves on to somebody much closer, but not while firing.
+  // Keep a manual pick while it is on screen. Automatic picks follow the
+  // nearest enemy even during a burst, retaining the current one on a tie.
   keep() {
-    const now = simClock, drag = this.trigger?.drag;
-    let q = this.lock;
-    const seen = q && this.foes.find(f => f.q === q);
-    if (seen) this.lockSeen = now;
-    else if (q) {
-      const gone = q.alive === false || !State.players.includes(q) && !State.props.includes(q);
-      const out = Math.abs(q.x - Cam.x) > W / 2 / Cam.zoom || Math.abs(q.y - Cam.y) > H / 2 / Cam.zoom + 30;
-      if (gone || now < this.lockSeen || now - this.lockSeen > (out ? .7 : this.lockOwn ? 2.5 : .35)) q = this.lock = null;
+    let next = null, low = Infinity;
+    if (this.help && !inWest()) {
+      for (const f of this.foes) {
+        if (this.lockOwn && f.q === this.lock) return;
+        if (!(f.q.isBot || f.q.isDummy) || this.trigger?.drag) continue;
+        if (f.d < low || (f.d === low && f.q === this.lock)) { low = f.d; next = f.q; }
+      }
     }
-    if (!this.help || inWest() || drag || q && (this.lockOwn || !seen || this.trigger)) return;
-    let best = null, low = 1e9;
-    for (const f of this.foes) if (!this.human(f.q) && f.q.isBot !== undefined && f.d < low) { low = f.d; best = f; }
-    if (!best || best.q === q || seen && best.d > seen.d * .65) return;
-    this.lock = best.q; this.lockOwn = false; this.lockAt = this.lockSeen = now;
+    if (next !== this.lock) this.lockAt = simClock;
+    this.lock = next; this.lockOwn = false; this.lockF = null;
   },
   // Four corners round the one picked. They close in at the moment of picking.
   corners() {
@@ -20377,8 +20378,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     if (!q || State.screen !== 'playing' || q.alive === false) return;
     const z = Cam.zoom, x = ((q.rx ?? q.x) - Cam.x) * z + W / 2, y = ((q.ry ?? q.y) - Cam.y) * z + H / 2, n = Math.round;
     const grow = n(8 * Math.max(0, 1 - (simClock - this.lockAt) / .14)), w = n(Math.max(20, q.w + 8) * z / 2) + grow, l = n(x - w), t = n(y - ((q.h || 28) + 7) * z) - grow, b = n(y + 1) + grow, e = n(x + w);
-    const seen = this.foes.some(f => f.q === q);
-    for (const [c, o] of [['rgba(10,12,17,.75)', 1], [seen ? '#ffcf76' : '#8d8674', 0]]) {
+    for (const [c, o] of [['rgba(10,12,17,.75)', 1], ['#ffcf76', 0]]) {
       ctx.fillStyle = c;
       for (const [u, v, du, dv] of [[l, t, 1, 1], [e, t, -1, 1], [l, b, 1, -1], [e, b, -1, -1]]) {
         ctx.fillRect(du > 0 ? u + o : u - 6 + o, v + o, 7, 2);
@@ -20392,14 +20392,14 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     let best = null, near = AIM_NEAR;
     for (const f of this.foes) {
       const s = this.face;
-      if (!this.human(f.q) && f.d < near && (f.x - px) * s > 0 && Math.abs(Math.atan2(f.y - py, (f.x - px) * s)) < AIM_LEVEL) { near = f.d; best = f; }
+      if (!f.blocked && !this.human(f.q) && f.d < near && (f.x - px) * s > 0 && Math.abs(Math.atan2(f.y - py, (f.x - px) * s)) < AIM_LEVEL) { near = f.d; best = f; }
     }
     return best;
   },
   // Whom a hook, a heavy chop or a parry turns to: the closest in its reach, seen from here.
   nearest(me) {
     let best = null, reach = me.weapon === 'scythe' ? SCYTHE_HOOK_RANGE + 16 : me.weapon === 'katana' ? 220 : (WEAPONS[me.weapon].range || 30) + 40;
-    for (const q of this.foes) if (q.d < reach && !(q.q.w && q.q.kind)) { reach = q.d; best = q; }
+    for (const q of this.foes) if (!q.blocked && q.d < reach && !(q.q.w && q.q.kind)) { reach = q.d; best = q; }
     if (best && best.q.isBot && me.weapon === 'scythe') best.ax = best.x + (best.q.vx || 0) * best.d / SCYTHE_HOOK_RANGE * SCYTHE_HOOK_DUR; // it takes a moment to get there
     return best;
   },
@@ -20431,7 +20431,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
       this.last = { a: at.a, t: simClock };
     } else if (inWest()) { a = Math.PI / 2 - .1 * this.face; d = 40; show = false; }
     else {
-      // Not dragged: straight ahead, or along the last line for a moment, until the stick turns me round. Nobody is picked for me.
+      // Without a lock, aim ahead or briefly along the last drag.
       a = this.face > 0 ? 0 : Math.PI; show = !!f;
       const l = this.last;
       if (l && (Math.cos(l.a) * this.face < -.05 || simClock - l.t > 1.5 || simClock < l.t)) this.last = null;
@@ -20443,7 +20443,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
       if (w.type === 'throw') a = this.tossAim(me, this.last ? a : this.face > 0 ? -.6 : Math.PI + .6);
       else if (w.type === 'melee' && this.help) { // a blade needs no line, only somebody in front and in reach
         let near = (w.range || 30) + 24;
-        for (const q of this.foes) if (q.d < near && ((q.x - px) * this.face > -6 || f && q.q === this.lock)) { near = q.q === this.lock ? 0 : q.d; a = Math.atan2(q.y - py, q.x - px); }
+        for (const q of this.foes) if (!q.blocked && q.d < near && ((q.x - px) * this.face > -6 || f && q.q === this.lock)) { near = q.q === this.lock ? 0 : q.d; a = Math.atan2(q.y - py, q.x - px); }
       }
     }
     this.aimed = !!aimed; if (aimed) d = Math.max(30, aimed.d);
