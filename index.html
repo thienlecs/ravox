@@ -33310,11 +33310,9 @@ function checkPerfectDodge(p, b, px, py) {
 }
 
 function applyStun(target, duration) {
-  if (State.op === OP_ENDLESS && target.boss !== undefined && simClock < target.opStunAt) return false; // cards stun a boss now and then, never for good
   const remaining = MAX_STUN_CHAIN - (target.stunChainDur || 0);
   if (target.stunImmuneTimer > 0 || remaining <= 0.02) return false;
   target.stunTimer = Math.max(target.stunTimer, Math.min(duration, remaining));
-  if (State.op === OP_ENDLESS && target.boss !== undefined) target.opStunAt = simClock + 4;
   return true;
 }
 
