@@ -20146,7 +20146,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
   ahead(me, f) {
     const q = f.q, w = WEAPONS[me.weapon];
     f.ax = f.x; f.ay = f.y;
-    if (!q.isBot || !(w.type === 'gun' || w.type === 'rocket')) return;
+    if (!q.isBot && !q.isDummy || !(w.type === 'gun' || w.type === 'rocket')) return;
     const t = Math.min(.7, Math.max(0, f.d - 12) / w.spd * (w.type === 'rocket' ? 1.15 : 1 / shotPace)), fall = q.onGround || q.onLadder >= 0 || q.onZip >= 0 ? 0 : (q.vy || 0) * t + GRAVITY * t * t / 2;
     f.ax += (q.vx || 0) * t;
     f.ay += Math.max(-60, Math.min(60, fall));
@@ -20247,22 +20247,22 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     }
     this.held = best?.q || null;
     if (!best) return a;
-    const k = Math.abs(off) / (this.cone(best) * 1.35), full = k < .6 ? 1 : (1 - k) / .4, bot = best.q.isBot !== false;
+    const k = Math.abs(off) / (this.cone(best) * 1.35), full = k < .6 ? 1 : (1 - k) / .4, bot = !this.human(best.q);
     const lead = this.turn(Math.atan2(best.ay - py, best.ax - px) - Math.atan2(best.y - py, best.x - px));
     // A little past the edge of the body, so that the round does not graze it.
     const into = off ? off + Math.sign(off) * Math.min(.06, 3 / best.d) : 0;
     return a + (lead - into * (bot ? 1 : .6)) * full;
   },
   // The thumb picks a target, the barrel does the rest. The one picked stays picked while the thumb rests, wherever they run, and
-  // for every later press. A new drag picks again, and a drag at nobody lets go. People are never picked, only bots.
+  // for every later press. A new drag picks again, and a drag at nobody lets go. People are never picked, only bots and practice dummies.
   pick(px, py, a, f) {
     const cur = this.foes.find(q => q.q === this.lock);
     if (cur && f === this.lockF && Math.abs(this.turn(a - this.lockA)) < LOCK_TURN) return cur;
     let best = null, low = 1.4;
     for (const q of this.foes) {
-      if (q.q.isBot === false) continue;
+      if (this.human(q.q)) continue;
       const off = Math.abs(this.beside(px, py, a, q)) / LOCK_CONE;
-      const k = (q === cur ? off * .6 : off) + q.d / 1500 + (q.q.isBot ? 0 : .35);
+      const k = (q === cur ? off * .6 : off) + q.d / 1500 + (q.q.isBot === undefined ? .35 : 0);
       if (off < 1 && k < low) { low = k; best = q; }
     }
     if (best?.q !== this.lock) this.lockAt = simClock;
@@ -20293,13 +20293,13 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
       }
     }
   },
-  cone: f => f.q.isBot !== false ? Math.max(AIM_CONE, Math.min(.5, 20 / f.d)) : .13,
+  cone: f => !TouchPad.human(f.q) ? Math.max(AIM_CONE, Math.min(.5, 20 / f.d)) : .13,
   // A thumb that only holds the button gets the closest bot ahead of me, if it stands near and roughly level. It does not lead.
   inFront(px, py) {
     let best = null, near = AIM_NEAR;
     for (const f of this.foes) {
       const s = this.face;
-      if (f.q.isBot !== false && f.d < near && (f.x - px) * s > 0 && Math.abs(Math.atan2(f.y - py, (f.x - px) * s)) < AIM_LEVEL) { near = f.d; best = f; }
+      if (!this.human(f.q) && f.d < near && (f.x - px) * s > 0 && Math.abs(Math.atan2(f.y - py, (f.x - px) * s)) < AIM_LEVEL) { near = f.d; best = f; }
     }
     return best;
   },
@@ -20310,6 +20310,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     if (best && best.q.isBot && me.weapon === 'scythe') best.ax = best.x + (best.q.vx || 0) * best.d / SCYTHE_HOOK_RANGE * SCYTHE_HOOK_DUR; // it takes a moment to get there
     return best;
   },
+  human: q => q.isBot === false && !q.isDummy,
   turn: d => d - Math.round(d / Math.PI / 2) * Math.PI * 2,
   // How far a line at angle `a` passes beside this body, 0 when it goes through.
   beside(px, py, a, f) {
