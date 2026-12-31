@@ -801,23 +801,104 @@ mark {background:none;color:inherit}
 .op-build .combos {white-space:pre-line}
 .op-build .mark .op-star {display:inline-block}
 
-/* ---- the Survival book: what each weapon and each combo has shown so far */
-.book > section {container:none!important}
-.book h3 {margin:10px 0 5px;font:16px/16px var(--display);color:var(--bright)}
-.book h3:first-child {margin-top:0}
-.book h3 span {color:var(--gold)}
-.book-arms {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-.book-arms div {padding:5px 7px 6px;background:var(--raise);min-width:0}
-.book-arms canvas {display:block;width:32px;height:20px}
-.book-arms b {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 5px;color:var(--bright)}
-.book-arms small {display:block;color:var(--muted)}
-.book-combos {display:flex;flex-wrap:wrap;gap:4px}
-.book-combos button {display:flex;gap:2px;padding:3px;border:0;cursor:pointer;background:#0a0f14;color:var(--off);box-shadow:inset 0 0 0 1px var(--line);font:16px/18px var(--body)}
-.book-combos svg,.book-combos u {width:18px;height:18px;padding:2px;fill:currentColor;shape-rendering:crispEdges;text-decoration:none;text-align:center}
-.book-combos .on {color:var(--gold);box-shadow:inset 0 0 0 1px #7a6032}
-.book-combos button:is(:hover,:focus-visible,.pick) {box-shadow:inset 0 0 0 1px var(--bright)}
-.book-note {flex:none;min-height:44px;margin-top:6px;padding:5px 9px 6px;background:#0a0f14;box-shadow:inset 2px 0 var(--gold);color:var(--text)}
-.book-note b {display:block;color:var(--gold)}
+/* ---- the discovery tree: branches on the left, the tree, and what was picked on the right */
+#op-dialog.book {width:100%;padding-left:calc(20px + var(--sl));padding-right:calc(16px + var(--sr))}
+#op-dialog.book > section {display:grid;grid-template-columns:104px minmax(0,1fr) 186px;gap:0 8px;overflow:hidden;padding:0}
+.tree-tabs {display:flex;flex-direction:column;gap:2px;min-height:0;overflow:hidden auto;scrollbar-width:none;overscroll-behavior:contain}
+.tree-tabs button {position:relative;flex:none;display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:21px;padding:2px 6px 2px 8px;clip-path:none;background:var(--panel);box-shadow:inset 2px 0 var(--line2);text-align:left}
+.tree-tabs b {min-width:0;overflow:hidden;white-space:nowrap}
+.tree-tabs small {font-size:16px;color:var(--muted)}
+.tree-tabs .active {background:#222d36;color:var(--bright);box-shadow:inset 2px 0 var(--c)}
+.tree-tabs .full small {color:var(--gold)}
+.tree-tabs .fresh::after,.tree-node.fresh::after {content:'';position:absolute;top:2px;right:2px;width:4px;height:4px;background:var(--gold)}
+.tree-tabs button:focus-visible {box-shadow:inset 0 0 0 1px var(--bright)}
+.tree-stage {position:relative;min-width:0;min-height:0;overflow:hidden;background:#0a0e13}
+.tree-stage::after {content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 1px var(--line);pointer-events:none}
+.tree-stage > canvas {position:absolute;left:-12px;top:0;pointer-events:none}
+.tree-view {position:absolute;inset:0;overflow:auto;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x pan-y}
+.tree-map {position:relative;overflow:hidden}
+.tree-map > svg {position:absolute;inset:0;fill:none;stroke-width:2;shape-rendering:crispEdges}
+.tree-map .dark {stroke:#26313b}
+.tree-map .lit {stroke:color-mix(in srgb,var(--c) 62%,#0d1319)}
+.tree-map .gold {stroke:#8a6c36}
+.tree-map .limb {stroke-width:4}
+.tree-map .trunk {stroke-width:6}
+.tree-map .route {stroke:var(--bright)}
+.tree-map .route.off {stroke:var(--off)}
+.tree-node {position:absolute;width:30px;height:30px;min-height:0;padding:2px;translate:-50% -100%;clip-path:none;background:#000;color:var(--c);box-shadow:inset 0 0 0 1px #202a33}
+.tree-node svg {display:block;width:26px;height:26px;fill:currentColor;shape-rendering:crispEdges}
+:is(.tree-node,.tree-chip) .l {fill:color-mix(in srgb,currentColor,#fff 55%)}
+:is(.tree-node,.tree-chip) .d {fill:color-mix(in srgb,currentColor,#000 45%)}
+.tree-node:enabled:hover {background:#000;color:var(--c);box-shadow:inset 0 0 0 1px var(--muted)}
+.tree-node.near {box-shadow:inset 0 0 0 1px #3b4853}
+.tree-node.on,.tree-node.on:enabled:hover {background:color-mix(in srgb,var(--c) 13%,#0b1016);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 70%,#0b1016)}
+.tree-node.evo {--c:var(--gold)}
+.tree-node.great.on,.tree-node.great.on:enabled:hover {background:#3a2b14;color:#ffdf9a;box-shadow:inset 0 0 0 2px var(--gold)}
+.tree-node.great:not(.on) {box-shadow:inset 0 0 0 2px #202a33}
+.tree-node.half {outline:1px solid var(--gold);outline-offset:1px}
+.tree-node:is(.pick,:focus-visible,body.pad-nav :focus),.tree-node.pick:enabled:hover {outline:1px solid var(--bright);outline-offset:1px}
+.tree-node.pinned::before {content:'';position:absolute;top:-4px;left:-4px;width:7px;height:7px;background:var(--accent);box-shadow:0 0 0 1px var(--ink)}
+.tree-node.foot {width:auto;min-width:46px;height:22px;padding:0 8px;background:var(--panel);box-shadow:inset 0 calc(-1*var(--w)) var(--c);color:var(--bright);white-space:nowrap}
+.tree-node.foot:enabled:hover {background:var(--raise);box-shadow:inset 0 calc(-1*var(--w)) var(--c);color:var(--bright)}
+.tree-node.foot b {display:block;margin-top:-4px;font:16px/14px var(--display)}
+.tree-node.foot canvas {display:block;width:32px;height:20px;margin:-3px auto 0}
+.tree-info {min-height:0;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;padding:0 3px 4px 0;overscroll-behavior:contain;overflow-wrap:anywhere}
+.tree-info :is(h3,h4,p) {margin:0;font-weight:400}
+.tree-info h3 {display:flex;align-items:center;flex-wrap:wrap;gap:3px 7px;font:16px/16px var(--display);color:var(--bright)}
+.tree-info h4 {margin-top:9px;color:var(--bright);font:16px/14px var(--body)}
+.tree-info em {font-style:normal;color:var(--gold)}
+.tree-info p {margin-top:4px;line-height:14px}
+.tree-info b {color:var(--bright)}
+.tree-info .dim {color:var(--muted)}
+.tree-info .gold {color:var(--gold)}
+.tree-bar {display:block;height:3px;margin-top:4px;background:#1b242c}
+.tree-bar u {display:block;height:100%;background:var(--gold)}
+.tree-chips {display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tree-chip {flex:none;display:block;width:21px;height:21px;min-height:0;padding:4px;clip-path:none;background:#000;color:var(--c);box-shadow:inset 0 0 0 1px #2b3740}
+.tree-chip.on {background:color-mix(in srgb,var(--c) 13%,#0b1016);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 60%,#0b1016)}
+.tree-chip.evo {--c:var(--gold)!important}
+.tree-chip.evo.on {display:flex;gap:4px;width:auto}
+.tree-chip:enabled:hover {background:#000;color:var(--c);box-shadow:inset 0 0 0 1px var(--bright)}
+.tree-chip svg {display:block;width:13px;height:13px;fill:currentColor;shape-rendering:crispEdges}
+.tree-row {display:flex;align-items:center;gap:7px;width:100%;margin-top:4px;padding:2px 6px 2px 3px;clip-path:none;background:var(--panel);text-align:left;color:var(--bright)}
+.tree-pin {display:block;width:100%;margin-top:8px}
+.tree-pin[aria-pressed=true] {color:var(--gold)}
+.tree-runs {display:flex;flex-direction:column;gap:3px;padding:5px}
+.tree-runs button {display:flex;align-items:center;gap:7px;padding:4px 8px;clip-path:none;text-align:left;background:var(--panel)}
+.tree-runs .pick {background:#222d36;box-shadow:inset 2px 0 var(--gold)}
+.tree-runs b {flex:none;min-width:58px;font:16px/16px var(--display);color:var(--bright)}
+.tree-runs canvas {flex:none;width:32px;height:20px}
+.tree-runs span {min-width:0;overflow:hidden;white-space:nowrap}
+.tree-runs small {display:block;font-size:16px;color:var(--muted)}
+.tree-runs p {margin:8px;color:var(--muted)}
+.touch .tree-tabs button {min-height:26px}
+.touch .tree-info .tree-chip {width:27px;height:27px;padding:7px}
+.touch .tree-info .tree-chip.evo.on {width:auto}
+.touch .tree-row {min-height:31px}
+.tall #op-dialog.book > section {grid-template:auto minmax(150px,1.1fr) minmax(0,1fr)/minmax(0,1fr);gap:6px 0}
+.tall .tree-tabs {flex-direction:row;overflow:auto hidden}
+.tall .tree-tabs button {gap:7px}
+.narrow:not(.tall) #op-dialog.book > section {grid-template-columns:76px minmax(0,1fr) 150px;gap:0 5px}
+.slim #op-dialog.book .op-total,.narrow .book .op-head span:not(.op-total) {display:none}
+.tree-prize {margin-top:9px;color:var(--text)}
+.tree-prize canvas {flex:none;width:52px;height:32px}
+.tree-prize small {display:block;font-size:16px;color:var(--muted)}
+/* What a run added, on the result sheet and on the cards. */
+.op-found {margin:8px 0;padding:6px 9px 8px;background:#0a0f14;box-shadow:inset 2px 0 var(--gold)}
+.op-found .tree-chips {margin:6px 0 1px}
+.op-found .tree-chip {width:21px;height:21px;padding:4px}
+.op-found .tree-chips span {align-self:center;color:var(--muted)}
+.op-found .btn {width:auto;padding:4px 9px}
+.op-found header {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.op-cards s {position:absolute;right:5px;top:3px;text-decoration:none;font:16px/13px var(--body);color:var(--muted)}
+.op-cards s.pin {color:var(--gold)}
+.tree-node.fresh.on > svg {animation:tree-lit .5s calc(.15s + var(--i,0)*.12s) steps(5) backwards}
+.tree-node.fresh.on {animation:tree-bloom .5s calc(.15s + var(--i,0)*.12s) steps(5) backwards}
+@keyframes tree-lit {from {color:#000}40% {color:#fff}}
+@keyframes tree-bloom {from {background:#000;box-shadow:inset 0 0 0 1px #3b4853}40% {background:#dfe6e2;box-shadow:inset 0 0 0 1px #fff,0 0 0 4px #ffffff3d}}
+@media(prefers-reduced-motion:reduce){.tree-node.fresh.on,.tree-node.fresh.on > svg {animation:none}}
+#op-book.fresh {position:relative}
+#op-book.fresh::after {content:'';position:absolute;top:4px;right:4px;width:4px;height:4px;background:var(--gold)}
 @media(max-width:530px){
  .op-cards {grid-template-columns:1fr;gap:5px}
  .op-cards button {display:grid;grid-template-columns:57px 1fr;gap:3px 8px;text-align:left;min-height:0;padding:8px 8px 9px}
@@ -17902,6 +17983,9 @@ function buildSpriteAtlas() {
   repaint('shotgun','cold',{'#acb9c3':'#d8ecf4','#485563':'#4d7a94','#cb874a':'#3d4b5c','#844829':'#232d3a'});
   repaint('katana','dawn',{'#e3f1f6':'#fff1da','#849fb2':'#e0a184','#dfa956':'#f0cf7a','#8e5e36':'#93632f','#485369':'#7a4a5c','#272e3a':'#40283a'});
   repaint('scythe','dusk',{'#91a7b9':'#6a5a92','#495d73':'#2e2548','#e0edf1':'#d9c8f6','#d5a964':'#9a94b4','#916132':'#4e4966','#a98a67':'#474058','#644d3e':'#282334','#526071':'#3a3450','#303745':'#1f1b2c'});
+  repaint('smg','moonrise',{'#9fbaca':'#d3e4ff','#536f84':'#40539a','#343f50':'#161c3c'});
+  repaint('axe','heartwood',{'#bf443c':'#2f3b36','#782c30':'#18211f','#566173':'#6e5a2c','#b38a61':'#d9b26a','#2c3542':'#141a1a','#6e4833':'#7d5a2a','#a5b4bf':'#e9c46a','#e3edf0':'#fff0c0'});
+  repaint('sniper','nightfield',{'#98916a':'#3d3260','#656147':'#1e1a33','#a7b6c0':'#948abf','#657586':'#4c4478','#343e49':'#15131f','#e3aa55':'#ffd56b'});
   // Boss finishes. The hand keeps its grip and the bore stays one pixel above it, but the outline is the boss's own.
   // Their cut, tracer, flash and idle are in FINISH_FX.
   const trophy=(key,ox,oy,rows,pal)=>{const w=Math.max(...rows.map(r=>r.length));SPRITES[key]={img:bakeGridSprite(rows.map(r=>r.padEnd(w,'.')),pal),ox,oy,skin:true}};
@@ -20705,7 +20789,7 @@ function startSurvival(daily=0){
 function armSurvival(gun,blade,daily=0){
  const p=State.players[0];
  if(State.screen!=='playing'||!opRun?.draft?.[p?.id])return;
- opTake(p,gun);opTake(p,blade);delete opRun.draft[p.id];opRun.daily=daily;
+ opRun.daily=daily;opTake(p,gun);opTake(p,blade);delete opRun.draft[p.id];
 }
 function setEndlessBest(w){
  if(!Number.isFinite(w)||w<=getEndlessBest())return;
@@ -20772,6 +20856,8 @@ const CONTRACTS=[
  {id:'daily',group:'survival',goal:5,name:['REGULAR','KHÁCH QUEN'],act:["Survival: play today's run on 5 different days",'Survival: chơi ván hôm nay trong 5 ngày khác nhau'],prize:['skin','katana','dawn']},
  ...[[3,'NIGHTFALL','CHẠNG VẠNG','scythe','dusk'],[9,'LIT FUSE','TÀN LỬA','pistol','ember'],[18,'LONG WINTER','ĐÊM ĐÔNG','shotgun','cold'],[27,'LAST ONE STANDING','KẺ CUỐI CÙNG','scythe','reaper']].map(([n,en,vi,gun,id])=>
   ({id:'stars'+n,group:'survival',star:true,goal:n,name:[en,vi],act:['Survival weapon stars','Sao vũ khí trong Survival'],prize:['skin',gun,id]})),
+ ...[[30,'FIRST LIGHT','ÁNH SÁNG ĐẦU','smg','moonrise'],[90,'DEEP ROOTS','RỄ SÂU','axe','heartwood'],[180,'FULL CROWN','TÁN RỘNG','sniper','nightfield']].map(([n,en,vi,gun,id])=>
+  ({id:'tree'+n,group:'survival',tree:true,goal:n,name:[en,vi],act:['Squares lit on the Survival discovery tree','Ô đã thắp trên cây khám phá Survival'],prize:['skin',gun,id]})),
  {id:'viking',group:'weapon',goal:40,name:['DEAD DROP','CÚ NÉM CHÍ MẠNG'],act:['KOs with a thrown axe','Hạ địch bằng rìu ném'],prize:['skin','axe','viking']},
  {id:'fate',group:'weapon',goal:25,name:['LAST BULLET','VIÊN CUỐI'],act:['Headshot KOs with the last Revolver round','Headshot bằng viên cuối Revolver'],prize:['skin','revolver','judgment']},
  {id:'turncoat',group:'weapon',goal:15,name:['TURNCOAT','PHẢN CHỦ'],act:['KOs with bullets your Katana sent back','Hạ địch bằng đạn bị Katana của bạn phản lại'],prize:['skin','katana','mirror']},
@@ -20795,13 +20881,13 @@ const BOSS_FILES={
  6:{line:['His last order was obeyed.','Lệnh cuối cùng của hắn đã được thi hành.'],test:['Nobody on the squad goes down while he is up.','Hắn còn đứng thì không ai trong đội được gục.'],skins:[['burst','leviathan'],['axe','captain']]}
 };
 const WEAPON_SKINS={
- axe:{viking:'DEAD DROP',butcher:'BUTCHER\'S EDGE',captain:'BLACK TIDE'},
+ axe:{viking:'DEAD DROP',butcher:'BUTCHER\'S EDGE',captain:'BLACK TIDE',heartwood:'HEARTWOOD'},
  revolver:{judgment:'LAST JUDGMENT',corner:'DEAD ANGLE',bloodmoney:'BLOOD MONEY',bone:'BONE GRIP'},
  pistol:{brass:'BRASS',ember:'EMBER'},
  katana:{mirror:'MIRROR STEEL',gemini:'GEMINI',snow:'RED SNOW',dawn:'DAWN'},
  scythe:{dusk:'DUSK',reaper:'REAPER'},
- smg:{gemini:'GEMINI',hired:'HIRED GOLD'},
- sniper:{widow:'BLACK WIDOW',whiteout:'WHITEOUT'},
+ smg:{gemini:'GEMINI',hired:'HIRED GOLD',moonrise:'MOONRISE'},
+ sniper:{widow:'BLACK WIDOW',whiteout:'WHITEOUT',nightfield:'NIGHT FIELD'},
  shotgun:{gravekeeper:'GRAVEKEEPER',engine:'ENGINE RED',cold:'COLD STORAGE'},
  launcher:{gravekeeper:'GRAVEKEEPER'},
  burst:{leviathan:'LEVIATHAN',order:'RED ORDER'}
@@ -21079,8 +21165,8 @@ const Career={
   this.save();
  },
  // Survival stars live in the book. The prizes only read how many there are.
- stars(total,loud=true){
-  for(const c of CONTRACTS)if(c.star&&contractSave.n[c.id]<Math.min(c.goal,total)){
+ stars(total,loud=true,kind='star'){ // kind 'tree': squares lit on the discovery tree
+  for(const c of CONTRACTS)if(c[kind]&&contractSave.n[c.id]<Math.min(c.goal,total)){
    contractSave.n[c.id]=Math.min(c.goal,total);
    if(loud&&total>=c.goal){this.run?.news.push(c.id);this.cheer(prizeName(c.prize))}
   }
@@ -21088,9 +21174,9 @@ const Career={
  },
  // The prize nearest to hand. What this mode or this match feeds comes first, and a pinned one before all.
  next(moved=[]){
-  const star=CONTRACTS.find(c=>c.star&&!contractDone(c.id)),list=[];
+  const star=CONTRACTS.find(c=>c.star&&!contractDone(c.id)),tree=CONTRACTS.find(c=>c.tree&&!contractDone(c.id)),list=[];
   for(const c of CONTRACTS){
-   if(contractDone(c.id)||c.star&&c!==star||TouchPad.on&&c.id==='viking'||c.id==='daily'&&dailyBest())continue; // today's day is already counted
+   if(contractDone(c.id)||c.star&&c!==star||c.tree&&c!==tree||TouchPad.on&&c.id==='viking'||c.id==='daily'&&dailyBest())continue; // today's day is already counted
    const have=contractSave.n[c.id],mode=State.op===OP_ENDLESS?c.group==='survival':State.quickDuel&&(c.id==='first'||c.id===duelRival?.id);
    list.push({id:c.id,have,goal:c.goal,act:opText(...c.act),prize:c.prize,at:have/c.goal+(moved.includes(c.id)?.3:0)+(mode?.3:0)+(contractSave.pins.includes(c.id)?2:0)});
   }
@@ -21112,8 +21198,8 @@ const Career={
   if(IS_HEADLESS_SERVER||!run)return;
   const toast=document.getElementById('op-toast');
   if(toast.textContent===this.note)toast.hidden=true; // the sheet lists the same news
-  const star=CONTRACTS.find(c=>c.star&&run.from[c.id]<c.goal);
-  const moved=CONTRACTS.filter(c=>contractSave.n[c.id]>run.from[c.id]&&(!c.star||c===star)&&!run.news.includes(c.id)).map(c=>[c.id,run.from[c.id],contractSave.n[c.id]]);
+  const star=CONTRACTS.find(c=>c.star&&run.from[c.id]<c.goal),tree=CONTRACTS.find(c=>c.tree&&run.from[c.id]<c.goal);
+  const moved=CONTRACTS.filter(c=>contractSave.n[c.id]>run.from[c.id]&&(!c.star||c===star)&&(!c.tree||c===tree)&&!run.news.includes(c.id)).map(c=>[c.id,run.from[c.id],contractSave.n[c.id]]);
   payload.career={moved,news:run.news};
  },
  // ---- result sheet: only what this match moved
@@ -21189,8 +21275,8 @@ const Career={
   const list=d.querySelector('section'),pins=contractSave.pins;
   const el=(tag,cls,text,to)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;to.appendChild(e);return e};
   // Pinned first, then the nearest to done. Finished ones sink.
-  const star=CONTRACTS.find(c=>c.star&&!contractDone(c.id));
-  const items=[...CONTRACTS.map(c=>({id:c.id,group:c.group,c,part:c.star&&c!==star?0:contractSave.n[c.id]/c.goal,done:contractDone(c.id)})),
+  const star=CONTRACTS.find(c=>c.star&&!contractDone(c.id)),tree=CONTRACTS.find(c=>c.tree&&!contractDone(c.id));
+  const items=[...CONTRACTS.map(c=>({id:c.id,group:c.group,c,part:c.star&&c!==star||c.tree&&c!==tree?0:contractSave.n[c.id]/c.goal,done:contractDone(c.id)})),
    ...OP_ORDER.map(n=>({id:'boss'+n,group:'boss',n,part:(bossOutfits(n).every(i=>skinEarned(i))+bossSkinWon(n))/2,done:bossDone(n)}))];
   const rank=i=>pins.includes(i.id)?0:i.done?2:1;
   items.sort((a,b)=>rank(a)-rank(b)||(rank(a)===1?b.part-a.part:0));
@@ -21668,6 +21754,7 @@ function opCanRetryBoss(result){
 }
 function opSelect(n){
  if(!Number.isInteger(n)||n<0||((n>=OPS.length&&n!==OP_ENDLESS)))return;
+ treeKeep();
  State.rule=null;State.results=null;
  State.op=n;opRun=opView=null;
  State.mode=n?'2v2':'ffa';
@@ -21722,6 +21809,7 @@ function spawnOperationAlly(p,returning=false){
  if(State.op===OP_ENDLESS)opArm(p);
 }
 function opInit(){
+ treeKeep(); // a run started over
  opMarks.clear();
  const count=State.players.length;
  opRun={scale:[0,1,1.35,1.7,2.0][count],squadLvl:[0,0,.6,1,1.2][count],count,
@@ -23743,7 +23831,8 @@ function opCards(p,not=[],mod=opModWave(opRun.wave)){
  // On this machine the book is known: two times in three, a combo its owner has never made comes first.
  const known=p.id===State.myId&&!IS_HEADLESS_SERVER?endlessBook().evos:[],pair=list=>{const fresh=list.filter(k=>opWould(own,k).some(c=>!known.includes(c)));return pick(fresh.length&&rand()<.67?fresh:list)};
  // The first card teaches the pair: something that ties the gun to the blade. The next slot already fits the chosen way.
- const early=opRun.wave<3;
+ const early=opRun.wave<3,want=treeWant(p,pool);
+ if(want.length&&rand()<.5)add(pick(want));
  if(early)add(pick(['hot','follow','third','switchup','primer','sip','regain','cut','drink','charge','frenzy','finisher'].filter(k=>pool.includes(k))));
  else if(great.length&&rand()<.6)add(pair(great));
  else if(half.length&&rand()<.75)add(pair(half));
@@ -23765,7 +23854,7 @@ function opTake(p,card){
  if(card in OP_ARMS){
   run.arms.push(card);
   if(run.arms.length<2)return OP_BLADES;
-  opArm(p);return;
+  opArm(p);treePay(p);return;
  }
  if(card==='rebuild'&&opRun.rebuiltAt===opRun.wave)card=opRun.draft?.[p.id]?.find(k=>k!=='rebuild')||'heal';
  run.cards.push(card);
@@ -29538,7 +29627,9 @@ const OpDraft={
   if(k)line(head+': '+opTwistName(k)+'.',opText(...OP_TWISTS[k][2])+' → '+opTwistPay(k),'twist');
   else line(head+':',opBossWave(w)?opText('a crowd, then a boss','lính thường, rồi tới trùm'):opCommanderWave(w)?opText('a commander and his guards','chỉ huy và lính'):opWaveKind(w)==='horde'?opText('a big crowd, most of them rush you','địch đông, phần lớn lao vào đánh gần'):opText('fewer enemies, most of them shoot','ít địch hơn, phần lớn cầm súng'),'');
   const own=v.up?.[State.myId]||{},goal=opOneShort(own,v.solo!==false,offer);
-  if(goal)line(opText('One card from a great combo:','Thiếu một thẻ là có đại combo:'),opText(...OP_UPS[goal[1]][2]),'path');
+  const tree=!opRun?.daily&&v.solo!==false&&endlessTree(),news=tree?treeNews(own,tree):0;
+  if(tree&&news<TREE_BONUS&&treeTally(tree)[0]+news<treeTally(tree)[1])line(opText('New squares: ','Ô mới: ')+news+'/'+TREE_BONUS+'.',opText('Reach 3 for +1 reroll next run','Đủ 3 ô: ván sau +1 lượt đổi thẻ'),'');
+  if(goal)line(opText('One card from a great combo:','Thiếu một thẻ là có đại combo:'),endlessBook().evos.includes(goal[0])?opText(...OP_UPS[goal[1]][2]):'???','path');
  },
  // Everything there is to know is on the card: a combo it completes, or what it could pair with later.
  card(v,card,i){
@@ -29582,6 +29673,8 @@ const OpDraft={
    ['i',ends.length?opText('Later: ','Về sau: ')+later:mod&&!seen(card)?opText('Never tried','Chưa thử bao giờ'):arm||combo||have?'':opPartners(v,card,book)]];
   for(const [tag,value] of parts)if(value){const el=document.createElement(tag);if(tag==='span')el.innerHTML=opInk(value);else el.textContent=value;b.appendChild(el)}
   if(arm)b.querySelector('small').insertAdjacentHTML('afterbegin',opStarRow(endlessMarks(card,book)));
+  const tree=endlessTree(),pinned=tree.pin&&!have&&(arm?opEvoParts(tree.pin).some(c=>OP_MOD_OF[c]===card):opEvoParts(tree.pin).includes(card));
+  if(pinned||!arm&&OP_UPS[card]&&!tree.n[card]&&!have&&Object.keys(tree.n).length>9)b.insertAdjacentHTML('beforeend',pinned?'<s class="pin">'+opText('PINNED','GHIM')+'</s>':'<s>'+opText('NEW','MỚI')+'</s>');
   b.classList.toggle('combo',!!combo);
   b.setAttribute('aria-label',[name+level,...parts.slice(1).map(p=>p[1]),opText(en,vi)].filter(Boolean).join('. '));
   b.onclick=()=>this.pick(i);
@@ -50118,14 +50211,15 @@ function opMoment(run,build){
 }
 // One thing to try in the next run: the great combo one card short, a feat already started, then the nearest other goal.
 function opNextTry(run,build,own,book){
- const solo=!(run.squad?.length>1),near=opOneShort(own,solo),name=k=>opText(...OP_UPS[k][2]);
+ const solo=!(run.squad?.length>1),near=opOneShort(own,solo);
+ const parts=k=>opEvoParts(k).map(c=>own[c]||book.evos.includes(k)?opText(...OP_UPS[c][2]):'???').join(' + '),what=k=>book.evos.includes(k)?opEvoHint(k):opText('Nobody knows what it does yet','Chưa biết tác dụng, tự ghép thử nhé');
  const pre=w=>WEAPONS[w].name+': ',have=w=>build.stats?.['feat_'+w]||0;
  const started=build.arms.filter(w=>!book.feats.includes(w)&&OP_FEATS[w][1]>1&&have(w)*2>=OP_FEATS[w][1])[0];
- if(near&&!book.evos.includes(near[0]))return [opText('Great combo: ','Đại combo: ')+opEvoName(near[0]),opEvoHint(near[0]),opText(' · only '+name(near[1])+' was missing',' · ván này chỉ thiếu '+name(near[1]))];
+ if(near&&!book.evos.includes(near[0]))return [opText('Great combo: ','Đại combo: ')+parts(near[0]),what(near[0]),opText(' · one card was missing',' · ván này chỉ thiếu 1 thẻ')];
  if(started)return [pre(started)+opText(...OP_FEATS[started].slice(3)),opText('Best this run: ','Ván này được ')+have(started)+'/'+OP_FEATS[started][1]];
  const k=Object.keys(OP_EVOS).filter(k=>!build.evolved.includes(k)&&!(solo&&opEvoParts(k).some(opTeamUp))&&opEvoParts(k).some(c=>own[c])&&!opEvoParts(k).some(c=>OP_MOD_OF[c]&&!build.arms.includes(OP_MOD_OF[c])))
   .sort((a,b)=>book.evos.includes(a)-book.evos.includes(b)||opEvoParts(a).filter(c=>!own[c]).length-opEvoParts(b).filter(c=>!own[c]).length)[0];
- if(k)return [opText('Combo to try: ','Combo nên thử: ')+opEvoName(k),opEvoHint(k)];
+ if(k)return [opText('Combo to try: ','Combo nên thử: ')+parts(k),what(k)];
  const w=build.arms.find(w=>endlessGoal(w,endlessMarks(w,book)));
  return w?[pre(w)+endlessGoal(w,endlessMarks(w,book)),'']:null;
 }
@@ -50143,16 +50237,17 @@ async function shareDaily(run,button){
 function settleEndless(run){
  const build=run.squad?.find(row=>row.id===State.myId)?.build;
  if(!build?.arms?.length||run.fresh)return;
- const {arms,cards,evolved}=build,book=endlessBook();
- run.fresh=run.debugUsed?[]:evolved.filter(k=>!book.evos.includes(k));
- if(run.debugUsed)return;
+ if(run.debugUsed){run.fresh=run.found=[];return}
+ const {arms,cards,evolved}=build;
+ run.found=treeSettle(run,build);run.fresh=run.found.filter(k=>OP_EVOS[k]);
+ const book=endlessBook();
  const old=arms.map(w=>endlessMarks(w,book));
  for(const w of arms){
   book.best[w]=Math.max(book.best[w]||0,run.w);
   if((build.stats?.['feat_'+w]||0)>=OP_FEATS[w][1]&&!book.feats.includes(w))book.feats.push(w);
  }
  run.marks=arms.map((w,i)=>endlessMarks(w,book)&~old[i]);
- book.evos.push(...run.fresh);
+ book.evos.push(...evolved.filter(k=>!book.evos.includes(k)));
  book.mods.push(...new Set(cards.filter(k=>OP_MOD_OF[k]&&!book.mods.includes(k))));saveEndlessBook(book);
  Career.stars(endlessStars(book));
  if(run.daily)settleDaily(run);else if(isLocalOp())settleEase(run.w);
@@ -50172,6 +50267,10 @@ function drawEndlessBuild(box,run){
  const moment=opMoment(run,build),tally=[build.ko?build.ko+opText(' kills',' địch bị hạ'):'',run.time?Math.floor(run.time/60)+':'+String(run.time%60).padStart(2,'0'):''].filter(Boolean).join(' · ');
  if(moment)line('strong',moment);
  if(tally)line('small',tally,'tally');
+ // What this run added comes first: that is what it leaves behind.
+ const tree=endlessTree(),found=[...run.found].sort((a,b)=>!!OP_EVOS[b]-!!OP_EVOS[a]),lit=line('div','','op-found');
+ lit.innerHTML='<header><b>'+(found.length?opText('New on the tree: ','Mới khám phá: ')+found.length:opText('Discovery tree','Cây khám phá'))+' · '+treeTally(tree).join('/')+'</b><button class="btn" type="button">'+opText('SEE THE TREE','XEM CÂY')+'</button></header>'+(found.length?'<div class="tree-chips">'+found.slice(0,10).map(k=>'<button type="button" class="tree-chip on'+(OP_EVOS[k]?' evo':'')+'" data-k="'+k+'" aria-label="'+treeName(k)+'" style="--c:'+treeColor(treeLinks().root[k])+'">'+(OP_EVOS[k]?opEvoParts(k).map(treeCardIcon).join(''):treeIcon(k))+'</button>').join('')+(found.length>10?'<span>+'+(found.length-10)+'</span>':'')+'</div>':'')+(run.daily||run.squad.length>1&&!tree.roll?'':'<small>'+(tree.roll?opText('Next run alone: +1 reroll','Ván đơn tới: +1 lượt đổi thẻ'):opText((TREE_BONUS-found.length)+' more would have paid +1 reroll','Thêm '+(TREE_BONUS-found.length)+' ô mới nữa là ván sau được +1 lượt đổi thẻ'))+'</small>');
+ lit.onclick=e=>{const b=e.target.closest('button');if(b){AudioEngine.play('ui_click');endlessPage(b.dataset.k||found[0]||'')}};
  const next=showHints&&opNextTry(run,build,Object.fromEntries(levels),book);
  if(next){
   const el=line('div','','op-next');
@@ -50184,7 +50283,6 @@ function drawEndlessBuild(box,run){
  // New ones and great ones first. The rest of a long list is a number.
  const ranked=[...evolved].sort((a,b)=>run.fresh.includes(b)-run.fresh.includes(a)||opGreat(b)-opGreat(a));
  if(ranked.length)line('b',ranked.slice(0,4).map(k=>'★ '+opEvoName(k)+(run.fresh.includes(k)?opText(' (new)',' (mới)'):'')).join('\n')+(ranked.length>4?'\n'+opText('and '+(ranked.length-4)+' more','và '+(ranked.length-4)+' combo nữa'):''),'combos');
- line('small',opText('Combos found: ','Combo đã biết: ')+book.evos.length+'/'+Object.keys(OP_EVOS).length+(run.fresh.length?' (+'+run.fresh.length+')':''));
  // Both trees: what this run took, what was taken before, and what is still a question mark.
  for(const w of arms){
   const all=Object.keys(OP_MODS[w]);
@@ -55204,14 +55302,14 @@ const endlessArtSize=IS_HEADLESS_SERVER?null:new ResizeObserver(entries=>paintEn
 function wireSaveButtons(d){
  const t=opText,el=id=>d.querySelector('#op-'+id);
  el('export').onclick=()=>{
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...profile,skin:profile.skin<SKIN_COUNT?profile.skin:0,looks:2,endlessBest:getEndlessBest(),endlessBook:endlessBook(),ghostEndless5:ghostUnlocked(),duelBest,contracts:contractSave,operations:{...opResults,looks:opResults.looks|nightLooks}},null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...profile,skin:profile.skin<SKIN_COUNT?profile.skin:0,looks:2,endlessBest:getEndlessBest(),endlessBook:endlessBook(),endlessTree:endlessTree(),ghostEndless5:ghostUnlocked(),duelBest,contracts:contractSave,operations:{...opResults,looks:opResults.looks|nightLooks}},null,2)],{type:'application/json'}));
   a.download='RAVOX-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  };
  el('import').onclick=()=>el('file').click();
  el('file').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
   try{
-   if(file.size>65536)throw Error();
+   if(file.size>262144)throw Error();
    const raw=await file.text(),next=parseProfile(raw),extra=JSON.parse(raw);
    // Files from before the stars carry none. Files from the full build bring their outfits.
    const won=extra.operations===undefined?blankResults():parseResults(extra.operations);
@@ -55225,7 +55323,8 @@ function wireSaveButtons(d){
    profile=next;opResults=won;opLast=null;State.mySkin=profile.skin;saveProfile();saveResults();
    setEndlessBest(best(extra.endlessBest));
    if(extra.endlessBook)saveEndlessBook(parseEndlessBook(extra.endlessBook));
-   Career.stars(endlessStars(endlessBook()),false);
+   if(extra.endlessTree)saveTree(parseTree(extra.endlessTree,endlessBook()));
+   Career.stars(endlessStars(endlessBook()),false);Career.stars(treeTally(endlessTree())[0],false,'tree');
    if(best(extra.duelBest)>duelBest){duelBest=best(extra.duelBest);try{localStorage.setItem('sf_duel_best',String(duelBest))}catch{}syncQuickSub()}
    opHome();Career.syncMenu();Career.armory();
    d.querySelector('#op-feedback').textContent=t('Save loaded','Đã nhập save');
@@ -55384,32 +55483,271 @@ function syncSurvivalMenu() {
     opText('Today: ', 'Hôm nay: ') + (today ? opText('wave ', 'đợt ') + today + ' · ' : '') + MAPS[d.map].name.toUpperCase() + ', ' + dailyArms(d);
   document.getElementById('west-tag').textContent = westSave.won ? westSave.won + '/5' : '';
 }
-// The Survival book. A combo nobody made yet shows one of its cards and the school of the rest.
-function endlessPage() {
-  const d = document.getElementById('op-dialog'), t = opText, book = endlessBook(), name = k => t(...OP_UPS[k][2]);
-  const icon = k => opIcon(OP_ICONS[OP_MOD_OF[k] ? OP_MODS[OP_MOD_OF[k]][k][5] : k]), arms = k => opEvoParts(k).map(c => OP_MOD_OF[c]).find(Boolean);
-  const all = Object.keys(OP_EVOS), known = k => book.evos.includes(k);
-  const groups = [[t('Great combos', 'Đại combo'), all.filter(opGreat)], [t('For one weapon', 'Riêng từng vũ khí'), all.filter(k => !opGreat(k) && arms(k))], [t('For every weapon', 'Mọi vũ khí'), all.filter(k => !opGreat(k) && !arms(k))]];
-  const marks = endlessStars(book), prize = CONTRACTS.find(c => c.star && marks < c.goal);
-  d.classList.add('book');
-  d.innerHTML = '<div class="op-head"><b>SURVIVAL / ' + t('BOOK', 'SỔ COMBO') + '</b><button class="btn" id="op-close">' + t('BACK', 'QUAY LẠI') + '</button></div><section>' +
-    '<h3>' + t('Weapons', 'Vũ khí') + ' <span>' + marks + '/27 ' + t('stars', 'sao') + (prize ? ' · ' + t('next: ', 'sắp mở: ') + prizeName(prize.prize) + ' (' + prize.goal + ')' : '') + '</span></h3><div class="book-arms">' + Object.keys(OP_ARMS).map(w => {
-      const got = endlessMarks(w, book), mods = Object.keys(OP_MODS[w]);
-      return '<div><canvas width="32" height="20" data-arm="' + w + '"></canvas><b>' + WEAPONS[w].name + opStarRow(got) + '</b><small>' + (book.best[w] ? t('Best: wave ', 'Kỷ lục: đợt ') + book.best[w] : t('Never tried', 'Chưa thử')) + '</small><small>' + t('Upgrades ', 'Nâng cấp ') + mods.filter(k => book.mods.includes(k)).length + '/' + mods.length + '</small><small>' + endlessAim(w, book) + '</small></div>';
-    }).join('') + '</div>' + groups.map(([head, list]) => '<h3>' + head + ' <span>' + list.filter(known).length + '/' + list.length + '</span></h3><div class="book-combos">' + list.map(k =>
-      '<button data-evo="' + k + '" class="' + (known(k) ? 'on' : '') + '" aria-label="' + (known(k) ? opEvoName(k) : t('Not found yet', 'Chưa tìm ra')) + '">' + opEvoParts(k).map((c, i) => known(k) || !i ? icon(c) : '<u>?</u>').join('') + '</button>').join('') + '</div>').join('') + '</section><div class="book-note" aria-live="polite"></div>';
-  d.querySelectorAll('[data-arm]').forEach(c => drawCenteredWeapon(c.getContext('2d'), c.dataset.arm, 16, 10, 0));
-  const note = d.querySelector('.book-note'), say = (head, text) => { const b = document.createElement('b'); b.textContent = head; note.innerHTML = opInk(text); note.prepend(b); };
-  say(t('Found ', 'Đã tìm ra ') + book.evos.length + '/' + all.length, t('Pick a combo to read it', 'Chọn một combo để đọc'));
-  d.querySelectorAll('[data-evo]').forEach(b => b.onclick = b.onpointerenter = b.onfocus = () => {
-    const k = b.dataset.evo, parts = opEvoParts(k), of = c => OP_MOD_OF[c] ? t('an upgrade for ', 'một nâng cấp của ') + WEAPONS[OP_MOD_OF[c]].name : t('a card from ', 'một thẻ ') + t(...OP_SCHOOLS[OP_UPS[c][0]]);
-    d.querySelector('.pick')?.classList.remove('pick'); b.classList.add('pick');
-    if (known(k)) say(opEvoName(k), t(...OP_EVOS[k].slice(2)));
-    else say(name(parts[0]) + ' + ???', t('Still needs ', 'Còn thiếu ') + parts.slice(1).map(of).join(t(' and ', ' và ')));
-  });
-  d.querySelector('#op-close').onclick = () => { AudioEngine.play('ui_back'); funPanel('endless'); };
-  d.querySelector('#op-close').focus({ preventScroll: true });
+/* The discovery tree of Survival. Every card, weapon upgrade and combo ever taken on this machine, and the last runs.
+   A combo hangs from the first thing it is made of. What nobody has taken yet is a black square that says nothing.
+   n: id -> [runs it was in, highest level, best wave]. 0 runs: taken in a run that has not been counted, or was left early. */
+const TREE_KEY='ravox.endless.tree',TREE_RUNS=20,TREE_BONUS=3; // new squares in one run that pay one more reroll in the next
+const TREE_SCHOOLS={gun:['Harder shots, faster reloads','Bắn mạnh hơn, nạp nhanh hơn'],blade:['Everything about melee','Mọi thứ về cận chiến'],blast:['Mines, grenades, shells','Mìn, lựu đạn, pháo'],
+ shadow:['Dodging, jumping, running','Né, nhảy, chạy'],blood:['Health, armor, taking hits','Máu, giáp, sức chịu đòn'],field:['Targets and things on the ground','Mục tiêu và đồ vật trên sân'],team:['Only dealt when friends are playing with you','Chỉ gặp khi chơi cùng bạn bè']};
+const TREE_RANKS=[[0,'Recruit','Tân binh'],[20,'Pathfinder','Kẻ dò đường'],[50,'Tinkerer','Thợ ghép thẻ'],[90,'Combo hunter','Tay săn combo'],[140,'Master','Bậc thầy'],[200,'Legend','Huyền thoại'],[1e4,'Nothing left to find','Tường tận mọi nhánh']];
+const treeHas=k=>Object.hasOwn(OP_UPS,k)||Object.hasOwn(OP_EVOS,k);
+const treeParts=k=>Object.hasOwn(OP_EVOS,k)?opEvoParts(k):[k];
+let treeLinked=null;
+// up: what a node grows from, '@gun' and the like at the foot. kids: the other way round.
+function treeLinks(){
+ if(treeLinked)return treeLinked;
+ const up={},kids={},root={},link=(k,to)=>{up[k]=to;(kids[to]||=[]).push(k);root[k]=to[0]==='@'?to.slice(1):root[to]};
+ for(const k in OP_UPS){const w=OP_MOD_OF[k];link(k,w?OP_MODS[w][k][6]||'@'+w:'@'+OP_UPS[k][0])}
+ for(const k in OP_EVOS)link(k,OP_EVOS[k][0]);
+ return treeLinked={up,kids,root,roots:[...Object.keys(TREE_SCHOOLS),...Object.keys(OP_ARMS)]};
 }
+function parseTree(t,book={evos:[],mods:[]}){
+ const int=(v,top)=>Number.isSafeInteger(v)&&v>=0?Math.min(v,top):0,n={};
+ for(const k in t?.n||{})if(treeHas(k)&&Array.isArray(t.n[k]))n[k]=[int(t.n[k][0],1e5),Math.max(1,int(t.n[k][1],9)),int(t.n[k][2],99999)];
+ // An older book kept only upgrades and combos. Whoever made a combo has held every part of it.
+ const add=k=>{n[k]||=[1,1,0];if(OP_EVOS[k])for(const c of [...opEvoParts(k),OP_EVOS[k][0]])if(!n[c])add(c);const from=OP_MOD_OF[k]&&OP_MODS[OP_MOD_OF[k]][k][6];if(from&&!n[from])add(from)};
+ for(const k of [...book.evos,...book.mods])add(k);
+ const runs=(Array.isArray(t?.runs)?t.runs:[]).slice(0,TREE_RUNS).filter(r=>r&&Array.isArray(r.a)&&r.a.length&&r.a.every(w=>Object.hasOwn(OP_ARMS,w))).map(r=>({
+  d:int(r.d,1e14),m:ENDLESS_MAPS.includes(r.m)?r.m:'warehouse',w:int(r.w,99999),a:r.a.slice(0,2),k:int(r.k,1e6),t:int(r.t,1e6),day:+!!r.day,
+  c:Object.fromEntries(Object.entries(r.c||{}).filter(([k,v])=>Object.hasOwn(OP_UPS,k)&&int(v,9)).map(([k,v])=>[k,int(v,9)])),e:(Array.isArray(r.e)?r.e:[]).filter(k=>Object.hasOwn(OP_EVOS,k))}));
+ return {n,fresh:(Array.isArray(t?.fresh)?t.fresh:[]).filter(k=>Object.hasOwn(n,k)),runs,pin:n[t?.pin]&&OP_EVOS[t.pin]?t.pin:'',roll:+(t?.roll===1)};
+}
+function endlessTree(){
+ let t;try{t=JSON.parse(localStorage.getItem(TREE_KEY)||'{}')}catch{}
+ return parseTree(t,endlessBook());
+}
+function saveTree(t){try{localStorage.setItem(TREE_KEY,JSON.stringify(t))}catch{}}
+function treeLearn(tree,levels,evolved,wave){
+ for(const k of [...Object.keys(levels),...evolved]){
+  if(!treeHas(k))continue;
+  if(!tree.n[k]){tree.n[k]=[0,1,0];if(!tree.fresh.includes(k))tree.fresh.push(k)}
+  tree.n[k][1]=Math.max(tree.n[k][1],levels[k]||1);tree.n[k][2]=Math.max(tree.n[k][2],wave);
+ }
+}
+// A run left early, or a phone that closes the page: what was found stays found.
+function treeKeep(){
+ if(IS_HEADLESS_SERVER||State.op!==OP_ENDLESS)return;
+ const guest=State.role==='client',run=guest?opView:opRun,own=run?.up?.[State.myId];
+ if(!own||!Object.keys(own).length||run.debugUsed)return;
+ const tree=endlessTree(),book=endlessBook(),evolved=Object.keys(OP_EVOS).filter(k=>opEvoParts(k).every(c=>own[c]));
+ treeLearn(tree,own,evolved,(guest?run.w:run.wave)||0);saveTree(tree);
+ book.evos.push(...evolved.filter(k=>!book.evos.includes(k)));book.mods.push(...Object.keys(own).filter(k=>OP_MOD_OF[k]&&!book.mods.includes(k)));saveEndlessBook(book);
+}
+// The end of a run. Returns what this machine had never seen before it.
+function treeSettle(run,build){
+ const tree=endlessTree(),levels={},evolved=build.evolved.filter(k=>Object.hasOwn(OP_EVOS,k));
+ for(const k of build.cards)if(Object.hasOwn(OP_UPS,k))levels[k]=(levels[k]||0)+1;
+ treeLearn(tree,levels,evolved,run.w);
+ const ids=[...Object.keys(levels),...evolved],found=ids.filter(k=>!tree.n[k][0]);
+ for(const k of ids)tree.n[k][0]++;
+ if(found.length>=TREE_BONUS)tree.roll=1;
+ if(ids.length)tree.runs=[{d:Date.now(),m:State.mapId,w:run.w,a:build.arms.slice(0,2),k:build.ko||0,t:run.time||0,day:+!!run.daily,c:levels,e:evolved},...tree.runs].slice(0,TREE_RUNS);
+ saveTree(tree);Career.stars(treeTally(tree)[0],true,'tree');return found;
+}
+// New squares so far in the run on screen.
+const treeNews=(own,tree)=>[...Object.keys(own),...Object.keys(OP_EVOS).filter(k=>opEvoParts(k).every(c=>own[c]))].filter(k=>treeHas(k)&&!tree.n[k]?.[0]).length;
+// A run that found enough pays the next one, alone and outside today's run: one more reroll, spent when the weapons are chosen.
+function treePay(p){
+ if(IS_HEADLESS_SERVER||p.id!==State.myId||!isLocalOp()||opRun.daily)return;
+ const tree=endlessTree();
+ if(tree.roll){tree.roll=0;saveTree(tree);opRun.rolls[p.id]++;opToast(opText('Explorer: +1 reroll','Thưởng khám phá: +1 lượt đổi thẻ'))}
+}
+// The missing cards of the combo this player pinned. Today's run deals the same cards to everyone.
+const treeWant=(p,pool)=>{
+ const pin=!IS_HEADLESS_SERVER&&p.id===State.myId&&!opRun.daily&&endlessTree().pin;
+ return pin?opEvoParts(pin).filter(c=>pool.includes(c)&&!opUp(p,c)):[];
+};
+// Kicks and the timed reload are never dealt on a phone, so a phone does not count what needs them.
+const treeCounts=(k,tree)=>!!tree.n[k]||!(TouchPad.on&&treeParts(k).some(c=>PAD_NO_CARDS.includes(c)));
+function treeTally(tree,root=''){
+ const L=treeLinks(),all=Object.keys(L.up).filter(k=>(!root||L.root[k]===root)&&treeCounts(k,tree));
+ return [all.filter(k=>tree.n[k]).length,all.length];
+}
+const treeCardIcon=c=>opIcon(OP_ICONS[OP_MOD_OF[c]?OP_MODS[OP_MOD_OF[c]][c][5]:c]);
+const treeIcon=k=>treeCardIcon(OP_EVOS[k]?OP_EVOS[k][1]:k); // a combo sits on its first part and shows the one that was added
+const treeName=k=>OP_EVOS[k]?opEvoName(k):opText(...OP_UPS[k][2]);
+const treeRootName=r=>OP_ARMS[r]!==undefined?WEAPONS[r].name:opText(...OP_SCHOOLS[r]);
+const treeColor=r=>OP_SCHOOLS[OP_ARMS[r]===undefined?r:OP_ARMS[r]?'gun':'blade'][2];
+// A quiet night behind the tree: a moon in the colour of the branch, and the field of left blades from the title. One dot each.
+function treeSky(cv,w,h,ground,color){
+ if(cv.width===w&&cv.height===h&&cv.dataset.c===color)return;
+ cv.width=w;cv.height=h;cv.dataset.c=color;
+ const c=cv.getContext('2d'),img=c.createImageData(w,h),px=img.data,rand=PXB.rng(w*31+h),tint=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
+ const R=Math.round(Math.min(w*.3,h*.34)),mx=Math.round(w*.5),my=Math.round(ground*.44),bay=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+ const pits=Array.from({length:9},()=>{const a=rand()*6.3,q=Math.sqrt(rand())*R*.8;return [mx+Math.cos(a)*q,my+Math.sin(a)*q*.9,R*(.07+rand()*.15)]});
+ for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){
+  const d=bay[(y&3)*4+(x&3)]/16,r=Math.hypot(x-mx,y-my);
+  let v=Math.floor(y/ground*2.2+d*.9);                       // the sky, a touch lighter near the ground
+  if(r<R)v=pits.some(p=>Math.hypot(x-p[0],y-p[1])<p[2])?5:6+(r<R*.96&&x+y>mx+my-R*1.1+d*R*1.2?1:0);
+  else if(r<R*1.35)v+=Math.floor((1.35-r/R)*5+d*.6);
+  const m=[9,13,18,1,.02+v*.013],q=v*3.1;
+  for(let j=0;j<3;j++)px[i+j]=m[j]+q+tint[j]*m[4];
+  px[i+3]=255;
+ }
+ c.putImageData(img,0,0);
+ for(let i=0;i<w/14;i++){const x=rand()*w|0,y=rand()*ground*.8|0;if(Math.hypot(x-mx,y-my)>R*1.3){c.fillStyle=rand()<.3?'#5b6a76':'#2c3842';c.fillRect(x,y,1,1)}}
+ // The field: uneven ground, grass, blades stuck in it.
+ c.fillStyle='#05080b';let g=0;
+ for(let x=0;x<w;x++){if(rand()<.12)g=Math.max(-1,Math.min(2,g+(rand()<.5?-1:1)));c.fillRect(x,ground-g,1,h);if(rand()<.2)c.fillRect(x,ground-g-1-(rand()*3|0),1,4)}
+ for(let x=10+rand()*20|0;x<w-8;x+=16+rand()*44|0){if(Math.abs(x-w/2)<44)continue;const t=10+rand()*18|0,lean=rand()<.5?0:rand()<.5?1:-1;
+  for(let j=0;j<t;j++)c.fillRect(x+Math.round(lean*j/5),ground-j,j>t-6?1:2,1);
+  const top=ground-t+5,cx=x+Math.round(lean*(t-5)/5);c.fillRect(cx-2,top,6,1)}
+}
+let treeRoot='';
+function endlessPage(focus=''){
+ const d=document.getElementById('op-dialog'),t=opText,L=treeLinks(),tree=endlessTree(),book=endlessBook();
+ const over=State.screen==='matchover',known=k=>!!tree.n[k],shown=k=>treeCounts(k,tree);
+ const [have,all]=treeTally(tree);let pick='';
+ let root=focus?focus[0]==='@'?focus.slice(1):L.root[focus]:L.root[tree.fresh[0]]||treeRoot||'gun';const glow=new Set();
+ d.classList.remove('ops','fun','board','armory');d.classList.add('book');d.oncancel=null;endlessArtSize.disconnect();
+ const tab=r=>'<button data-root="'+r+'" style="--c:'+(r==='runs'?'var(--gold)':treeColor(r))+'"><b>'+(r==='runs'?t('LAST RUNS','NHẬT KÝ'):treeRootName(r))+'</b><small></small></button>';
+ d.innerHTML='<div class="op-head"><b><span>SURVIVAL / </span>'+t('DISCOVERY TREE','CÂY KHÁM PHÁ')+'</b><span class="op-total'+(have===all?' full':'')+'">'+have+'/'+all+'</span><button class="btn" id="op-close">'+t('BACK','QUAY LẠI')+'</button></div>'+
+  '<section><nav class="tree-tabs">'+['runs',...L.roots].map(tab).join('')+'</nav><div class="tree-stage"><canvas aria-hidden="true"></canvas><div class="tree-view"></div></div><div class="tree-info" aria-live="polite"></div></section>';
+ const view=d.querySelector('.tree-view'),sky=view.previousSibling,info=d.querySelector('.tree-info'),tabs=d.querySelector('.tree-tabs');
+ const tabsSync=()=>{for(const b of tabs.children){
+  const r=b.dataset.root,[n,m]=r==='runs'?[tree.runs.length,0]:treeTally(tree,r);
+  b.lastChild.textContent=m?n+'/'+m:n||'';b.classList.toggle('full',m>0&&n===m);b.classList.toggle('active',r===root);b.setAttribute('aria-pressed',r===root);
+  b.classList.toggle('fresh',tree.fresh.some(k=>L.root[k]===r));
+ }};
+ // What is new glows until it is picked or the page is closed. Its branch has been seen once it was opened.
+ const seen=k=>{if(glow.delete(k))view.querySelector('[data-k="'+k+'"]')?.classList.remove('fresh')};
+ // ---- the panel on the right
+ const chip=k=>'<button class="tree-chip'+(OP_EVOS[k]?' evo':'')+(known(k)?' on':'')+'" data-go="'+k+'" style="--c:'+treeColor(L.root[k])+'" aria-label="'+(known(k)?treeName(k):t('Not found yet','Chưa khám phá'))+'">'+(known(k)?OP_EVOS[k]?opEvoParts(k).map(treeCardIcon).join(''):treeIcon(k):'')+'</button>';
+ const row=k=>'<button class="tree-row" data-go="'+k+'">'+chip(k).replace(/<(\/?)button/g,'<$1i').replace(/ data-go="[^"]*"/,'')+'<span>'+(known(k)?treeName(k):'???')+'</span></button>';
+ const combosOf=k=>Object.keys(OP_EVOS).filter(e=>OP_EVOS[e].slice(0,2).includes(k)&&shown(e));
+ const combos=(k,head)=>{const list=combosOf(k).sort((a,b)=>known(b)-known(a));return list.length?'<h4>'+head+' <em>'+list.filter(known).length+'/'+list.length+'</em></h4><div class="tree-chips">'+list.map(chip).join('')+'</div>':''};
+ const prize=CONTRACTS.find(c=>c.tree&&!contractDone(c.id));
+ const bar=(n,m)=>'<i class="tree-bar"><u style="width:'+(m?n/m*100:0)+'%"></u></i>';
+ const used=k=>{const [n,,w]=tree.n[k];return '<p class="dim">'+[n?t('In '+n+(n>1?' runs':' run'),'Đã dùng trong '+n+' ván'):'',w?t('best: wave ','xa nhất: đợt ')+w:''].filter(Boolean).join(' · ')+'</p>'};
+ const rank=()=>{let i=TREE_RANKS.findLastIndex(r=>have>=r[0]);if(have===all)i=TREE_RANKS.length-1;
+  const now=TREE_RANKS[i],next=TREE_RANKS[i+1],goal=next?Math.min(next[0],all):all;
+  return '<h4>'+t('Whole tree','Cả cây')+' <em>'+have+'/'+all+'</em></h4><p><b class="gold">'+t(...now.slice(1))+'</b></p>'+bar(have,goal)+(next?'<p class="dim">'+t((goal-have)+' more: ','Còn '+(goal-have)+' ô nữa: ')+t(...next.slice(1))+'</p>':'')+(prize?'<button class="tree-row tree-prize"><i></i><span>'+prizeName(prize.prize)+' · '+prizeKind(prize.prize)+'<small>'+t('Prize at ','Thưởng ở mốc ')+prize.goal+t(' squares',' ô')+'</small></span></button>':'')};
+ function rootInfo(r){
+  const [n,m]=treeTally(tree,r),w=OP_ARMS[r]!==undefined;
+  return '<h3 style="color:'+treeColor(r)+'">'+treeRootName(r)+(w?opStarRow(endlessMarks(r,book)):'')+'</h3>'+
+   (w?'<p>'+(book.best[r]?t('Best: wave ','Kỷ lục: đợt ')+book.best[r]:t('Never tried','Chưa thử'))+'</p><p class="dim">'+endlessAim(r,book)+'</p>':'<p>'+t(...TREE_SCHOOLS[r])+'</p>')+
+   '<h4>'+t('Found','Đã khám phá')+' <em>'+n+'/'+m+'</em></h4>'+bar(n,m)+(n<m?'<p class="dim">'+t('A black square is something you have never taken. Take it in a run to light it up.','Ô đen là thứ bạn chưa từng chọn. Chọn trong ván để thắp sáng.')+'</p>':'')+rank();
+ }
+ function darkInfo(k){
+  const up=L.up[k],from=known(up)?treeName(up):'???',w=OP_MOD_OF[k],evo=OP_EVOS[k],need=evo?treeParts(k).filter(c=>!known(c)||c!==up).length:0;
+  return '<h3 class="dim">'+t('NOT FOUND YET','CHƯA KHÁM PHÁ')+'</h3><p>'+(evo?(opGreat(k)?t('A great combo. It grows from ','Một đại combo, mọc từ '):t('A combo. It grows from ','Một combo, mọc từ '))+'<b>'+from+'</b>':
+    w?OP_MODS[w][k][6]?t('A last step for ','Bước cuối của ')+WEAPONS[w].name+t('. It grows from ',', mọc từ ')+'<b>'+from+'</b>':t('A way to play ','Một hướng chơi của ')+'<b>'+WEAPONS[w].name+'</b>':
+    t('A card from ','Một thẻ thuộc nhánh ')+'<b>'+treeRootName(L.root[k])+'</b>')+'.</p><p class="dim">'+
+   (evo?t('Add the right card to it in one run.','Ghép thêm đúng thẻ còn thiếu trong cùng một ván.'):t('Take it in a run to see what it does.','Chọn nó trong ván để biết tác dụng.'))+
+   (treeParts(k).some(opTeamUp)?' '+t(...TREE_SCHOOLS.team)+'.':'')+'</p>'+(evo?'':combos(k,t('Combos with it','Combo từ đây')));
+ }
+ function nodeInfo(k){
+  if(!known(k))return darkInfo(k);
+  const evo=OP_EVOS[k],w=OP_MOD_OF[k],u=OP_UPS[k],top=evo?1:u[1],lv=Math.min(top,tree.n[k][1]);
+  if(evo)return '<h3 class="gold">'+(opGreat(k)?t('GREAT COMBO','ĐẠI COMBO'):'COMBO')+'</h3>'+treeParts(k).map(row).join('')+'<p>'+opInk(t(...evo.slice(2)))+'</p>'+used(k)+
+   '<button class="btn tree-pin" id="tree-pin" aria-pressed="'+(tree.pin===k)+'">'+(tree.pin===k?t('UNPIN','BỎ GHIM'):t('PIN FOR THE NEXT RUN','GHIM CHO VÁN TỚI'))+'</button>'+
+   (tree.pin===k?'<p class="dim">'+t('Its cards come up more often and carry a mark.','Thẻ của combo này ra thường hơn và có chữ GHIM.')+'</p>':'')+combos(k,t('Grows into','Còn lớn thành'));
+  return '<h3 style="color:'+treeColor(L.root[k])+'">'+treeName(k)+'</h3><p class="dim">'+(w?WEAPONS[w].name+' · '+(OP_MODS[w][k][6]?t('last step','bước cuối'):t('a way to play','hướng chơi')):treeRootName(L.root[k])+(top>1?' · '+t('level ','bậc ')+lv+'/'+top:''))+'</p>'+
+   '<p>'+opInk(t(...u[3](lv)))+'</p>'+used(k)+(w&&!OP_MODS[w][k][6]?'<h4>'+t('Last steps','Bước cuối')+'</h4><div class="tree-chips">'+opEnds(w,k).map(chip).join('')+'</div>':'')+combos(k,t('Combos with it','Combo từ đây'));
+ }
+ const clock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),date=r=>{const x=new Date(r.d);return x.getDate()+'/'+(x.getMonth()+1)};
+ function runInfo(i){
+  const r=tree.runs[i];
+  if(!r){
+   const top=Object.entries(tree.n).filter(([k])=>!OP_EVOS[k]&&!OP_MOD_OF[k]).sort((a,b)=>b[1][0]-a[1][0])[0];
+   return '<h3 class="gold">'+t('LAST RUNS','NHẬT KÝ')+'</h3><p>'+(tree.runs.length?t('Pick a run to see its build.','Chọn một ván để xem lại bộ thẻ.'):t('Nothing yet. Finish a Survival run and it is written down here.','Chưa có gì. Chơi xong một ván Survival, ván đó sẽ được ghi ở đây.'))+'</p>'+
+    (getEndlessBest()?'<p class="dim">'+t('Best: wave ','Kỷ lục: đợt ')+getEndlessBest()+'</p>':'')+(top&&top[1][0]>1?'<h4>'+t('Taken most often','Hay chọn nhất')+'</h4>'+row(top[0]):'')+rank();
+  }
+  const cards=Object.keys(r.c),mods=cards.filter(k=>OP_MOD_OF[k]),rest=cards.filter(k=>!OP_MOD_OF[k]);
+  const list=(head,ids)=>ids.length?'<h4>'+head+' <em>'+ids.length+'</em></h4><div class="tree-chips">'+ids.map(chip).join('')+'</div>':'';
+  return '<h3 class="gold">'+t('WAVE ','ĐỢT ')+r.w+'</h3><p>'+r.a.map(w=>WEAPONS[w].name).join(' + ')+'</p><p class="dim">'+[MAPS[r.m].name.toUpperCase(),r.k+t(' kills',' địch bị hạ'),clock(r.t),date(r),r.day?t("today's run",'ván hôm nay'):''].filter(Boolean).join(' · ')+'</p>'+
+   list('Combo',r.e)+list(t('Weapon upgrades','Nâng cấp vũ khí'),mods)+list(t('Cards','Thẻ'),rest)+(over||r.a.length<2?'':'<button class="btn tree-pin" id="tree-again">'+t('PLAY THIS PAIR AGAIN','CHƠI LẠI CẶP NÀY')+'</button>');
+ }
+ // ---- the tree itself: the foot at the bottom, four rows up
+ const at={};let wires=null;
+ function drawTree(){
+  const news=tree.fresh.filter(k=>L.root[k]===root);
+  if(news.length){for(const k of news)glow.add(k);tree.fresh=tree.fresh.filter(k=>!glow.has(k));saveTree(tree);tabsSync()}
+  const kids=k=>(L.kids[k]||[]).filter(shown),foot='@'+root,color=treeColor(root),N=30,step=36;
+  for(const k in at)delete at[k];
+  let col=0;const walk=(k,depth)=>{const c=kids(k);let x;if(c.length){for(const e of c)walk(e,depth+1);x=(at[c[0]].x+at[c.at(-1)].x)/2}else x=step*col+++step/2;at[k]={x,depth,leaf:!c.length}};
+  walk(foot,0);
+  const vw=view.clientWidth,vh=view.clientHeight,wide=Math.max(vw,col*step+16),gap=Math.max(40,Math.min(66,Math.floor((vh-68)/3)-2)),high=Math.max(vh,3*gap+68),shift=Math.round((wide-col*step)/2);
+  const base=high-Math.max(10,Math.round((high-3*gap-58)/2));
+  const map=document.createElement('div');map.className='tree-map';map.style.cssText='width:'+wide+'px;height:'+high+'px;--c:'+color;
+  let i=0;
+  for(const k in at){const a=at[k];a.x=Math.round(a.x+shift);a.y=base-a.depth*gap-(a.depth&&a.leaf&&i++%2&&gap>=48?12:0)} // y: the lower edge. Every other tip reaches a little higher
+  // The first limb climbs a little every 40 dots, as far as there is room under the first row.
+  const rise=Math.max(0,Math.min(18,gap-42)),limb=(x1)=>{const x0=at[foot].x,s=Math.sign(x1-x0),far=Math.abs(x1-x0);let p='M'+x0+' '+(base-22)+'V'+(base-29),x=x0,up=0;
+   if(far)p+='l'+3*s+' -3',x+=3*s;
+   for(let at=40;at<far-6&&up<rise;at+=40,up+=3)p+='H'+(x0+s*at)+'l'+3*s+' -3';
+   return p+'H'+x1};
+  const wire=(k,to)=>{const a=at[k],b=at[to];if(to===foot)return limb(a.x)+'V'+a.y;const y0=b.y-N,y=base-b.depth*gap-N-Math.min(8,gap-N-4),s=Math.sign(a.x-b.x),q=Math.min(4,Math.abs(a.x-b.x)/2|0);
+   return 'M'+b.x+' '+y0+'V'+y+(s?'l'+s*q+' '+-q+'H'+(a.x-s*q)+'l'+s*q+' '+-q:'')+'V'+a.y};
+  const up=k=>k!==foot&&at[L.up[k]],dark=[],lit=[],gold=[];
+  for(const k in at)if(up(k))(!known(k)?dark:OP_EVOS[k]?gold:lit).push(wire(k,L.up[k]));
+  // The wood thickens towards the foot, and more of it with everything found.
+  const share=treeTally(tree,root),grown=share[0]/share[1],ways=kids(foot).filter(known).map(k=>at[k].x-at[foot].x),thick=(q,cls)=>{const l=Math.min(0,...ways),r=Math.max(0,...ways),cut=v=>at[foot].x+Math.round(v*q);return '<path class="lit '+cls+'" d="'+(l<0?limb(cut(l)):'')+(r>0?limb(cut(r)):'')+'"/>'};
+  map.innerHTML='<svg width="'+wide+'" height="'+high+'" aria-hidden="true"><path class="dark" d="'+dark.join('')+'"/>'+(ways.length?thick(.35+grown*.4,'limb')+(grown>.3?thick(grown*.35,'trunk'):''):'')+'<path class="lit" d="'+lit.join('')+'"/><path class="gold" d="'+gold.join('')+'"/><path class="route"/></svg>';
+  wires=map.querySelector('.route');
+  const add=(k,cls,html,label)=>{const b=document.createElement('button');b.type='button';b.dataset.k=k;b.className='tree-node '+cls;b.innerHTML=html;b.setAttribute('aria-label',label);b.style.left=at[k].x+'px';b.style.top=at[k].y+'px';map.appendChild(b);return b};
+  const isArm=OP_ARMS[root]!==undefined,f=add(foot,'foot',isArm?'<canvas width="32" height="20"></canvas>':'<b>'+treeRootName(root)+'</b>',treeRootName(root));
+  f.style.setProperty('--w',2+Math.round(4*grown)+'px');let lit0=0;
+  if(isArm)drawCenteredWeapon(f.firstChild.getContext('2d'),root,16,10,0);
+  for(const k in at)if(k!==foot)add(k,(OP_EVOS[k]?opGreat(k)?'evo great':'evo':'')+(known(k)?' on':known(L.up[k])||L.up[k]===foot?' near':'')+(glow.has(k)?' fresh':'')+(tree.pin===k?' pinned':''),known(k)?treeIcon(k):'',known(k)?treeName(k):t('Not found yet','Chưa khám phá')).style.setProperty('--i',glow.has(k)?lit0++:0);
+  map.wire=wire;view.replaceChildren(map);treeSky(sky,view.clientWidth+24,high,base,color);
+ }
+ function drawRuns(){
+  const box=document.createElement('div');box.className='tree-runs';
+  box.innerHTML=tree.runs.map((r,i)=>'<button data-run="'+i+'"><b>'+t('WAVE ','ĐỢT ')+r.w+'</b>'+r.a.map(w=>'<canvas width="32" height="20" data-arm="'+w+'"></canvas>').join('')+'<span>'+MAPS[r.m].name.toUpperCase()+'<small>'+[date(r),clock(r.t),r.e.length?r.e.length+' combo':''].filter(Boolean).join(' · ')+'</small></span></button>').join('')||'<p>'+t('No run written down yet','Chưa có ván nào')+'</p>';
+  box.querySelectorAll('[data-arm]').forEach(c=>drawCenteredWeapon(c.getContext('2d'),c.dataset.arm,16,10,0));
+  view.replaceChildren(box);treeSky(sky,view.clientWidth+24,view.clientHeight,view.clientHeight-10,'#a9c4d8');
+ }
+ const reach=(k,smooth)=>{const a=at[k];if(a)view.scrollTo({left:a.x-view.clientWidth/2,top:a.y-view.clientHeight/2-15,behavior:smooth?'smooth':'auto'})};
+ // The way from the foot up to what is picked, and the thread to its other half when that grows on the same branch.
+ function select(k){
+  pick=k;view.querySelector('.pick')?.classList.remove('pick');
+  if(root==='runs'){info.innerHTML=runInfo(k);view.querySelector('[data-run="'+k+'"]')?.classList.add('pick')}
+  else{
+   view.querySelector('[data-k="'+k+'"]')?.classList.add('pick');
+   const map=view.firstChild,path=[];
+   for(let c=k;at[c]&&L.up[c];c=L.up[c])path.push(map.wire(c,L.up[c]));
+   wires.setAttribute('d',path.join(''));wires.classList.toggle('off',k[0]!=='@'&&!known(k));
+   for(const b of view.querySelectorAll('.half'))b.classList.remove('half');
+   if(OP_EVOS[k]&&known(k))for(const c of opEvoParts(k))view.querySelector('[data-k="'+c+'"]')?.classList.add('half');
+   info.innerHTML=k[0]==='@'?rootInfo(k.slice(1)):nodeInfo(k);seen(k);
+  }
+  info.scrollTop=0;
+  const won=info.querySelector('.tree-prize');
+  if(won){won.firstChild.replaceWith(prizeCanvas(prize.prize,false));won.onclick=()=>{AudioEngine.play('ui_click');treeRoom.disconnect();Career.armory(Career.key(prize.prize))}}
+  const again=info.querySelector('#tree-again'),pin=info.querySelector('#tree-pin');
+  if(again)again.onclick=()=>{const r=tree.runs[k];AudioEngine.init();treeRoom.disconnect();d.close();State.endlessMap=r.m;startSurvival();armSurvival(...r.a)};
+  if(pin)pin.onclick=()=>{tree.pin=tree.pin===k?'':k;saveTree(tree);AudioEngine.play('ui_click');
+   for(const b of view.querySelectorAll('.pinned'))b.classList.remove('pinned');
+   if(tree.pin)view.querySelector('[data-k="'+k+'"]')?.classList.add('pinned');
+   select(k);info.querySelector('#tree-pin').focus({preventScroll:true})};
+ }
+ function show(r,k,smooth){
+  const same=r===root&&view.firstChild;root=treeRoot=r;tabsSync();
+  if(r!=='runs'){if(!same)drawTree();select(k||'@'+r);reach(k||'@'+r,smooth&&same)}
+  else{drawRuns();select(-1);view.scrollTo(0,0)}
+  tabs.querySelector('.active').scrollIntoView({block:'nearest',inline:'nearest'});
+ }
+ tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;AudioEngine.play('ui_click');show(b.dataset.root,L.kids['@'+b.dataset.root]?.find(k=>tree.fresh.includes(k)))};
+ info.onclick=e=>{const k=e.target.closest('[data-go]')?.dataset.go;if(!k)return;AudioEngine.play('ui_click');show(L.root[k],k,true);if(document.body.matches('.key-nav,.pad-nav'))view.querySelector('.pick')?.focus({preventScroll:true})};
+ const choose=(e,quiet)=>{const b=e.target.closest('[data-k],[data-run]');if(!b)return;if(!quiet)AudioEngine.play('ui_click');select(b.dataset.k??+b.dataset.run)};
+ let drag=null;
+ view.onclick=e=>{if(drag?.far){drag=null;return}choose(e)};
+ view.onfocusin=null;view.addEventListener('focusin',e=>{if(!document.body.matches('.key-nav,.pad-nav'))return;choose(e,true);if(root==='runs')e.target.scrollIntoView({block:'nearest'});else reach(pick)});
+ // A mouse drags the tree and its wheel goes sideways. A finger has the browser's own scrolling.
+ view.onpointerdown=e=>{drag=e.pointerType==='mouse'&&e.button===0&&root!=='runs'?{x:e.clientX,y:e.clientY,l:view.scrollLeft,t:view.scrollTop,z:view.currentCSSZoom||1,far:false}:null};
+ view.onpointermove=e=>{if(!drag||!(e.buttons&1))return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.far&&Math.hypot(dx,dy)<6)return;drag.far=true;view.scrollLeft=drag.l-dx/drag.z;view.scrollTop=drag.t-dy/drag.z};
+ // The night behind it moves a tenth as far.
+ view.onscroll=()=>{const room=view.scrollWidth-view.clientWidth;sky.style.transform=room>0?'translateX('+Math.round(12-24*view.scrollLeft/room)+'px)':''};
+ view.onwheel=e=>{if(root==='runs'||e.deltaX||e.shiftKey||view.scrollHeight>view.clientHeight+1)return;view.scrollLeft+=e.deltaY;e.preventDefault()};
+ // Turning the phone changes the room there is.
+ let size='';treeRoom?.disconnect();treeRoom=new ResizeObserver(()=>{if(!view.isConnected||!d.open)return treeRoom.disconnect();const now=view.clientWidth+'x'+view.clientHeight;if(now===size)return;size=now;if(root!=='runs'&&view.firstChild&&view.clientWidth){drawTree();select(pick);reach(pick)}});
+ d.querySelector('#op-close').onclick=()=>{AudioEngine.play('ui_back');treeRoom.disconnect();if(over)d.close();else funPanel('endless')};
+ if(!d.open)d.showModal();
+ show(root,focus&&focus[0]!=='@'?focus:'');size=view.clientWidth+'x'+view.clientHeight;treeRoom.observe(view);
+ d.querySelector('#op-close').focus({preventScroll:true});
+}
+let treeRoom=null;
 function funPanel(mode = 'endless', pick = -1) {
   if (TouchPad.on) mode = 'endless'; // Showdown is won by flicking a mouse; a thumb cannot aim that fine
   const d = document.getElementById('op-dialog'), t = opText, vi = I18N.lang === 'vi' ? 1 : 0;
@@ -55417,14 +55755,14 @@ function funPanel(mode = 'endless', pick = -1) {
   d.oncancel=null;
   d.classList.add('ops', 'fun');
   const kbd = (...acts) => acts.map(a => '<kbd>' + hintKey(a) + '</kbd>').join('');
-  const best = getEndlessBest(), plan = dailyPlan(), today = dailyBest();
+  const best = getEndlessBest(), plan = dailyPlan(), today = dailyBest(), tree = mode === 'endless' && endlessTree();
   // One press and the run is on: nothing to choose, and a wave to beat today.
   const daily = '<button class="fun-daily" id="op-daily"><canvas id="fun-art" aria-hidden="true"></canvas><small>' + t("TODAY'S RUN", 'VÁN HÔM NAY') + ' · ' + (today ? t('Best today: wave ', 'Tốt nhất hôm nay: đợt ') + today : t('not played yet', 'chưa chơi')) + '</small><b>' + MAPS[plan.map].name.toUpperCase() + '</b><small>' + dailyArms(plan) + '</small></button>';
   let row, about, keys, go;
   if (mode === 'endless') {
     const at = ENDLESS_MAPS.includes(State.endlessMap) ? State.endlessMap : 'warehouse';
     row = ENDLESS_MAPS.map(id => '<button data-pick="' + id + '" aria-pressed="' + (id === at) + '" class="' + (id === at ? 'active' : '') + '"><img src="' + OP_THUMBS[id] + '" alt=""><b>' + MAPS[id].name.toUpperCase() + '</b></button>').join('');
-    about = opDef(OP_ENDLESS)[vi ? 3 : 2]; keys = ''; go = t('SOLO', 'CHƠI ĐƠN');
+    about = tree.pin ? '<span class="west-gold">' + t('Pinned combo: ', 'Combo đang ghim: ') + '</span>' + opEvoName(tree.pin) : opDef(OP_ENDLESS)[vi ? 3 : 2]; if (tree.roll) about += ' <span class="west-gold">' + t('· +1 reroll ready', '· Sẵn +1 lượt đổi thẻ') + '</span>'; keys = ''; go = t('SOLO', 'CHƠI ĐƠN');
   } else {
     const foes = WEST_FOES, won = westSave.won, n = pick >= 0 ? pick : Math.min(won, foes.length - 1), f = foes[n];
     pick = n;
@@ -55438,7 +55776,7 @@ function funPanel(mode = 'endless', pick = -1) {
   }
   d.innerHTML = '<div class="op-head"><b>RAVOX / ' + (mode === 'west' ? t('SHOWDOWN', 'ĐỌ SÚNG') : 'SURVIVAL') + '</b>' + (mode === 'west' && westSave.best ? '<span class="op-total">' + t('FASTEST DRAW ', 'RÚT NHANH NHẤT ') + westSecs(westSave.best) + '</span>' : mode === 'endless' && best ? '<span class="op-total">' + t('BEST WAVE ', 'KỶ LỤC ĐỢT ') + best + '</span>' : '') + '<button class="btn" id="op-close">' + t('BACK', 'QUAY LẠI') + '</button></div>' +
     '<section>' + (mode==='west'?westBoard():daily) + '<div class="op-list fun-picks ' + (mode === 'endless' ? 'maps' : 'foes') + '">' + row + '</div>' + '<p class="fun-about">' + about + '</p>' + (keys && '<details><summary>'+t('Controls','Cách rút súng và nạp đạn')+'</summary><ul class="fun-keys">' + keys + '</ul></details>') + '</section>' +
-    '<div class="op-foot"><button class="btn primary" id="op-solo">' + go + '</button>' + (mode === 'west' ? '<button class="btn" id="op-train">' + t('TRAINING', 'TẬP') + '</button>' : '<button class="btn" id="op-book">' + 'COMBO ' + endlessBook().evos.length + '/' + Object.keys(OP_EVOS).length + '</button>') + '<button class="btn" id="op-host">' + t('HOST ROOM', 'TẠO PHÒNG') + '</button><button class="btn" id="op-join">' + t('JOIN ROOM', 'VÀO PHÒNG') + '</button></div>';
+    '<div class="op-foot"><button class="btn primary" id="op-solo">' + go + '</button>' + (mode === 'west' ? '<button class="btn" id="op-train">' + t('TRAINING', 'TẬP') + '</button>' : '<button class="btn' + (tree.fresh.length ? ' fresh' : '') + '" id="op-book">' + t('TREE ', 'CÂY KHÁM PHÁ ') + treeTally(tree).join('/') + '</button>') + '<button class="btn" id="op-host">' + t('HOST ROOM', 'TẠO PHÒNG') + '</button><button class="btn" id="op-join">' + t('JOIN ROOM', 'VÀO PHÒNG') + '</button></div>';
   endlessArtSize.disconnect();
   if (mode === 'endless') endlessArtSize.observe(d.querySelector('#fun-art'));
   d.querySelectorAll('canvas[data-foe]').forEach(c => drawSkinPreview(c, +c.dataset.foe));
@@ -55466,7 +55804,7 @@ function funPanel(mode = 'endless', pick = -1) {
     showMultiplayer(); document.getElementById('btn-host').click();
   });
   on('join', () => showMultiplayer(true));
-  if (mode === 'endless') d.querySelector('#op-book').onclick = endlessPage;
+  if (mode === 'endless') d.querySelector('#op-book').onclick = () => { AudioEngine.play('ui_click'); endlessPage(); };
   d.querySelector('#op-close').onclick = () => d.close();
   closeOnBackdrop(d);
   if (!d.open) d.showModal();
@@ -55482,7 +55820,7 @@ if(!IS_HEADLESS_SERVER){
  opHome();
 }
 
-if (!IS_HEADLESS_SERVER) { I18N.applyDOM(); Career.stars(endlessStars(endlessBook()), false); Career.syncMenu(); }
+if (!IS_HEADLESS_SERVER) { I18N.applyDOM(); Career.stars(endlessStars(endlessBook()), false); Career.stars(treeTally(endlessTree())[0], false, 'tree'); Career.syncMenu(); }
 const serverDetection = IS_HEADLESS_SERVER ? null : Net.detectServer();
 if(!IS_HEADLESS_SERVER){
   // Keep the ticket inside this tab. Normal visits and shared links cannot claim a seat.
@@ -55770,7 +56108,7 @@ function syncHiddenClock() {
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { Input.clear(); pauseLocalMatch(); }
+  if (document.hidden) { Input.clear(); pauseLocalMatch(); treeKeep(); }
   else lastTime = performance.now();
   syncHiddenClock();
   resetVfxClock();
