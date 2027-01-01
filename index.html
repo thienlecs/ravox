@@ -22023,7 +22023,10 @@ function endlessGun(wave,i){
  for(const [from,guns] of ENDLESS_GUNS)if(wave>=from)pool=guns;
  return pool[i%pool.length];
 }
-const OP_HP_SLOW=25; // Endless health grows 5% a wave after this one, bosses included: about as fast as a build still grows
+// After wave 25, enemy HP compounds at 3%. Damage adds 1% of the wave-25 hit per wave, up to +25%.
+const OP_LATE_WAVE=25;
+const opLateHp=wave=>1.03**Math.max(0,wave-OP_LATE_WAVE);
+const opLateHit=wave=>1+.01*Math.min(25,Math.max(0,wave-OP_LATE_WAVE));
 // Floors with a way to a living player, by nav node. out: the floors a player can get to.
 function opWays(out=false){
  const g=activeNav,seen=new Set(),q=[],open=e=>e.type!=='ladder'||!LADDERS[e.ladderIdx]?._fallen;
@@ -22068,9 +22071,8 @@ function opEnemy(kind='guard',wing=null){
  // A second guard follows from the same entrance unless a player rushed it.
  if(wing&&!State.players.some(q=>q.alive&&Math.hypot(q.x-wing.x,q.y-wing.y)<(q.isBot?20:155)))sp=wing;
  p.x=p.rx=p.prevX=sp.x;p.y=p.ry=p.prevY=sp.y;p.dir=sp.dir;p.aim=p.dir<0?Math.PI:0;
- // Health compounds 7% a wave on top of the flat step, to keep up with a build that multiplies. Past OP_HP_SLOW it is 5% a wave and nothing else.
- const grown=Math.min(r.wave,OP_HP_SLOW)-1;
- p.hp=Math.round((cmd?(120+grown*10)*(1+r.count)/2:(36+grown*2.5)*(rush?.7:1))*1.5*1.07**grown*1.05**Math.max(0,r.wave-OP_HP_SLOW));p.opMaxHp=p.hp;p.armor=0;p.iFrames=.65;
+ const grown=Math.min(r.wave,OP_LATE_WAVE)-1;
+ p.hp=Math.round((cmd?(120+grown*10)*(1+r.count)/2:(36+grown*2.5)*(rush?.7:1))*1.5*1.07**grown*opLateHp(r.wave));p.opMaxHp=p.hp;p.armor=0;p.iFrames=.65;
  p.commander=cmd;
  opEquip(p,[gun,rush&&r.wave>=8&&i%3===0?'katana':'fists',null]);
  State.players.push(p);BotAI.reset(p,i);
@@ -22865,12 +22867,16 @@ function opStomp(p){
 }
 // Host only: every upgrade that changes a blow.
 function opUpDamage(target,amount,by,wpn,head,blast,impact={},bullet=null){
+ const src=opWho(by);
+ // A projectile can outlive its owner. Survival assigns op_ IDs to guards, commanders and bosses.
+ const enemy=src?src.isBot:typeof by==='string'&&by.startsWith('op_');
+ if(!target.isBot&&enemy)amount*=opLateHit(opRun.wave);
  // Loose gear is neither a shot nor a melee attack. Don't proc stun or hand-throw upgrades.
  if(wpn.startsWith('BLASTED '))return amount*opPlate(target);
  // What a parry lets through is no hit: it wakes no card, spends no shield and breaks no calm.
  if(impact.chip)return amount*opPlate(target);
  target.opExec=false; // a boss that outlived his execution must not count as executed later
- const src=State.players.find(p=>p.id===by),thrown=wpn.startsWith('THROWN');
+ const thrown=wpn.startsWith('THROWN');
  if(OP_FLAT.test(wpn))return amount*opPlate(target)*(target.isBot?opGrow()*(wpn!=='DRONE'&&opUp(src,'amp')?1+opAt(opUp(src,'amp'),[.3,.5,.75]):1):1); // the card states their numbers
  const type=blast||thrown?'':WEAPONS[causeWeapon(wpn)]?.type;
  if(wpn==='WALL SLAM'&&target.isBot&&src&&opUp(src,'slam')){opUfx('slam',target.x+(target.wallSlamDir||1)*9,target.y-14,{d:target.wallSlamDir||1});return opArmDef(src,'shotgun').slam*opGrow()}
@@ -26715,7 +26721,7 @@ function opMeetBoss(){
   r.bag.splice(r.bag.indexOf(pick),1);
   looks[pick.length>1?'unshift':'push'](...pick); // the Twins' joint moves read rows 0 and 1
  }
- r.met=r.wave;r.boss=opBossRows(looks,1.11**(Math.min(r.wave,OP_HP_SLOW)-6)*1.05**Math.max(0,r.wave-OP_HP_SLOW),OP_WILD_HP);
+ r.met=r.wave;r.boss=opBossRows(looks,1.11**(Math.min(r.wave,OP_LATE_WAVE)-6)*opLateHp(r.wave),OP_WILD_HP);
  for(const p of State.players)if(!p.isBot&&p.alive)opRecover(p);
  Object.assign(r,{things:[],focus:null,moves:r.moves||0,saveTwin:null,pairLast:'',link:0,tug:0,rescue:0,send:0});
 }
