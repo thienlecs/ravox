@@ -1,0 +1,16 @@
+{
+  "name": "ravox",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test bench/online/server.test.cjs",
+    "probe": "node server/probe.cjs"
+  },
+  "dependencies": {
+    "@roamhq/wrtc": "0.10.0",
+    "ws": "8.23.4"
+  }
+}

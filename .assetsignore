@@ -5,3 +5,11 @@ worker.js
 wrangler.jsonc
 .assetsignore
 .nojekyll
+.gitignore
+server.js
+server/
+bench/
+package.json
+package-lock.json
+RAVOX-Host.cmd
+README.md

@@ -1514,7 +1514,7 @@ body:has(#hud-settings-menu.open) #near-hint.warmup {display:none}
       <div class="divider" id="menu-divider">OR JOIN A FRIEND'S ROOM ONLINE</div>
 
       <div class="btn-row" id="join-row" style="margin-top:0">
-        <input id="inp-code" type="text" maxlength="6" placeholder="CODE (e.g. K7M2)" style="text-transform:uppercase;letter-spacing:1.5px;flex:1.4">
+        <input id="inp-code" type="text" maxlength="6" placeholder="CODE (e.g. K7M2)" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go" style="text-transform:uppercase;letter-spacing:1.5px;flex:1.4">
         <button class="btn secondary" id="btn-join" style="flex:0.9">JOIN ROOM</button>
       </div>
 
@@ -1891,7 +1891,7 @@ const I18N_DICT = {
     btnLocalCustomTitle: 'Offline 1v1 / FFA / 2v2 against bots',
     btnTutorial: 'TUTORIAL',
     menuDivider: "OR JOIN A FRIEND'S ROOM ONLINE",
-    codePlaceholder: 'CODE (e.g. K7M2)',
+    codePlaceholder: 'CODE (e.g. {example})',
     btnJoin: 'JOIN ROOM',
     lblMenuSkin: 'Fighter Skin',
     lblLobbySkin: 'Your Skin',
@@ -2037,7 +2037,7 @@ const I18N_DICT = {
     stLeftRoom: '{name} left the room.',
     stSkinTaken: 'Someone is already wearing that. Pick another.',
     stWebRtcErr: 'Connection problem ({err}). Try again.',
-    stEnterCode: 'Enter the 4-character room code.',
+    stEnterCode: 'Enter {length} letters or digits.',
     stPrepJoin: 'Looking for room {code}...',
     stSignalingOk: 'Reaching room {code}...',
     stTipNoTurn: ' Check your internet connection.',
@@ -2106,7 +2106,7 @@ const I18N_DICT = {
     btnLocalCustomTitle: 'Chơi 1v1 / FFA / 2v2 với bot, không cần mạng',
     btnTutorial: 'HƯỚNG DẪN',
     menuDivider: 'HOẶC VÀO PHÒNG CỦA BẠN BÈ',
-    codePlaceholder: 'MÃ PHÒNG (VD: K7M2)',
+    codePlaceholder: 'MÃ PHÒNG (VD: {example})',
     btnJoin: 'VÀO PHÒNG',
     lblMenuSkin: 'Trang phục',
     lblLobbySkin: 'Trang phục của bạn',
@@ -2253,7 +2253,7 @@ const I18N_DICT = {
     stLeftRoom: '{name} đã rời phòng.',
     stSkinTaken: 'Có người mặc bộ đó rồi. Chọn bộ khác.',
     stWebRtcErr: 'Lỗi kết nối ({err}). Hãy thử lại.',
-    stEnterCode: 'Nhập mã phòng gồm 4 ký tự.',
+    stEnterCode: 'Nhập mã phòng gồm {length} chữ cái hoặc chữ số.',
     stPrepJoin: 'Đang tìm phòng {code}...',
     stSignalingOk: 'Đang gọi tới phòng {code}...',
     stTipNoTurn: ' Kiểm tra lại mạng.',
@@ -2447,8 +2447,6 @@ const I18N = {
     });
     setTxt('btn-title-mp-back', 'titleMpBack');
     setTxt('menu-divider', 'menuDivider');
-    const elCode = document.getElementById('inp-code');
-    if (elCode) elCode.placeholder = this.t('codePlaceholder');
     setTxt('btn-join', 'btnJoin');
     setTxt('lbl-menu-skin', 'lblMenuSkin');
 
@@ -50946,12 +50944,12 @@ async function connectGameChannel(conn,offer) {
     dc.binaryType='arraybuffer';
     let seen=performance.now();
     const check=()=>{
-      if(performance.now()-seen>(conn.fast?2200:7000))return stop();
+      if(performance.now()-seen>(conn.fast?(Net.lan?850:2200):7000))return stop();
       if(dc.readyState==='open'){
         try {dc.send(JSON.stringify({m:'rtc_ping',ts:performance.now()}))} catch {stop()}
       }
     };
-    timer=setInterval(check,500);
+    timer=setInterval(check,Net.lan?250:500);
     dc.onopen=check;
     dc.onclose=dc.onerror=stop;
     dc.onmessage=e=>{
@@ -51084,6 +51082,7 @@ const Net = {
   serverUrl: '',    // Auto-detected ws(s)://.../ws when served by server.js or ?srv=
   serverHostLabel: '',
   availableServer: '',
+  lan: false, // Only the local server started with --lan opts in.
   peer: null,
   conns: new Map(), // Host: peerId -> DataConnection
   peerInputs: new Map(), // Host: peerId -> zero-GC decoded input & edge-counter queue
@@ -51179,7 +51178,9 @@ const Net = {
       return;
     }
     if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
-    if (document.querySelector('meta[name="ravox-server"][content="ws"]')) {
+    const marker = document.querySelector('meta[name="ravox-server"][content="ws"]');
+    if (marker) {
+      this.lan = marker.dataset.lan === '1';
       this.serverHostLabel=location.host;
       select((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
       return;
@@ -51191,6 +51192,7 @@ const Net = {
       if (!res.ok) return;
       const data = await res.json();
       if (data && data.ok && data.engine === 'ravox-ws') {
+        this.lan = data.lan === true;
         const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
         this.serverUrl = `${proto}//${location.host}/ws`;
         this.serverHostLabel = location.host;
@@ -51668,16 +51670,18 @@ const Net = {
     this._sentPast = [mask, aim, edges, past[0], past[1], past[2]];
   },
 
-  onSnapshotClock(snapT, reset) {
+  onSnapshotClock(snapT, reset, missed = 0) {
     const nowMs = performance.now();
     const isWs = this.transport === 'ws' && !this.hostConn?.fast;
+    const lan = this.lan && this.transport === 'ws';
     if (reset || !this._clockInit || Math.abs(snapT - this.latestSnapT) > 2000) {
       this._clockInit = true;
       this.latestSnapT = snapT;
-      this.jitterMs = isWs ? 4 : 8;
-      this.snapGapMs = 33;
-      this.snapRate = 30;
-      this.interpDelayMs = isWs ? 36 : 44;
+      this._lanGuardUntil = 0;
+      this.jitterMs = lan ? 3 : isWs ? 4 : 8;
+      this.snapGapMs = lan ? 1000/60 : 33;
+      this.snapRate = lan ? 60 : 30;
+      this.interpDelayMs = lan ? 25 : isWs ? 36 : 44;
       this.renderClockMs = snapT - this.interpDelayMs;
       this._lastArriveMs = nowMs;
       this._clockDriftMs = 0;
@@ -51692,11 +51696,18 @@ const Net = {
     if (snapDt >= 12 && Feel.hitStopTimer <= 0 && Feel.slowMoTimer <= 0) {
       const jitterSample = Math.abs(arrivalDt - snapDt);
       if (jitterSample < 250) this.jitterMs += (jitterSample - this.jitterMs) * 0.15;
-      this.snapGapMs += (Math.min(80, snapDt) - this.snapGapMs) * 0.1;
+      const period = lan ? snapDt / (missed + 1) : snapDt;
+      this.snapGapMs += (Math.min(80, period) - this.snapGapMs) * 0.1;
+      if (lan && jitterSample > 18) this._lanGuardUntil = nowMs + 500;
     }
     const gap = this.snapGapMs;
-    // Settle near 22 ms on a clean 60 Hz path. Grow quickly on jitter, shrink slowly.
-    const goal = Math.min(100, gap + (isWs ? 5 : 7) + Math.max(0, this.jitterMs - 1) * 1.8);
+    // Keep one snapshot plus a small margin on stable LAN. A missed sequence
+    // can have perfectly even arrival timing, so protect against loss separately.
+    if (lan && missed) this._lanGuardUntil = nowMs + 500;
+    let margin = isWs ? 5 : 7;
+    if (lan && nowMs < this._lanGuardUntil) margin = Math.max(margin, gap);
+    else if (lan && this.pingMs < 40) margin = Math.min(margin, 2 + Math.max(0, this.jitterMs - 3));
+    const goal = Math.min(100, gap + margin + Math.max(0, this.jitterMs - 1) * 1.8);
     this.interpDelayMs += (goal - this.interpDelayMs) * (goal > this.interpDelayMs ? 0.5 : 0.08);
     const targetClock = snapT - this.interpDelayMs;
     const drift = targetClock - this.renderClockMs;
@@ -51983,7 +51994,11 @@ const Net = {
 
   async joinRoom(code, playerName) {
     const clean = code.trim().toUpperCase();
-    if (clean.length < 3) { setMenuStatusKey('stEnterCode', null, true); return; }
+    const lan = this.lan && !!this.serverUrl;
+    if (lan ? !/^[A-Z0-9]{3}$/.test(clean) : clean.length < 3) {
+      setMenuStatusKey('stEnterCode', {length:lan?3:4}, true);
+      return;
+    }
     if (this.serverUrl) {
       this.connectServerRoom('join', clean, playerName);
       return;
@@ -53100,14 +53115,15 @@ function applySnapshot(s) {
   s.mp = mapIdOf(s.mp);
   const roundChanged = s.rn !== State.roundNum || (s.mp && s.mp !== State.mapId);
   if (!roundChanged && s.sq && s.sq <= Net.lastSnapSeq) return; // Discard out-of-order / duplicate UDP packets
+  const missed = s.sq && Net.lastSnapSeq ? Math.max(0,s.sq-Net.lastSnapSeq-1) : 0;
   if (s.sq) {
-    if (Net.lastSnapSeq) Net.missed += Math.max(0,s.sq-Net.lastSnapSeq-1);
+    Net.missed += missed;
     Net.received++;
     Net.lastSnapSeq = s.sq;
   }
 
   const snapT = typeof s.t === 'number' ? s.t : Math.round(simClock * 1000);
-  Net.onSnapshotClock(snapT, roundChanged);
+  Net.onSnapshotClock(snapT, roundChanged, missed);
 
   State.mode = s.md;
   const mapSwitched = !!(s.mp && s.mp !== State.mapId);
@@ -54952,7 +54968,10 @@ function syncServerBanner() {
   const logo = document.getElementById('menu-logo');
   const active = !!Net.serverUrl;
   if (pill) pill.classList.toggle('show', !!Net.availableServer);
-  if (txt) txt.textContent = active ? I18N.t('srvBanner') + ' · ' + Net.serverHostLabel : 'P2P · WebRTC';
+  const lan = active && Net.lan;
+  inpCode.maxLength = lan ? 3 : 6;
+  inpCode.placeholder = I18N.t('codePlaceholder', {example:lan?'K7M':'K7M2'});
+  if (txt) txt.textContent = active ? (lan?'LAN':I18N.t('srvBanner')) + ' · ' + Net.serverHostLabel : 'P2P · WebRTC';
   const toggle = document.getElementById('srv-toggle');
   if (toggle) toggle.textContent = active ? opText('USE P2P','DÙNG P2P') : opText('USE SERVER','DÙNG MÁY CHỦ');
   if (btnHost) btnHost.textContent = I18N.t(active ? 'btnHostServer' : 'btnHost');
@@ -56402,7 +56421,7 @@ volSlider.addEventListener('input', e => {
 
 // Deep links bypass the title panel. Joining still requires a player action.
 const urlRoom = new URLSearchParams(location.search).get('room');
-if (!IS_HEADLESS_SERVER && urlRoom && /^[a-z0-9]{3,6}$/i.test(urlRoom)) {
+if (!IS_HEADLESS_SERVER && urlRoom && /^[a-z0-9]{3,6}$/i.test(urlRoom) && urlRoom.length<=inpCode.maxLength) {
   inpCode.value = urlRoom.toUpperCase();
   setMenuStatusKey('stInviteLoaded', { code: urlRoom.toUpperCase() });
   showMultiplayer(true);
@@ -56818,6 +56837,9 @@ function runFrame(now) {
           const sInp = me.finish ? finishInput(me,rawInput) : inWest() ? {...westHands(me,rawInput,FIXED_DT)} : rawInput;
           Input.consumeLocalEdges();
           const seq = ++Input.seq;
+          // Let the LAN server receive this tick before local audio and effects run.
+          const sendEarly = Net.lan && Net.transport === 'ws';
+          if (sendEarly) Net.queueClientInputSend(inWest() ? rawInput : sInp, seq);
           const attackStride = tickAttackPace(me, FIXED_DT);
           Net.recordPredictedInput(seq, sInp, me.downTapTimer, attackStride);
           stepClientPredict(me, sInp, FIXED_DT, true, attackStride);
@@ -56877,7 +56899,7 @@ function runFrame(now) {
             me.deflectCd = KATANA_DEFLECT_WHIFF_CD;
           }
           me._prevDeflectT = me.deflectTimer || 0;
-          Net.queueClientInputSend(inWest() ? rawInput : sInp, seq);
+          if (!sendEarly) Net.queueClientInputSend(inWest() ? rawInput : sInp, seq);
         }
         accumulator -= FIXED_DT;
         cSteps++;
