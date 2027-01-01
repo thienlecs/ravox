@@ -65,7 +65,18 @@ canvas#game.playing-cursor {cursor:none}
 .touch #btn-hud-full {grid-column:1/-1}
 .touch #touch-settings {display:flex;flex-direction:column}
 .touch :is(.hs-option,.hs-vol) {min-height:26px}
-.touch #touch-settings button {width:100%;margin-top:4px}
+.touch #touch-settings button {width:100%;margin-top:4px;min-height:29px}
+#touch-settings .aim-modes {display:grid;grid-template-columns:repeat(2,1fr);gap:3px;margin-top:3px}
+#touch-settings .aim-modes button {padding:4px 1px;line-height:1.05}
+#touch-settings .aim-modes [aria-pressed=true] {color:var(--ink);background:var(--gold)}
+#touch-settings .aim-note {line-height:1.22;margin:6px 0;color:var(--bright)}
+#touch-settings input[type=range] {height:25px;touch-action:pan-y}
+#touch-settings input[type=range]::-webkit-slider-thumb {width:10px;height:16px;background:var(--gold)}
+#touch-settings input[type=range]::-moz-range-thumb {width:10px;height:16px;background:var(--gold)}
+#touch-settings input[type=checkbox] {width:12px;height:12px}
+#touch-settings .hs-vol output {flex-basis:34px}
+#touch-settings .hs-option {line-height:1.1}
+#touch-settings .pad-layout {margin-top:5px;padding-top:5px;border-top:1px solid var(--line)}
 .touch .my-status {pointer-events:auto}
 .touch #hud-wpn-name {padding-left:3px}
 .touch :is(#quick-hint,#action-hint,#spectate-hint) {max-width:min(94%,330px)}
@@ -1305,9 +1316,28 @@ body:has(#hud-settings-menu.open) #near-hint.warmup {display:none}
     <div id="moves-list"></div>
   </details>
   <details id="touch-settings">
-    <summary data-en="Touch controls" data-vi="Điều khiển cảm ứng">Touch controls</summary>
+    <summary id="pad-mode-title" data-en="Touch controls" data-vi="Điều khiển cảm ứng">Touch controls</summary>
+    <div class="aim-modes" role="group" aria-labelledby="pad-mode-title">
+      <button type="button" data-mode="classic" data-en="Classic" data-vi="Cơ bản">Classic</button>
+      <button type="button" data-mode="stick" data-en="360°" data-vi="Kéo 360°">360°</button>
+      <button type="button" data-mode="pad" data-en="Trackpad" data-vi="Bàn rê">Trackpad</button>
+      <button type="button" data-mode="direct" data-en="Direct aim" data-vi="Trỏ trực tiếp">Direct aim</button>
+    </div>
+    <p class="aim-note" data-note="classic" data-en="Drag fire to aim and shoot. Release to fire the Sniper or Launcher." data-vi="Kéo nút bắn để vừa ngắm vừa bắn. Với Sniper và Launcher, thả tay để bắn."></p>
+    <p class="aim-note" data-note="stick" data-en="Drag on empty space on the right to point the gun. Lift to keep your aim. Press fire to shoot." data-vi="Kéo ở chỗ trống bên phải để xoay súng. Nhấc tay vẫn giữ hướng. Nhấn nút bắn để khai hỏa."></p>
+    <p class="aim-note" data-note="pad" data-en="Swipe on the right to move the sight. Lift and swipe again for more reach. Drag fire to fine-tune." data-vi="Vuốt bên phải để di tâm. Nhấc tay rồi vuốt tiếp để ngắm xa hơn. Kéo nút bắn để chỉnh sát mục tiêu."></p>
+    <p class="aim-note" data-note="direct" data-en="Drag the sight with your index finger. Hold fire with another finger, or drag fire for fine adjustments." data-vi="Ngón trỏ kéo tâm trên bản đồ. Ngón khác giữ nút bắn, kéo nút để chỉnh thêm."></p>
+    <label class="hs-vol"><span data-en="Sight offset" data-vi="Lệch tâm">Sight offset</span><input id="pad-offset" type="range" min="-48" max="48" step="2"><output for="pad-offset"></output></label>
+    <div id="pad-track">
+      <label class="hs-vol"><span data-en="Aiming" data-vi="Khi ngắm">Aiming</span><input id="pad-lookGain" type="range" min="0.3" max="2" step="0.05"><output for="pad-lookGain"></output></label>
+      <label class="hs-vol"><span data-en="Firing" data-vi="Khi bắn">Firing</span><input id="pad-fireGain" type="range" min="0.2" max="2" step="0.05"><output for="pad-fireGain"></output></label>
+    </div>
+    <label class="hs-vol"><span data-en="Vertical" data-vi="Độ nhạy dọc">Vertical</span><input id="pad-pitch" type="range" min="0.4" max="1.6" step="0.05"><output for="pad-pitch"></output></label>
+    <label class="hs-vol"><span data-en="Dead zone" data-vi="Chống rung">Dead zone</span><input id="pad-dead" type="range" min="0" max="0.3" step="0.02"><output for="pad-dead"></output></label>
     <label class="hs-option"><input id="pad-help" type="checkbox"><span data-en="Aim help" data-vi="Hỗ trợ ngắm">Aim help</span></label>
-    <label class="hs-option"><input id="pad-auto" type="checkbox"><span data-en="Auto pick up and reload" data-vi="Tự nhặt đồ và nạp đạn">Auto pick up and reload</span></label>
+    <label class="hs-option"><input id="pad-extra" type="checkbox"><span data-en="Second fire button" data-vi="Nút bắn phụ bên trái">Second fire button</span></label>
+    <button type="button" id="pad-reset-aim" data-en="Reset aim only" data-vi="Đặt lại riêng phần ngắm">Reset aim only</button>
+    <label class="hs-option pad-layout"><input id="pad-auto" type="checkbox"><span data-en="Auto pick up and reload" data-vi="Tự nhặt đồ và nạp đạn">Auto pick up and reload</span></label>
     <label class="hs-option"><input id="pad-fixed" type="checkbox"><span data-en="Stick stays in place" data-vi="Cố định cần di chuyển">Stick stays in place</span></label>
     <label class="hs-vol"><span data-en="Button size" data-vi="Cỡ nút">Button size</span><input id="pad-size" type="range" min="0.8" max="1.3" step="0.05"><output for="pad-size"></output></label>
     <label class="hs-vol"><span data-en="Visibility" data-vi="Độ rõ nút">Visibility</span><input id="pad-ink" type="range" min="0.3" max="1" step="0.05"><output for="pad-ink"></output></label>
@@ -19917,10 +19947,10 @@ const Input = {
    Everything ends in Input's own keys, so the simulation, the network and the hints know nothing of touch.
    ============================================================================ */
 // Centre and radius in interface dots, counted from the bottom right corner.
-const PAD_AT = { attack:[52,52,34], spaceJump:[118,34,26], dodge:[112,96,24], swap:[50,116,20], slot3:[168,68,20], pickup:[98,150,21], drop:[22,150,18], alt:[170,24,20] };
+const PAD_AT = { extra:[46,140,22], attack:[52,52,34], spaceJump:[118,34,26], dodge:[112,96,24], swap:[50,116,20], slot3:[168,68,20], pickup:[98,150,21], drop:[22,150,18], alt:[170,24,20] };
 const PAD_MAIN = ['attack', 'spaceJump', 'dodge', 'swap', 'slot3', 'pickup', 'alt']; // drop comes only with the Boomerang Axe card
 const PAD_STICK = 30, PAD_DEAD = 9, PAD_REST = [62,62];
-const PAD_WORDS = { attack:['ATTACK','ĐÁNH'], spaceJump:['JUMP','NHẢY'], up:['UP','LÊN'], dodge:['DODGE','NÉ'], drop:['THROW','NÉM'],
+const PAD_WORDS = { extra:['FIRE','BẮN PHỤ'], attack:['ATTACK','ĐÁNH'], spaceJump:['JUMP','NHẢY'], up:['UP','LÊN'], dodge:['DODGE','NÉ'], drop:['THROW','NÉM'],
   alt:['SPECIAL','ĐÒN PHỤ'], pickup:['GRAB','NHẶT'], swap:['SWAP','ĐỔI'], slot1:['SWAP','ĐỔI'], slot2:['SWAP','ĐỔI'], slot3:['GRENADE','LỰU ĐẠN'],
   reload:['TAP THE AMMO','CHẠM Ô ĐẠN'], left:['LEFT','TRÁI'], right:['RIGHT','PHẢI'], down:['DOWN','XUỐNG'] };
 // One character is one dot.
@@ -19939,7 +19969,9 @@ const PAD_GLYPHS = {
 };
 // Picking a target: how far from the thumb's line they may stand, and how far the thumb must turn to pick again.
 const AIM_CONE = .26, LOCK_TURN = .3;
+const PAD_AIM = { mode:'stick', offset:24, lookGain:1, fireGain:.65, pitch:1, dead:.18, extra:false };
 const TouchPad = {
+  ...PAD_AIM, sight:null, aimFinger:null,
   on:false, edit:false, help:true, size:1, zoom:5 / 3 /* the one touch camera, not a setting */, ink:1, fixed:true, auto:true, at:{},
   fingers:new Map(), dirs:{}, hits:new Map(), w:0, h:0, dot:1, left:0, top:0,
   trigger:null, cast:null, foe:null, foes:[], last:null, hold:null, held:null, lock:null, lockA:0, lockF:null, lockAt:0, face:1, skill:-1, grabAt:0, from:0, lobDue:0, sunk:false, safe:null, back:'', backAt:0, swungAt:0, calmAt:0, ask:[], seen:'',
@@ -19948,9 +19980,15 @@ const TouchPad = {
     this.el = document.getElementById('pad'); this.cv = this.el.querySelector('canvas'); this.g = this.cv.getContext('2d');
     try {
       const s = JSON.parse(localStorage.getItem('sf_touch') || '{}') || {};
-this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto !== false;
+      this.mode = ['classic','stick','pad','direct'].includes(s.mode) ? s.mode : localStorage.getItem('sf_touch') ? 'classic' : 'stick';
+      this.extra = s.extra === true;
+      for (const key of ['lookGain','fireGain','pitch','dead','offset']) {
+        const range = document.getElementById('pad-' + key);
+        if (Number.isFinite(s[key])) { range.value = s[key]; this[key] = range.valueAsNumber; }
+      }
+      this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto !== false;
       this.size = Math.max(.8, Math.min(1.3, +s.size || 1)); this.ink = Math.max(.3, Math.min(1, +s.ink || 1));
-      for (const id of [...PAD_MAIN,'drop','stick']) if (Array.isArray(s.spots?.[id]) && s.spots[id].length===2 && s.spots[id].every(Number.isFinite)) this.at[id] = s.spots[id].slice();
+      for (const id of [...PAD_MAIN,'drop','stick','extra']) if (Array.isArray(s.spots?.[id]) && s.spots[id].length===2 && s.spots[id].every(Number.isFinite)) this.at[id] = s.spots[id].slice();
     } catch {}
     const go = (name, fn) => this.el.addEventListener(name, fn, { passive: false });
     go('touchstart', e => { if (e.target === this.cv || e.target === this.el) e.preventDefault(); }); // no imitation mouse, zoom or magnifier
@@ -19964,6 +20002,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     const cancel=()=>{
       if(this.edit)for(const pointerId of this.fingers.keys())this.up({pointerId,type:'pointercancel'});
       this.fingers.clear();
+      if (this.on && !this.edit) Input.clear();
     };
     window.addEventListener('blur',cancel);
     document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});
@@ -19973,18 +20012,34 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     document.getElementById('pad-done').onclick = () => this.editing(false);
     document.getElementById('pad-reset').onclick = () => { this.at = {}; this.thumbRoom(); this.redraw(); };
     document.getElementById('btn-pad-edit').onclick = () => this.editing(true);
+    const checks = ['help','fixed','auto','extra'], sliders = ['size','ink','pitch','lookGain','fireGain','dead','offset'];
+    const modes = document.querySelectorAll('#touch-settings [data-mode]');
     const el = id => document.getElementById('pad-' + id), show = () => {
-      for (const id of ['help', 'fixed', 'auto']) el(id).checked = this[id];
-      for (const id of ['size', 'ink']) { el(id).value = this[id]; el(id).nextElementSibling.value = Math.round(this[id] * 100) + '%'; }
+      for (const btn of modes) btn.setAttribute('aria-pressed', btn.dataset.mode === this.mode);
+      for (const note of document.querySelectorAll('#touch-settings [data-note]')) note.hidden = note.dataset.note !== this.mode;
+      const direct = this.mode === 'direct';
+      el('track').hidden = this.mode !== 'pad' && !direct;
+      el('lookGain').parentElement.hidden = direct;
+      el('offset').parentElement.hidden = !direct;
+      el('pitch').parentElement.hidden = this.mode === 'pad' || direct;
+      for (const id of checks) el(id).checked = this[id];
+      for (const id of sliders) {
+        el(id).value = this[id];
+        el(id).nextElementSibling.value = id === 'offset'
+          ? (this.offset > 0 ? '↓' : this.offset < 0 ? '↑' : '') + Math.abs(this.offset)
+          : Math.round(this[id] * 100) + '%';
+      }
       this.cv.style.opacity = this.ink;
     };
-    for (const id of ['help', 'fixed', 'auto']) el(id).onchange = () => { this[id] = el(id).checked; this.save(); };
-    for (const id of ['size', 'ink']) el(id).oninput = () => { this[id] = +el(id).value; show(); this.save(); };
-    el('default').onclick = () => { Object.assign(this, { help: true, size: 1, ink: 1, fixed: true, auto: true, at: {} }); show(); this.save(); };
+    for (const btn of modes) btn.onclick = () => { this.mode = btn.dataset.mode; show(); this.save(); };
+    for (const id of checks) el(id).onchange = () => { this[id] = el(id).checked; this.save(); };
+    for (const id of sliders) el(id).oninput = () => { this[id] = +el(id).value; show(); this.save(); };
+    el('reset-aim').onclick = () => { Object.assign(this, PAD_AIM, { extra:this.extra, help:true }); show(); this.save(); };
+    el('default').onclick = () => { Object.assign(this, PAD_AIM, { help: true, size: 1, ink: 1, fixed: true, auto: true, at: {} }); show(); this.save(); };
     show();
     this.set(matchMedia('(hover: none) and (pointer: coarse)').matches);
   },
-  save() { this.seen = ''; this.thumbRoom(); try { localStorage.setItem('sf_touch', JSON.stringify({ size: this.size, help: this.help, ink: this.ink, fixed: this.fixed, auto: this.auto, spots: this.at })); } catch {} },
+  save() { this.seen = ''; this.thumbRoom(); try { localStorage.setItem('sf_touch', JSON.stringify({ ...Object.fromEntries(Object.keys(PAD_AIM).map(k => [k,this[k]])), size: this.size, help: this.help, ink: this.ink, fixed: this.fixed, auto: this.auto, spots: this.at })); } catch {} },
   set(on) {
     if (on === this.on) return;
     this.fingers.clear();
@@ -20027,11 +20082,12 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     // Leave room for the topmost pickup button even with browser bars or a bottom inset.
     return Math.max(.65,Math.min(this.size,(this.h-2)/(PAD_AT.pickup[1]+PAD_AT.pickup[2]),(this.w-114)/190));
   },
+  layoutIds() { return this.extra ? ['stick',...PAD_MAIN,'drop','extra'] : ['stick',...PAD_MAIN,'drop']; },
   thumbRoom(){
     this.layout=null;
     // If a saved button would clip or collide after rotating, move only the buttons
     // that conflict. Do not overwrite their preferred positions on the larger screen.
-    const ids=['stick',...PAD_MAIN,'drop'],placed={};
+    const ids=this.layoutIds(),placed={};
     for(const id of ids){
       const [x,y,r]=this.spot(id);
       const others=Object.values(placed);
@@ -20062,7 +20118,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     }
     const [x, y] = this.at[id] || PAD_AT[id], k=this.buttonScale, r=Math.round(PAD_AT[id][2]*k);
     // A custom layout can be saved on a taller screen. Keep the saved coordinates intact.
-    return [Math.max(r+1,Math.min(this.w-r-1,Math.round(this.w-x*k))),
+    return [Math.max(r+1,Math.min(this.w-r-1,Math.round(id==='extra'?x*k:this.w-x*k))),
       Math.max(r+1,Math.min(this.h-r-1,Math.round(this.h-y*k))),r];
   },
   asks(keys) { this.ask = keys; },
@@ -20076,14 +20132,14 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
   // The button under a finger, or the closest one within `slack` dots of its rim.
   near(x, y, slack) {
     let best = '', gap = slack;
-    for (const id of this.edit ? ['stick',...PAD_MAIN,'drop'] : this.shown || []) {
+    for (const id of this.edit ? this.layoutIds() : this.shown || []) {
       const [bx, by, r] = this.spot(id), d = Math.hypot(x - bx, y - by) - r;
       if (d < gap) { gap = d; best = id; }
     }
     return best;
   },
   available(id){
-    if((id==='attack'||id==='slot3')&&this.trigger)return false;
+    if((id==='attack'||id==='extra'||id==='slot3')&&this.trigger)return false;
     for(const f of this.fingers.values())if(f.act===id)return false;
     return true;
   },
@@ -20091,13 +20147,31 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     if (e.target !== this.cv && e.target !== this.el) return;
     AudioEngine.init();
     const x = (e.clientX - this.left) / this.dot, y = (e.clientY - this.top) / this.dot;
-    const id = this.near(x, y, this.edit ? 4 : 12), f = { x, y, x0: x, y0: y, act: id };
+    const me = State.players.find(p => p.id === State.myId);
+    // The index finger can reach either side. Reserve the movement stick,
+    // or the lower left quadrant for players using a floating stick.
+    const direct = this.mode === 'direct' && !this.edit && this.canAim(me);
+    const [sx,sy] = this.spot('stick');
+    const field = direct && (this.fixed ? Math.hypot(x-sx,y-sy) > PAD_STICK*2.5
+      : x > this.w*.48 || y < this.h*.48 || !this.available('stick'));
+    const free = field || (!this.edit && x > this.w*.48 && this.mode !== 'classic' && this.canAim(me));
+    const id = this.near(x, y, this.edit ? 4 : free ? 4 : 12), f = { x, y, x0: x, y0: y, act: id };
     if(this.edit&&this.fingers.size||id&&!this.available(id))return;
     if (!id) {
       if(this.edit)return;
       // A thumb that lands just short may roll into a move without lifting.
-      if(x>this.w*.48){
-        if(y>this.h*.32)this.fingers.set(e.pointerId,f);
+      if(field || x>this.w*.48){
+        // A look gesture owns its pointer until release, even across action buttons.
+        if (free) {
+          if (this.aimFinger || this.trigger?.nade) return;
+          f.act = 'aim'; f.weapon = me.weapon;
+          if (direct) {
+            f.drag = true; f.trimX = f.trimY = 0;
+            if (this.trigger) { this.trigger.x0 = this.trigger.x; this.trigger.y0 = this.trigger.y; }
+          }
+          this.aimFinger = f;
+          this.fingers.set(e.pointerId,f);
+        } else if(y>this.h*.32)this.fingers.set(e.pointerId,f);
         return;
       }
       if(!this.available('stick'))return;
@@ -20120,21 +20194,25 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
       if(f.act==='stick')this.at.stick=[Math.min(this.w*.42,f.x),this.h-f.y].map(Math.round);
       else{
         const k=this.buttonScale,r = PAD_AT[f.act][2] * k, keep = (v, top) => Math.max(r+1, Math.min(top-r-1,v)) / k;
-        this.at[f.act] = [keep(this.w - f.x, this.w), keep(this.h - f.y, this.h)].map(Math.round);
+        this.at[f.act] = [keep(f.act==='extra' ? f.x : this.w - f.x, this.w), keep(this.h - f.y, this.h)].map(Math.round);
       }
       delete this.layout[f.act];
       this.redraw();
     } else if (f.act === 'stick') this.steer(f);
-    else if (f.act === 'attack' || f.act === 'drop') {
+    else if (f.act === 'attack' || f.act === 'drop' || f.act === 'aim') {
+      if (f.spent) return;
+      const direct = f.weapon && this.mode === 'direct';
+      if (direct ? f.act === 'aim' : f.extra || (f.act === 'attack' && !f.nade && this.aimFinger?.drag)) return;
       if (f.slid && performance.now() - f.t < 90) { f.x0 = f.x; f.y0 = f.y; } // rolling in from another button is not aiming yet
+      if (direct || f.weapon && this.mode === 'pad') { this.track(f); return; }
       const d = this.pull(f, 56);
       f.shotAngle = null;
-      f.drag = d > PAD_DEAD * (f.drag ? .7 : 1);
+      f.drag = d > (f.weapon ? this.dead * 50 : PAD_DEAD) * (f.drag ? .7 : 1);
       f.far ||= f.drag;
     } else { // roll the thumb from one button onto the next to chain moves without lifting it
       const id=this.near(f.x,f.y,-3);
       // Crossing a grenade, throw or pickup on the way to jump must not spend the item.
-      if(id&&id!==f.act&&id!=='slot3'&&id!=='drop'&&id!=='pickup'&&this.available(id)){
+      if(id&&id!==f.act&&id!=='slot3'&&id!=='drop'&&id!=='pickup'&&id!=='extra'&&this.available(id)){
         if(f.act)this.key(f.act,false);
         f.slid=true;this.press(f,id);
       }
@@ -20146,7 +20224,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     this.fingers.delete(e.pointerId);
     if (this.edit) { // two buttons may not share a place
       const [x, y, r] = this.spot(f.act);
-      if(e.type!=='pointerup'||['stick',...PAD_MAIN,'drop'].some(id => {
+      if(e.type!=='pointerup'||this.layoutIds().some(id => {
         const [a,b,c]=this.spot(id);return id!==f.act&&Math.hypot(a-x,b-y)<r+c;
       })){
         if(f.was)this.at[f.act]=f.was;else delete this.at[f.act];
@@ -20154,12 +20232,18 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
       this.thumbRoom();
       this.dragLabel('');
       this.redraw();
+    } else if (f.act === 'aim') {
+      // Even a flick between two simulation ticks must set the next shot.
+      if (this.aimFinger === f) {
+        if (e.type === 'pointerup' && f.drag && !f.track && f.shotAngle == null) this.point();
+        this.aimFinger = null;
+      }
     } else if (f.spent||!f.act) return;
     else if (f.act === 'stick') { for (const k in this.dirs) this.key(k, false); this.dirs = {}; }
     else if (f.act === 'attack') {
       this.trigger = null;
       // A quick tap, or a weapon that waits for the release. Pulling back to the middle calls the shot off.
-      if (f.drag&&e.type==='pointerup') this.hold = { ...this.pulled(f), finger: f, until: simClock + .16 }; // keep the last drag for shots fired on release
+      if (f.drag&&!f.track&&!this.aimFinger?.drag&&e.type==='pointerup') this.hold = { ...this.pulled(f), finger: f, until: simClock + .16 }; // keep the last drag for shots fired on release
       const fire = !f.shot && e.type === 'pointerup' && (f.drag || !f.far);
       if (f.nade) {
         if (f.lit) this.stow(.3);
@@ -20189,7 +20273,65 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     f.x0 = f.x - dx / d * most; f.y0 = f.y - dy / d * most;
     return most;
   },
-  pulled: f => ({ a: Math.atan2(f.y - f.y0, f.x - f.x0), pull: Math.min(1, Math.hypot(f.x - f.x0, f.y - f.y0) / 50) }),
+  shootHint() {
+    if (this.mode === 'direct') return opText('Point with index · Hold fire', 'Ngón trỏ ngắm · Giữ bắn');
+    if (this.w < 480) return this.mode === 'classic' ? opText('Drag fire to aim', 'Kéo nút bắn để ngắm')
+      : opText('Swipe right side to aim', 'Vuốt bên phải để ngắm');
+    if (this.mode === 'classic') return opText('Drag fire toward the target · Aim higher for the head', 'Kéo nút bắn về phía bia · Nâng nhẹ để ngắm đầu');
+    return this.mode === 'pad'
+      ? opText('Swipe on the right to move the sight · Tap fire', 'Vuốt bên phải để di tâm · Chạm nút bắn')
+      : opText('Drag on empty space on the right to aim · Tap fire', 'Kéo ở chỗ trống bên phải để ngắm · Chạm nút bắn');
+  },
+  canAim(me) {
+    const type = WEAPONS[me?.weapon]?.type;
+    return me?.alive && !inWest() && (type === 'gun' || type === 'rocket');
+  },
+  // The index finger locates a screen point. A simultaneous drag on fire
+  // adds a separate offset, so neither finger overrides the other.
+  directSight(f, px, py) {
+    const rect = Input._rect;
+    const screenX = this.left + (f.x + f.trimX)*this.dot;
+    const screenY = this.top + (f.y + this.offset + f.trimY)*this.dot;
+    const sx = Math.max(10, Math.min(W-10, (screenX-rect.left)*W/rect.width));
+    const sy = Math.max(10, Math.min(H-10, (screenY-rect.top)*H/rect.height));
+    const x = Cam.x + (sx-W/2)/Cam.zoom - px, y = Cam.y + (sy-H/2)/Cam.zoom - py;
+    const s = this.sight ??= {};
+    s.weapon = f.weapon; s.x = x; s.y = y;
+    s.d = Math.hypot(x,y);
+    if (s.d > 2) s.a = Math.atan2(y,x);
+    else s.a ??= this.face > 0 ? 0 : Math.PI;
+    s.d = Math.max(2,s.d);
+  },
+  // The trackpad moves a cursor relative to the shoulder. Replanting a thumb
+  // keeps the same offset, so running the other way never flips the barrel.
+  track(f) {
+    let dx = f.x - f.x0, dy = f.y - f.y0;
+    if (!f.track) {
+      const d = Math.hypot(dx,dy), threshold = this.dead * 12;
+      if (d <= threshold) return;
+      dx *= 1 - threshold/d; dy *= 1 - threshold/d;
+      f.drag = f.far = f.track = true;
+    }
+    f.x0 = f.x; f.y0 = f.y;
+    const prev = this.sight?.weapon === f.weapon ? this.sight : null;
+    const a = prev?.a ?? (this.face > 0 ? 0 : Math.PI);
+    let gain = this.trigger ? this.fireGain : this.lookGain;
+    // Slow down over visible bots and dummies. Never snap the cursor.
+    if (this.help && this.foe && !this.foe.blocked && (this.foe.q.isBot || this.foe.q.isDummy)) gain *= .7;
+    const direct = this.mode === 'direct';
+    if (direct && this.aimFinger) {
+      this.aimFinger.trimX += dx * gain;
+      this.aimFinger.trimY += dy * gain;
+      return;
+    }
+    const scale = direct ? this.dot * H / (Input._rect.height * Cam.zoom) : 1;
+    const x = (prev?.x ?? Math.cos(a)*(direct ? 130 : 86)) + dx * gain * (direct ? scale : 1.65);
+    const y = (prev?.y ?? 0) + dy * gain * scale;
+    const d = Math.hypot(x,y), k = direct ? 1 : Math.min(1, 260 / Math.max(1,d));
+    this.sight = { weapon:f.weapon, x:x*k, y:y*k, a:d < 6 ? a : Math.atan2(y,x), d:Math.max(16,d*k) };
+  },
+  get dragging() { return this.aimFinger?.drag || this.trigger?.drag; },
+  pulled(f) { return { a: Math.atan2((f.y - f.y0) * (f.weapon ? this.pitch : 1), f.x - f.x0), pull: Math.min(1, Math.hypot(f.x - f.x0, f.y - f.y0) / 50) }; },
   steer(f) {
     if (!this.fixed) this.pull(f, PAD_STICK);
     const dx = f.x - f.x0, dy = f.y - f.y0, ax = Math.abs(dx), was = this.dirs, far = (k, n) => n * (was[k] ? .7 : 1);
@@ -20204,6 +20346,9 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
   },
   press(f, id) {
     if (id === 'alt') this.skill = simClock + .2;
+    const me = State.players.find(p => p.id === State.myId);
+    if (id === 'extra') { f.extra = true; id = 'attack'; }
+    if (id === 'attack' && this.canAim(me)) f.weapon = me.weapon;
     f.act = id;
     if (id === 'attack' || id === 'drop') { // both aim when dragged; a throw waits for the release
       if (id === 'attack' && this.hold?.finger && !this.hold.finger.nade) this.hold = null;
@@ -20211,7 +20356,6 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
       this[id === 'drop' ? 'cast' : 'trigger'] = f;
       return;
     }
-    const me = State.players.find(p => p.id === State.myId);
     if (id === 'spaceJump' && !fastForward && canFastForward()) { fastForward = true; State.botSpectateRemaining = 90; return; }
     if (id === 'slot3' && me && !inWest()) {
       Object.assign(f, { act: 'attack', nade: true, x0: f.x, y0: f.y, t: performance.now(), shot: false, drag: false, far: false });
@@ -20230,7 +20374,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     if (down) { if (id === 'swap') this.back = ''; if (id !== 'up') Input.triggerActionDown(act, false); }
   },
   // A new round takes the keys away, but a thumb resting on the stick keeps running.
-  clear() { if(!this.edit)for (const [id, f] of this.fingers) if (f.act !== 'stick') this.fingers.delete(id); this.dirs = {}; this.trigger = this.cast = this.hold = this.last = this.lock = this.lockF = null; this.back = ''; this.lobDue = 0; },
+  clear() { if(!this.edit)for (const [id, f] of this.fingers) if (f.act !== 'stick') this.fingers.delete(id); this.dirs = {}; this.sight = this.aimFinger = this.trigger = this.cast = this.hold = this.last = this.lock = this.lockF = this.held = null; this.back = ''; this.lobDue = 0; },
 
   /* ---- aiming */
   // A body entering the viewport can be framed even behind cover.
@@ -20270,6 +20414,16 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
   // Runs before each simulation step reads the keys.
   tick(me) {
     for (const finger of this.fingers.values()) if (finger.act === 'stick') { this.steer(finger); break; }
+    if (this.sight && (me.weapon !== this.sight.weapon || !me.alive)) this.sight = this.last = null;
+    if (this.trigger?.weapon && this.trigger.weapon !== me.weapon) {
+      this.trigger.weapon = null;
+      this.trigger.track = this.trigger.drag = false;
+      this.trigger.x0 = this.trigger.x; this.trigger.y0 = this.trigger.y;
+    }
+    if (this.aimFinger && (me.weapon !== this.aimFinger.weapon || !me.alive || this.trigger?.nade)) {
+      this.aimFinger.spent = true;
+      this.aimFinger = null;
+    }
     this.look(me);
     const f = this.trigger, w = WEAPONS[me.weapon], now = simClock; this.gliding = false;
     if (this.foes.length) this.calmAt = now;
@@ -20289,9 +20443,10 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
       this.sunk = true; Input.triggerActionDown('spaceJump', false);
     }
     if (f && State.roundPhase === 'fight') {
-      const slow = me.weapon === 'sniper' || me.weapon === 'launcher';
+      const direct = this.mode === 'direct' && f.weapon === me.weapon;
+      const slow = !direct && (me.weapon === 'sniper' || me.weapon === 'launcher');
       const late = f.nade || w.type === 'throw' || slow || inWest();
-      const aimed = f.drag || w.type === 'melee'; // a thumb on its way to aim gets a moment before the first round leaves
+      const aimed = direct || f.drag || f.extra || this.sight || w.type === 'melee'; // a thumb on its way to aim gets a moment before the first round leaves
       const quiet = on => { if (Input.pressedCodes.has('Touch:attack') !== on) { Input.pressedCodes[on ? 'add' : 'delete']('Touch:attack'); Input.syncHeldFromCodes(); } };
       const glide = opUp(me, 'float') > 0 && !me.onGround && me.vy > 0;
       if (late) { if (slow && f.drag) f.shot = false; if (!f.lit) quiet(this.gliding = glide); }
@@ -20408,7 +20563,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
       finger.aimBase = Math.abs(this.turn(a - center)) < .32 ? center : a;
       finger.aimSide = target.x < px ? -1 : 1;
     }
-    const pull = vertical ? Math.sign(dy) * Math.max(0, Math.abs(dy) - PAD_DEAD) / 15
+    const pull = vertical ? Math.sign(dy) * Math.max(0, Math.abs(dy) - (finger.weapon ? this.dead*50 : PAD_DEAD)) * (finger.weapon ? this.pitch : 1) / 15
                           : this.turn(a - finger.aimBase) * finger.aimSide / .24;
     // A forgiving band at the head and feet absorbs thumb jitter. Beyond it
     // the sight leaves the body. Keep the same lead for a running target.
@@ -20453,13 +20608,18 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     const me = p || State.players.find(q => q.id === State.myId);
     if (!me?.alive || State.screen !== 'playing') return false;
     const px = p ? me.x : me.rx ?? me.x, py = (p ? me.y : me.ry ?? me.y) - getAimOffY(me);
-    const cast = this.cast?.drag, f = cast ? this.cast : this.trigger, h = this.hold?.until > simClock && this.hold.until < simClock + 1 ? this.hold : null, w = WEAPONS[me.weapon];
+    const cast = this.cast?.drag, looking = this.aimFinger?.drag && !this.trigger?.nade && this.aimFinger.weapon === me.weapon;
+    const f = cast ? this.cast : looking ? this.aimFinger : this.trigger, h = this.hold?.until > simClock && this.hold.until < simClock + 1 ? this.hold : null, w = WEAPONS[me.weapon];
     let a, d = 130, show = true;
     const shoots = !cast && !inWest() && (w.type === 'gun' || w.type === 'rocket');
     let aimed = null;
     const mark = w.type === 'melee' && (this.skill > simClock && this.skill < simClock + 1 || me.altBuf > 0) ? this.nearest(me) : null;
+    if (shoots && looking && this.mode === 'direct') this.directSight(f, px, py);
     if (mark) { a = Math.atan2(mark.ay - py, mark.ax - px); d = mark.d; show = false; this.face = mark.x < px ? -1 : 1; }
-    else if (!f?.drag && h?.finger?.shotAngle != null) {
+    else if (shoots && !f?.nade && this.sight?.weapon === me.weapon && (this.mode === 'pad' || this.mode === 'direct' || !f?.drag && !h)) {
+      a = this.sight.a; d = this.sight.d;
+      this.face = Math.cos(a) < 0 ? -1 : 1;
+    } else if (!f?.drag && h?.finger?.shotAngle != null) {
       // Keep the release shot on the last sight line without following the target.
       a = h.finger.shotAngle; d = h.finger.shotDistance; show = false;
     } else if (f?.drag || h) {
@@ -20474,6 +20634,10 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
       this.last = { a: shoots ? a : at.a, t: simClock };
       if (shoots && finger && !finger.nade) {
         finger.shotAngle = a; finger.shotDistance = aimed?.d ?? d;
+        if (this.mode === 'stick' && finger.weapon === me.weapon) {
+          const sight = this.sight ??= {};
+          sight.weapon = me.weapon; sight.a = a; sight.d = finger.shotDistance;
+        }
       }
     } else if (inWest()) { a = Math.PI / 2 - .1 * this.face; d = 40; show = false; }
     else {
@@ -20488,7 +20652,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
         for (const q of this.foes) if (!q.blocked && q.d < near && (q.x - px) * this.face > -6) { near = q.d; a = Math.atan2(q.y - py, q.x - px); }
       }
     }
-    if (!shoots || !this.help || !f?.drag || f.nade) this.lock = this.lockF = this.held = null;
+    if (!shoots || !this.help || !f?.drag || f.nade || f.track || this.mode === 'direct') this.lock = this.lockF = this.held = null;
     this.aimed = !!aimed; if (aimed) d = w.type === 'gun' ? aimed.d : Math.max(30, aimed.d);
     this.foe = w.type === 'gun' && show ? aimed || this.foes.find(q => Math.abs(this.turn(a - Math.atan2(q.ay - py, q.ax - px))) < Math.max(.05, 9 / q.d)) || null : null;
     const x = px + Math.cos(a) * d, y = py + Math.sin(a) * d;
@@ -20558,13 +20722,13 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
   // A grenade, a shell or a thrown weapon shows its whole flight, and this returns where it ends.
   guide(me) {
     const cast = this.cast?.drag;
-    if (!this.on || !(this.trigger || cast) || !me?.alive) return null;
+    if (!this.on || !(this.trigger || this.aimFinger?.drag || cast) || !me?.alive) return null;
     const end = this.flight(me, cast, (u, v) => {
       ctx.fillStyle = 'rgba(10,12,17,.6)'; ctx.fillRect(u, v + 1, 2, 2);
       ctx.fillStyle = '#e6e2d8'; ctx.fillRect(u, v, 2, 1);
     });
     if (end || me.weapon === 'launcher') return end;
-    if (!this.trigger?.drag || WEAPONS[me.weapon].type === 'melee') return null;
+    if ((!this.dragging && this.mode !== 'direct') || WEAPONS[me.weapon].type === 'melee') return null;
     const x = (me.rx - Cam.x) * Cam.zoom + W / 2, y = (me.ry - getAimOffY(me) - Cam.y) * Cam.zoom + H / 2, dx = Input.mouseSX - x, dy = Input.mouseSY - y, d = Math.hypot(dx, dy);
     for (let i = 20; i < d - 12; i += 7) {
       const u = Math.round(x + dx * i / d), v = Math.round(y + dy * i / d);
@@ -20584,13 +20748,15 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     const w = me?.weapon, alive = !!me?.alive, it = alive && !this.edit && resolveInteractTarget(me);
     const box = alive && opView?.box?.some(b => b[2] < 100 && opAtBox(me, b[0], b[1]));
     const item = it?.type === 'pickup' ? State.pickups[it.pkIdx].kind : '';
-    const buttons = this.edit ? 32 : !alive ? (canFastForward() ? 16 : 0) :
-      64 | (w==='axe' && opUp(me,'recall') ? 1 : 0) |
+    const extra = this.extra && (this.edit || this.canAim(me));
+    const buttons = this.edit ? (extra ? 160 : 32) : !alive ? (canFastForward() ? 16 : 0) :
+      64 | (extra ? 128 : 0) | (w==='axe' && opUp(me,'recall') ? 1 : 0) |
       (w==='katana' || w==='scythe' || w==='axe' || inWest() ? 2 : 0) |
       (it || box ? 4 : 0) | (me.slots[2]?.weapon ? 8 : 0);
     if (buttons !== this.buttons) {
       this.buttons = buttons;
       this.shown = this.edit ? [...PAD_MAIN,'drop'] : !alive ? (buttons ? ['spaceJump'] : []) : ['attack','spaceJump','dodge','swap'];
+      if (extra) this.shown.push('extra');
       if (buttons & 1) this.shown.push('drop');
       if (buttons & 2) this.shown.push('alt');
       if (buttons & 4) this.shown.push('pickup');
@@ -20610,7 +20776,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
     const f = this.cast?.drag ? this.cast : this.trigger, held = [], n = Math.round;
     let s;
     for (const finger of this.fingers.values()) {
-      held.push(finger.act);
+      held.push(finger.extra ? 'extra' : finger.act);
       if (finger.act === 'stick'&&!this.edit) s = finger;
     }
     // Project each fighter once, even with all the contextual buttons showing.
@@ -20631,7 +20797,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
       }
     }
     const dirs=(this.dirs.left?1:0)|(this.dirs.right?2:0)|(this.dirs.up?4:0)|(this.dirs.down?8:0);
-    const drag=f?.drag?f.act:'';
+    const drag=f?.drag&&!f.track?f.act:'';
     let shiftX=0,shiftY=0;
     if(drag){
       const p=this.pulled(f);
@@ -20673,7 +20839,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
       if(partial&&id!=='attack')continue;
       const [x, y, r] = this.spot(id), down = held.includes(id) || id === 'slot3' && !!this.trigger?.nade, hot = this.ask.includes(id), off = (dim[id] || under.includes(id)) && !down;
       this.disc(x, y, r, down ? id === 'attack' ? 'rgba(217,72,63,.55)' : 'rgba(238,241,234,.8)' : under.includes(id) ? 'rgba(7,9,12,.12)' : 'rgba(7,9,12,.42)');
-      this.ring(x, y, r, hot || this.edit ? 2 : 1, hot ? '#e9b65c' : down ? '#eef1ea' : id === 'attack' ? '#d9483f' : off ? '#43525e' : '#8b99a3');
+      this.ring(x, y, r, hot || this.edit ? 2 : 1, hot ? '#e9b65c' : down ? '#eef1ea' : id === 'attack' || id === 'extra' ? '#d9483f' : off ? '#43525e' : '#8b99a3');
       if (id === 'attack') this.ring(x, y, r - 4, 1, down ? '#eef1ea' : 'rgba(217,72,63,.45)');
       const cooldown=id==='dodge'?dodgeWait:id==='alt'?altWait:0;
       if(cooldown>0)this.arc(x,y,r-3,20-cooldown,'#ffc976');
@@ -20682,7 +20848,7 @@ this.help = s.help !== false; this.fixed = s.fixed !== false; this.auto = s.auto
       if (drag===id) { gx+=shiftX;gy+=shiftY; }
       const col = down && id !== 'attack' ? '#07090c' : off ? '#55626c' : '#eef1ea', arm = id === 'swap' ? other : id === 'pickup' ? item : '';
       if (arm && arm !== 'fists' && SPRITES[arm]) drawCenteredWeapon(g, arm, gx, gy, 0);
-      else this.glyph(PAD_GLYPHS[id === 'attack' ? kind : id === 'swap' ? 'fists' : id === 'slot3' ? 'grenade' : id === 'alt' ? PAD_GLYPHS[w] ? w : 'axe' : id] || PAD_GLYPHS.pickup, gx, gy, col);
+      else this.glyph(PAD_GLYPHS[id === 'extra' ? 'gun' : id === 'attack' ? kind : id === 'swap' ? 'fists' : id === 'slot3' ? 'grenade' : id === 'alt' ? PAD_GLYPHS[w] ? w : 'axe' : id] || PAD_GLYPHS.pickup, gx, gy, col);
     }
   },
   drawStick(s,dirs) {
@@ -32091,7 +32257,7 @@ const Intro = {
       if (me.x >= TUT_CHECKPOINTS[0].x + 28) this.moved = true;
       if (!this.moved) { keys = ['right']; text = opText('Move right', 'Đi sang phải'); }
       else if (me.x < 436) { keys = ['right', 'spaceJump']; text = opText('Jump over the crate', 'Nhảy qua thùng'); }
-      else { keys = ['attack']; text = TouchPad.on ? opText('Drag fire toward the target · Aim higher for the head', 'Kéo nút bắn về phía bia · Nâng nhẹ để ngắm đầu') : opText('Aim with the mouse and fire', 'Ngắm bằng chuột và bắn'); this.cue = [target.x, target.y - 40]; }
+      else { keys = ['attack']; text = TouchPad.on ? TouchPad.shootHint() : opText('Aim with the mouse and fire', 'Ngắm bằng chuột và bắn'); this.cue = [target.x, target.y - 40]; }
       if (me.x < 436) target.hp = 60;
     } else if (this.stage === 1) {
       if (this.slideStep === 'dodge' && me.slideTimer > 0) this.slideStep = 'sliding';
@@ -32469,7 +32635,7 @@ const Tutorial = {
     const gate=this.gate>=0,skip=!gate&&this.canSkip(),retry=!gate&&this.time>=12;
     const need=TUT_WEAPONS[id];
     let line=vi?s.vi:s.en;
-    if(TouchPad.on)line=opText(TUT_TOUCH[id]?.[0]||s.en,TUT_TOUCH[id]?.[1]||s.vi);
+    if(TouchPad.on)line=id==='shoot'?TouchPad.shootHint():opText(TUT_TOUCH[id]?.[0]||s.en,TUT_TOUCH[id]?.[1]||s.vi);
     if(!TouchPad.on&&this.time>10&&TUT_TIPS[id]&&(id!=='grenade'||p.weapon==='grenade'))line=TUT_TIPS[id][vi?0:1];
     if(id==='peek'&&!p.coverId)line=opText('Hold [down] beside the crate to take cover again','Giữ [down] sát thùng thép để nấp lại');
     if(!TouchPad.on&&id==='grenade'&&p.weapon==='grenade'&&this.time<=10)
@@ -44291,8 +44457,16 @@ function drawCrosshair(me) {
   }
   let close = 0;
   if (TouchPad.on && !inWest()) {
+    // An elevated shot can point beyond the display. Place the marker
+    // on the same ray at the edge, leaving the actual shot unchanged.
+    if (TouchPad.sight && aliveMe && !lob && !burst && (cx<12 || cx>W-12 || cy<12 || cy>H-12)) {
+      const x = (me.rx-Cam.x)*Cam.zoom+W/2, y = (me.ry-getAimOffY(me)-Cam.y)*Cam.zoom+H/2;
+      const t = Math.max(0, Math.min(1, cx<12 ? (12-x)/(cx-x) : cx>W-12 ? (W-12-x)/(cx-x) : 1,
+        cy<12 ? (12-y)/(cy-y) : cy>H-12 ? (H-12-y)/(cy-y) : 1));
+      cx = x + (cx-x)*t; cy = y + (cy-y)*t;
+    }
     const at = TouchPad.mark ||= { x: cx, y: cy, t: 0, q: null, since: 0 }, now = performance.now(), gap = now - at.t, q = TouchPad.foe?.q || null;
-    if (gap > 200 || TouchPad.trigger?.drag || lob || burst) { at.x = cx; at.y = cy; }
+    if (gap > 200 || TouchPad.dragging || TouchPad.sight || lob || burst) { at.x = cx; at.y = cy; }
     else { const k = 1 - Math.exp(-gap / 32); at.x += (cx - at.x) * k; at.y += (cy - at.y) * k; }
     at.t = now;
     if (q !== at.q) { at.q = q; at.since = now; }
@@ -44327,7 +44501,7 @@ function drawCrosshair(me) {
     }
   }
   if (TouchPad.on && TouchPad.aimed && !lob && !isEmptyGun && !isMelee) {
-    if (TouchPad.trigger?.drag) {
+    if (TouchPad.dragging) {
       ctx.fillStyle = shadow; ctx.fillRect(cx - 2, cy - 2, 5, 5);
       ctx.fillStyle = block ? '#e59a45' : '#fff1bd'; ctx.fillRect(cx - 1, cy - 1, 3, 3);
     }
@@ -49953,7 +50127,7 @@ const Hints = {
   },
   // Keys come from the current bindings. The line follows the fighter in whole dots.
   show(me, keys, text, hot = false) {
-    const caps = keys.map(hintKey), key = caps.join('|') + text;
+    const caps = keys.map(id => TouchPad.on && id === 'attack' && TouchPad.canAim(me) ? opText('FIRE','BẮN') : hintKey(id)), key = caps.join('|') + text;
     if (key !== this.key) {
       TouchPad.asks(keys);
       this.key = key;
