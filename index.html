@@ -128,21 +128,23 @@ input[type=range]::-moz-range-thumb {width:4px;height:10px;border:0;background:v
 .fun:has(.west-pocket) .op-list.foes canvas {width:28px;height:32px;margin-top:3px}
 .fun:has(.west-pocket) .op-list.foes b {margin:2px 1px 4px}
 .west-pocket ~ details summary {color:var(--muted);cursor:pointer;margin-top:5px}
-.west-plate {display:grid;grid-template-columns:34% 66%;background:#352728;border-block:1px solid #75513a;box-shadow:inset 0 -15px #281d21}
-.west-plate figure {margin:0;text-align:center;padding:6px 0;color:#f1cc92;font:16px/15px var(--display)}
-.west-plate figure+figure {border-left:1px solid #573a31}
-.west-plate canvas {height:84px;max-width:100%;object-fit:contain;image-rendering:pixelated}
-.west-plate #west-fit {height:80px;margin:2px 0}
-.fun .op-list.west-tabs {grid-template-columns:1fr 1fr;margin:6px 0}
-.fun .op-list.west-tabs button {text-align:center;height:24px}
-.fun .op-list.west-rack button {flex-direction:row;align-items:center;justify-content:flex-start;gap:3px;padding:3px}
-.fun .west-rack canvas {width:28px;height:32px;image-rendering:pixelated;flex:none}
+.west-plate {display:grid;grid-template-columns:36% 64%;background:#222324;border-block:1px solid #846244}
+.west-plate figure {min-width:0;margin:0;text-align:center;color:#f1cc92;font:16px/16px var(--display);background:radial-gradient(ellipse at 55% 50%,#a06a40,#613c2c 60%,#38231e)}
+.west-plate figure+figure {border-left:1px solid #846244;background:radial-gradient(ellipse at 48% 50%,#434a46,#242d2c 72%,#1a2121)}
+.west-plate canvas {display:block;width:100%;height:110px;object-fit:contain;image-rendering:pixelated}
+.west-plate #west-fit {object-position:50% 100%}
+.west-plate #west-gun {filter:drop-shadow(1px 4px 0 #100d0c66)}
+.west-plate figcaption {background:#271e1a;border-top:1px solid #664635;padding:1px 0;letter-spacing:1px}
+.fun .op-list.west-tabs {grid-template-columns:1fr 1fr;margin:5px 0}
+.fun .op-list.west-tabs button {text-align:center;height:21px}
+.fun .op-list.west-rack button {flex-direction:row;align-items:center;justify-content:flex-start;gap:4px;padding:3px 2px 3px 5px}
+.fun .west-rack canvas {width:30px;height:27px;object-fit:contain;image-rendering:pixelated;flex:none}
 .fun .west-rack [data-trial] :is(b,small) {margin:0;overflow-wrap:anywhere}
 .west-buy span {flex:1;color:#efc18c}
 .west-buy .btn {width:auto}
-.west-inspect .west-tip {font:16px/13px var(--body)}
+.west-inspect .west-tip {font:16px/13px var(--body);margin:3px 0 0;text-align:center}
 .narrow .fun .op-list.west-rack {grid-template-columns:1fr 1fr}
-.short .west-plate canvas,.short .west-plate #west-fit {height:64px}
+.short .west-plate canvas {height:72px}
 .short .fun .op-list.west-maps img {height:22px}
 #op-dialog.fun:has(.west-pocket,.west-plate) {--panel:#241d1c;--raise:#392a24;--accent:#de8144;--muted:#c1a88b;--bright:#ffebc6;background:#151111;color:#ddc7aa}
 #op-dialog.fun:has(.west-pocket,.west-plate) .op-list button.active {background:#42271f}
@@ -2968,8 +2970,8 @@ function drawBossWear(part,c,pal,at,d,move,flash){
 // Masks: B/b hat, F feather, H/h hair, S/s/L skin, M moustache. No eyes anywhere: the brim shades the face.
 const WEST_SLOT=SLOTS.length;
 const WEST_LOOKS=[
- ['STRANGER',[1,3],'.........../....BBBBB../...BBBBBBB./...BBBBBBB./BBBBBBBBBBB/bbbbbbbbbbb/..sssssss../..SSSSSSS../..SSSSSSS../...SSSSS.../....sss....',
-  {B:'#2b2622',b:'#15120f',H:'#3b2e25',h:'#5a4a3d'},['#4a4439','#33302a','#1d1b17'],['#3a3328','#241f18'],['#1a130e','#3a2a20'],['#2b2622','#15120f']],
+ ['STRANGER',[2,3],'.....BB.BB.../....BBBBBBB../....BBBBBBB../B..bbbFbbbb../BBBBBBBBBBBBB/.bbbbbbbbbbb./...HHsssSs.../...HhsHSLSS.../...HHsSSSSs.../....hHHHH..../.....shhH....',
+  {B:'#44342a',b:'#211a1b',F:'#cf9759',H:'#302023',h:'#634332'},['#9b6241','#563024','#2c1e1b'],['#45392d','#281f1d'],['#1a130e','#493127'],['#44342a','#211a1b']],
  ['GREY RIDER',[1,3],'.....BBB.../....BBBBB../...BBBBBBB./...BBBBBBB./BBBBBBBBBBB/bbbbbbbbbbb/..sssssss../..SSSSSSS../..SSSSSSS../...SSSSS.../....sss....',
   {B:'#8d9098',b:'#4d5058',H:'#d9d4c8',h:'#efe9da'},['#e6e0d0','#c9c2b0','#948d80'],['#3d3a34','#26231f'],['#17130f','#3a3028'],['#8d9098','#4d5058']],
  ['DUSTY PETE',[1,3],'.........../....BBBBB../...BBbBBBB./...BBBBBBB./BBBBBBBBBBB/bbbbbbbbbb./..sssssss../..SSSSSSS../..SSTTTSS../...SSSSS.../....sss....',
@@ -2993,22 +2995,22 @@ function westBareMask(m){
 }
 // Names and score marks need to read against a dark street, the coats do not.
 const WEST_TINT={STRANGER:'#d2ab66','GREY RIDER':'#c3c6d2','DUSTY PETE':'#a9c0d0',MAGPIE:'#a3a6ba','THE PREACHER':'#b4b8c6','WIDOWMAKER ROSE':'#d4657d','MARSHAL GRAVES':'#e0d8c2'};
-// Five earnable silhouettes. All use the same neck anchor and hurt boxes as Stranger.
+// Names, HUD tint, felt, band, cloth, edges, folds, trim and brim. Keep save indices stable.
 const WEST_STYLES=[
- ['SHERIFF','#dcae50','#563525','#281924','#386070','#91b6ba','#1a3140','#eaba59',
-  '.........../....BBBBB../...BBBBBBB./...bbFbFbb./BBBBBBBBBBB/bbbbbbbbbbb/..sssssss../..SSSSSSS../..SSSSSSS../...HTTTH.../....sss....'],
- ['BANDIDO','#f46b4a','#97392c','#451c21','#9b3428','#da6034','#591927','#f3a940',
-  '.........../.....BBB.../....BBBBB../B..bbFFFbbB/BBBBBBBBBBB/bbbbbbbbbbb/..sssssss../..SSSSSSS../..TTTTTTT../...TTTTT.../....TTT....'],
- ['GAMBLER','#d696bd','#423049','#271830','#69355b','#a86383','#381d38','#edc6a1',
-  '.......FFF./...BBBBBFF./...BBBBBBF./...BBBBBBF./..bFFFFFbb./BBBBBBBBBBB/..sssssss../..SSSSSSS../..SSSSSSS../...SSSSS.../....sss....'],
- ['NIGHT RIDER','#87cbc2','#273645','#131825','#1d3f43','#3d7974','#14232b','#64bbb1',
-  '.F........./.FF.BBBBB../..FBBBBBB../..bBBBBBb../bBBBBBBBBBB/.bbbbbbbbbb/..sssssss../..SSSSSSS../..TTTTTTT../...TTTTT.../....TTT....'],
- ['UNDERTAKER','#d8d6cd','#2b2634','#110f18','#302d40','#575368','#191928','#bbb6ab',
-  '...BBBBBB../...BBBBBB../...BBBBBB../...BBBBBB../...FFFFFF../bBBBBBBBBBb/..sssssss../..SSSSSSS../..SSSSSSS../...hSSHh.../....hHH....']
+ ['SHERIFF','#dab87d','#a88255','#50311f','#455263','#929994','#242939','#f1c47a',
+  '.....BB.BB.../....BBbBBBB../....BBBBBBB../...bbbbFbbb../BBbBBBBBBBBBB/.bbbbbbbbbb../...HHsssSs.../...HhsHSLSS.../...HHsSSSSs.../....hHHHH..../.....shhH....'],
+ ['BANDIDO','#e79964','#b07c44','#563424','#973e2e','#cc7042','#522024','#e8b972',
+  '......BBB..../.....BBBBB.../....BBBBBBB../B...bbFFbbb.B/BBBBBBBBBBBBB/.bbbbbbbbbbb./...HHssssS.../...HhsHSLSS.../...HHTTTTTT.../....TTTTT..../.....TTT.....'],
+ ['GAMBLER','#cea088','#3c2827','#19151c','#6c2c32','#b35947','#391c27','#c89755',
+  '....BBBBBB.../....BBBBBB.../....BBBBBB.../....bbFFbb.../..BBBBBBBBBB./..bbbbbbbbbb./...HHsssSs.../...HhsHSLSS.../...HHsSSSSs.../....sHSHS..../.....ssH.....'],
+ ['NIGHT RIDER','#a5bcb0','#394548','#171923','#354a49','#73857b','#19242a','#ac8555',
+  '.....BB.BB.../....BBBBBb.../...BBBBBBB.../..BbbFbbbb.../BBBBBBBBBBBB./.bbbbbbbbbbbb/...HHssssS.../...HhsHSLss.../...HHTTTTTT.../....TTTTT..../.....TTTT....'],
+ ['UNDERTAKER','#d8d6cd','#353139','#15131e','#363039','#716778','#191820','#aca394',
+  '....BBBBBBB../....BBBBBBB../....BBBBBBB../....bbbbbbb../....bFbbbbb../.BBBBBBBBBBBB/...HHssssS.../...hhsHSLSS.../...hhsSSSSs.../....hHHhh..../.....hhh.....']
 ];
 for(const [name,tint,B,b,mid,lit,dark,F,mask] of WEST_STYLES){
   WEST_TINT[name]=tint;
-  WEST_LOOKS.push([name,[1,3],mask,{B,b,F,H:'#2e2122',h:'#705044',T:dark},[lit,mid,dark],[dark,'#151622'],['#16131b','#51312b'],[B,b]]);
+  WEST_LOOKS.push([name,[2,3],mask,{B,b,F,H:'#251a1c',h:name==='UNDERTAKER'?'#c4af92':'#654537',T:dark},[lit,mid,dark],['#413535','#211c24'],['#17151b','#694635'],[B,b]]);
 }
 for(const [name,at,mask,ink,coat,legs,boots,hat] of WEST_LOOKS){
  const rows=mask.split('/'),width=Math.max(...rows.map(r=>r.length)),m=rows.map(r=>r.padEnd(width,'.'));
@@ -3021,7 +3023,14 @@ for(const [name,at,mask,ink,coat,legs,boots,hat] of WEST_LOOKS){
 }
 // Coat and poncho cloth: [lit, mid, dark]. Gun belt and holster are worn by every West look.
 const WEST_CLOTH={poncho:['#b89660','#8c6a3e','#5e4428'],duster:['#e0dacb','#bdb6a4','#8a8373'],black:['#2a2b33','#17181e','#0b0c10'],burg:['#8a2f44','#5e1f2e','#331019'],cream:['#e0d8c2','#bdb49c','#857c69']};
-const westBelt=k=>{k.fill('#2a1d12',k.bx-k.d*5,k.by-1,11,2);k.fill('#c9a356',k.bx,k.by-1,1,2);k.fill('#4a3222',k.bx+k.d*2,k.by,3,5)};
+function westBelt(k){
+ const {fill,bx:x,by:y,d}=k;
+ fill('#29191a',x-d*5,y-1,11,2);
+ fill('#885035',x-d*4,y-1,4,1);
+ fill('#cb9d54',x,y-1,2,2);fill('#ffe19d',x,y-1,1,1);
+ fill('#321d19',x+d*2,y,3,5);fill('#75412a',x+d*2,y,2,4);
+ fill('#a5683a',x+d*2,y+1,3,1);fill('#d9ad68',x+d*3,y+1,1,1);
+}
 Object.assign(BOSS_WEAR,{
  'STRANGER':{w:[11,12,12,11,11,10,10,10,10],
   row(put,{r,R,x,w,cx,y}){if(r===4)put('#8a3b2a',x+2,y,w-4);if(r===R-2)put('#0c0b0a',x,y,w)},
@@ -3052,7 +3061,6 @@ Object.assign(BOSS_WEAR,{
   behind(k){k.cloth(k.bx-k.d*2,k.by-2,19,7,12,k.swing(.2,.7),.05+.16*k.pace,WEST_CLOTH.cream,{hem:'#5d5646'})},
   front(k){k.cloth(k.bx,k.by,8,5,6,k.swing(.1,.5),.04,WEST_CLOTH.cream,{hem:'#5d5646'});westBelt(k)}}
 });
-// The hat alone, for one that has been shot off. Any angle; the sprite is baked from the look's own mask.
 for(const [i,[name,tint,B,b,mid,lit,dark,trim]] of WEST_STYLES.entries()){
   const cloth=[lit,mid,dark];
   BOSS_WEAR[name]={
@@ -3069,19 +3077,29 @@ for(const [i,[name,tint,B,b,mid,lit,dark,trim]] of WEST_STYLES.entries()){
       }
     },
     behind(k){
-      if(i===0)return;
-      const length=[0,13,10,19,21][i];
+      const length=[10,13,10,19,21][i];
       k.cloth(k.bx-k.d*2,k.by-3,length,i===1?9:6,11,k.swing(.28,.8),.07+.17*k.pace,cloth,{hem:i===1?trim:dark});
     },
     shoulder(k){
       if(i===1||i===3){
         k.fill(mid,k.sx-k.d*3,k.sy-3,7,3);k.fill(trim,k.sx-k.d*2,k.sy-2,6,1);
       }
-      if(i===0){k.fill(trim,k.sx+k.d*2,k.sy-2,3,1);k.fill(trim,k.sx+k.d*3,k.sy-3,1,3)}
+      if(i===0){k.fill(trim,k.sx+k.d*2,k.sy-1,3,1);k.fill(trim,k.sx+k.d*3,k.sy-2,1,3)}
+      if(i===2){k.fill(dark,k.sx-k.d*2,k.sy-2,4,2);k.fill(trim,k.sx-k.d*2,k.sy-2,2,1)}
+      if(i===4)k.fill(lit,k.sx-k.d*2,k.sy-2,4,1);
     },
-    front(k){westBelt(k);if(i===4)k.fill(trim,k.bx+k.d*2,k.by-5,1,3)}
+    front(k){
+      if(i===1||i===3){
+        for(let n=0;n<5;n++){
+          k.fill('#40241e',k.bx+k.d*(n-3),k.by-7+n,3,2);
+          k.fill(trim,k.bx+k.d*(n-3),k.by-7+n,1,1);
+        }
+      }
+      westBelt(k);if(i===4)k.fill(trim,k.bx+k.d*2,k.by-5,1,3);
+    }
   };
 }
+// Bake the detached hat from the same silhouette as the fighter.
 const WEST_HAT_SPRITES=Object.create(null);
 function drawWestHat(g,look,x,y,spin=0){
  const s=WEST_HAT_SPRITES[look.name]||(WEST_HAT_SPRITES[look.name]=(()=>{
@@ -30780,13 +30798,14 @@ let westBellAt = -1;           // simClock when the local bell rang, -1 while it
 const westMs = new Map();      // first shot of this round, ms after the bell, by player id
 const westBest = new Map();    // best of the match
 // Only the match result pays. A local ledger never authorizes damage, loadouts or room rules.
+// Polished edge, body, oxide, grip, grain. Last two entries describe the metalwork in the shop.
 const WEST_FINISHES=[
- ['OLD RELIABLE','#dfdbce','#abaeae','#626773','#b36f40','#693f2d'],
- ['COPPERHEAD','#f6ac69','#dc7547','#793737','#482722','#241821'],
- ['BLACK ROSE','#e14752','#922942','#382234','#d3bd97','#724739'],
- ['SILVER DOLLAR','#f7fcff','#9ac5d1','#527293','#244256','#132032'],
- ['IVORY SAINT','#faf1d6','#d2a552','#786038','#f2ddad','#957451'],
- ['GOLDEN JUSTICE','#ffdc67','#d99434','#a35928','#403039','#1d1826']
+ ['OLD RELIABLE','#eadcc5','#958e80','#494449','#904926','#42251f','Worn steel · Walnut','Thép cũ · Gỗ óc chó'],
+ ['COPPERHEAD','#ffdaa0','#bd7047','#6d3628','#67331f','#301b1a','Copper frame · Blued barrel','Khung đồng đỏ · Nòng thép hun xanh'],
+ ['BLACK ROSE','#b7a6a0','#564551','#27222e','#96362f','#411923','Black steel · Rosewood','Thép đen · Gỗ trắc đỏ'],
+ ['SILVER DOLLAR','#fff7de','#b3bfc1','#536071','#3c3132','#1d191f','Polished nickel · Ebony','Mạ kền · Gỗ mun'],
+ ['IVORY SAINT','#f4e3bf','#998773','#524645','#f1dcb5','#a4896b','Antique silver · Ivory','Bạc xỉn · Ngà'],
+ ['GOLDEN JUSTICE','#ffe7ab','#c5974a','#7d4d26','#48312a','#201b21','Gold inlay · Black walnut','Khảm vàng · Gỗ óc chó đen']
 ];
 const WEST_ITEMS=[
  [{},{price:50},{price:200},{key:'rail',goal:2,en:'Win twice aboard Ironhorse',vi:'Thắng 2 trận trên tàu Ironhorse'},
@@ -30854,12 +30873,13 @@ function westSettleMatch(payload,won){
 }
 const westSpriteCache=[];
 function westRevolver(i){
-  if(!i)return SPRITES.revolver;
+  if(!Number.isInteger(i)||!WEST_FINISHES[i])return SPRITES.revolver;
   if(!westSpriteCache[i]){
     const [,S,H,s,w,b]=WEST_FINISHES[i];
-    westSpriteCache[i]={...SPRITES.revolver,img:bakeGridSprite([
-      '..s.SSSSSSSSS','.sSHHHsssssss','.wwHSH.......','.wwsss.......','wwb..........','wb...........','bb...........'
-    ],{S,H,s,w,b})};
+    const barrel=i===1||i===5?'HHHLLLLLL':'HHHSSSSSS';
+    westSpriteCache[i]={...SPRITES.revolver,oy:3,img:bakeGridSprite([
+      '..s........D.','...S'+barrel,'.sHSHHDDDDDDD','.wwsss..DDDD.','.wb.ss.......','wwb..........','bb...........'
+    ],{S,H,s,w,b,L:'#b4bdc1',D:i===1||i===5?'#343540':s})};
   }
   return westSpriteCache[i];
 }
@@ -42499,7 +42519,6 @@ function grenadeSpot(g) {
 // Launcher projectiles use State.rockets; weapon identity is launcher throughout the game.
 // One step of a 40 mm shell, true where it strikes the world. The live round and the landing mark share it.
 function flyShell(r, dt) {
-  const py = r.y;
   const g = WEAPONS.launcher.grav;
   r.x += r.vx * dt;
   r.y += r.vy * dt + g * dt * dt / 2;
@@ -42515,14 +42534,7 @@ function flyShell(r, dt) {
     if ((pr.kind === 'crate' && pr.hp <= 0) || (r.ignorePropId && pr.id === r.ignorePropId)) continue;
     if (r.x >= pr.x - pr.w / 2 && r.x <= pr.x + pr.w / 2 && r.y >= pr.y - pr.h && r.y <= pr.y) return true;
   }
-  if (r.vy <= 0) return false; // rising, it passes up through decks and stairs
-  for (const o of ONEWAYS) if (!o._broken && r.x >= o.x && r.x <= o.x + o.w && py <= o.y && r.y >= o.y && !inBreach(o, r.x)) { r.y = o.y; return true; }
-  for (const el of State.elevators) if (r.x >= el.x && r.x <= el.x + el.w && py <= Math.max(el.y, el.prevY) && r.y >= el.y) { r.y = el.y; return true; }
-  for (const st of STAIRS) {
-    if (r.x < st.x1 || r.x > st.x2 || inBreach(st, r.x)) continue;
-    const sy = getStairY(st, r.x);
-    if (py <= sy + 5 && r.y >= sy) { r.y = sy; return true; }
-  }
+  // Like bullets, pass through one-way surfaces in either direction. Only live shells break glass.
   return false;
 }
 
@@ -44220,11 +44232,13 @@ function drawGrenadeGuide(me) {
   const sx = (g.x - Cam.x) * z + W / 2, sy = (g.y - Cam.y) * z + H / 2;
   const scale = length / Math.hypot(g.vx, g.vy);
   const ink = ctx.createLinearGradient(sx, sy, sx + g.vx * scale, sy + g.vy * scale);
-  ink.addColorStop(0, '#ffcf76');
+  ink.addColorStop(0, 'rgba(255,216,145,.9)');
+  ink.addColorStop(.55, 'rgba(255,207,118,.52)');
   ink.addColorStop(1, 'rgba(255,207,118,0)');
   ctx.save();
   ctx.strokeStyle = ink;
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 3]);
   ctx.beginPath();
   ctx.moveTo(sx, sy);
   let left = length;
@@ -53443,7 +53457,7 @@ inpName.value = savedName || `Fighter${Math.floor(10 + Math.random() * 89)}`;
 const savedSkin = parseInt(localStorage.getItem('sf_skin')||'0',10);
 State.mySkin=profile.skin=skinOpen(savedSkin)?savedSkin:profile.skin;
 
-function drawSkinPreview(cv, slotIdx, clock = 0.5) {
+function drawSkinPreview(cv, slotIdx, clock = 0.5, sidearm = null) {
   const c = cv.getContext('2d');
   c.clearRect(0, 0, cv.width, cv.height);
   c.imageSmoothingEnabled = false;
@@ -53469,7 +53483,9 @@ function drawSkinPreview(cv, slotIdx, clock = 0.5) {
   c.drawImage(sheet, fIdx * fMeta.fw, 0, fMeta.fw, fMeta.fh, -fMeta.ox, -fMeta.oy, fMeta.fw, fMeta.fh);
   drawBossWear('front', c, pal, worn, 1, still, false);
   // Front IK guard arm
-  drawArmIK(c, anc.sx, anc.sy, anc.sx + 4, anc.sy + 2, 1, sleeve[1], sleeve[0], ...hand);
+  const wristX=sidearm?5:anc.sx+4,wristY=anc.sy+2;
+  if(sidearm)drawWeaponIcon(c,'revolver',wristX,wristY,0,0,1,sidearm);
+  drawArmIK(c, anc.sx, anc.sy, wristX, wristY, 1, sleeve[1], sleeve[0], ...hand);
   drawBossWear('shoulder', c, pal, worn, 1, still, false);
   if (pal.hat === 'MERCENARY') drawShoulderPlate(c, anc.sx, anc.sy, 1, pal.jacketLit, false);
   c.restore();
@@ -55128,7 +55144,8 @@ function westMenuArt(ctx,w,h,dialog){
   const edge=Math.ceil(dialog.getBoundingClientRect().right*w/innerWidth);
   if(edge>=w)return;
   const outfit=Number(dialog.querySelector('#west-fit')?.dataset.outfit??westSave.gear[0]);
-  const key=[id,w,h,edge,outfit].join('/');
+  const finish=Number(dialog.querySelector('#west-gun')?.dataset.finish??westSave.gear[1]);
+  const key=[id,w,h,edge].join('/');
   if(westScenery?.key!==key){
     const cv=document.createElement('canvas');cv.width=w;cv.height=h;
     const g=cv.getContext('2d'),x=Math.round((w+edge)/2),k=Math.max(1,Math.ceil(h/410));
@@ -55141,15 +55158,21 @@ function westMenuArt(ctx,w,h,dialog){
     g.translate(rail?65:town?28:-24,0);PLATE.print(g,mid,rail?P.rock:town?P.mist:P.plain,.045);
     if(!rail&&!town)frontierBell(g,0);
     g.restore();
-    const base=Math.round(h*.83),scale=Math.max(2,Math.min(5,Math.floor(h/86)));
+    const base=Math.round(h*.83);
     g.fillStyle=P.ink;g.fillRect(0,base,w,h-base);
     g.fillStyle=P.s2;g.fillRect(0,base,w,6);g.fillStyle=P.s5;g.fillRect(0,base,w,1);
-    const actor=document.createElement('canvas');actor.width=28;actor.height=32;
-    drawSkinPreview(actor,westSlot(outfit));
-    g.translate(x,base);g.scale(-scale,scale);g.drawImage(actor,-15,-30);
-    westScenery={key,cv};
+    westScenery={key,cv,x,base};
   }
   ctx.drawImage(westScenery.cv,0,0);
+  if(westScenery.outfit!==outfit||westScenery.finish!==finish){
+    const actor=document.createElement('canvas');actor.width=34;actor.height=32;
+    drawSkinPreview(actor,westSlot(outfit),.5,westRevolver(finish));
+    Object.assign(westScenery,{actor,outfit,finish});
+  }
+  const scale=Math.max(1,Math.min(5,Math.floor(h/86),Math.floor((w-edge)/26)));
+  ctx.save();ctx.imageSmoothingEnabled=false;
+  ctx.translate(westScenery.x+3*scale,westScenery.base);ctx.scale(-scale,scale);
+  ctx.drawImage(westScenery.actor,-15,-30);ctx.restore();
 }
 function installTitleArt(){
   const mark=document.getElementById('wordmark'),canvas=document.getElementById('roof-art'),ctx=canvas.getContext('2d',{alpha:false});
@@ -55485,37 +55508,299 @@ function westBoard(){
     '<p class="west-tip">'+tip+'</p>';
 }
 // Inspection plate. Draw the same five inks as the in-hand sprite, with additional room for the flutes and grip.
+// The bench illustrations use integer scanlines. No antialiasing when the page changes scale.
+function westEtch(cv){
+  const g=cv.getContext('2d');
+  g.clearRect(0,0,cv.width,cv.height);
+  const q=(c,x,y,w=1,h=1)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
+  function l(c,...p){
+    for(let a=2;a<p.length;a+=2){
+      const x=p[a-2],y=p[a-1],dx=p[a]-x,dy=p[a+1]-y,n=Math.max(1,Math.abs(dx),Math.abs(dy));
+      for(let j=0;j<=n;j++)q(c,x+dx*j/n,y+dy*j/n);
+    }
+  }
+  function f(c,...p){
+    let lo=cv.height,hi=0;
+    for(let k=1;k<p.length;k+=2){lo=Math.min(lo,p[k]);hi=Math.max(hi,p[k])}
+    for(let y=lo;y<hi;y++){
+      const cuts=[];
+      for(let k=0,j=p.length-2;k<p.length;j=k,k+=2){
+        const a=p[j+1],b=p[k+1];
+        if((a>y)!==(b>y))cuts.push(Math.round(p[j]+(y-a)*(p[k]-p[j])/(b-a)));
+      }
+      cuts.sort((a,b)=>a-b);
+      for(let k=0;k<cuts.length;k+=2)q(c,cuts[k],y,cuts[k+1]-cuts[k]);
+    }
+  }
+  return {q,l,f};
+}
+// Bust in three-quarter view. The hat throws a long shadow across the eyes.
+function westPortrait(cv,i){
+  const {q,l,f}=westEtch(cv),look=SLOTS[westSlot(i)],law=i===1,band=i===2,card=i===3,rider=i===4,mort=i===5;
+  const ink='#16151b',black='#211a1e',rim='#f4bc70',gold='#bc8242',paper='#edd2a0',
+    wine='#6c2325',red='#ab3f29',leather='#553022',rust='#99512d',
+    skin=mort?'#bc8662':'#bb6940',light=mort?'#efd1a2':'#f2ad68',shade='#7e402c',deep='#49242a',
+    hair=mort?'#514343':law?'#48302b':'#291d20',grey=mort?'#b8a089':law?'#977660':'#72402b';
+  const [edge,cloth,fold]=!i?WEST_CLOTH.poncho:[look.jacketLit,look.jacket,look.jacketDark];
+  const felt=look.hatCol,under=look.hatDark,glint=['#69503d','#ceab72','#dfa455','#754337','#61706b','#73636a'][i];
+  // Shoulders, velvet facings and shirt front
+  f(ink,0,110,5,92,15,83,39,73,48,60,83,60,96,74,118,84,125,91,130,110);
+  f(fold,2,110,8,91,19,83,52,71,85,69,114,84,122,93,127,110);
+  f(cloth,4,110,10,90,21,84,48,76,68,110);
+  f(edge,4,110,9,90,15,85,41,75,27,84,14,90);
+  f(fold,11,110,19,93,31,88,22,95,19,110);
+  f(ink,31,110,33,90,38,101,38,110);
+  f(cloth,96,80,116,86,122,94,125,109,117,96,107,94);
+  l(rim,4,103,9,90,15,85,36,76);l(edge,114,85,121,91,124,101);
+  f(ink,44,77,49,45,81,52,88,82,80,108);
+  f(shade,49,71,53,50,75,58,80,81,66,85);
+  if(card||law||mort){
+    f('#a98c70',56,73,81,69,91,81,82,110,69,110);
+    f(paper,62,76,83,77,81,104,76,93);
+    f(black,73,81,81,80,85,110,77,110);
+    f(law?wine:ink,56,73,79,81,91,75,89,87,78,86,72,96);
+    f(law?red:grey,57,74,79,81,75,83,66,81);
+    f(ink,34,79,44,61,58,70,76,110,56,110,39,89,45,85);
+    f(cloth,33,78,44,63,52,68,72,108,50,86,54,84);
+    f(fold,41,89,51,87,71,110,59,110);
+    l(edge,35,77,44,64,50,68,68,101);l(edge,43,89,51,87);
+    f(ink,86,67,98,76,96,83,103,87,90,110,83,110,91,81);
+    f(cloth,89,71,97,77,93,84,100,86,87,107,94,89);
+    l(edge,100,86,90,102);
+    if(law){
+      f(gold,47,89,50,95,56,95,52,100,54,106,47,103,41,106,42,100,38,95,45,95);
+      f(rim,47,89,48,98,39,95,45,95);f(paper,47,97,55,95,49,100,42,104);
+      q(leather,46,97,4,4);q(gold,46,97,3,3);
+    }else if(card){
+      f(black,15,91,38,81,43,85,20,97);l(gold,20,95,39,85);
+      l(gold,55,99,62,104,70,106,78,105);q(rim,77,104,2,2);
+      f(wine,99,91,105,86,108,87,108,91,104,95,99,94);l(red,100,90,105,87,107,89,102,92);
+    }else{
+      f(paper,58,75,77,82,70,87);q(grey,78,85,4,3);q(paper,78,85,2,1);
+    }
+  }else{
+    // Folded serape or a rain cape with a cartridge sling.
+    f(fold,1,103,17,84,47,69,82,83,118,84,105,98,85,110,34,110);
+    f(cloth,3,98,20,83,40,73,76,96,98,95,82,110,63,110,22,92);
+    f(edge,11,90,43,72,56,83,28,87,65,106,24,91);
+    f(fold,51,89,84,99,98,94,83,104);
+    if(!rider){
+      for(const [off,c] of [[0,fold],[4,band?gold:under],[7,paper],[10,fold]]){
+        f(c,5,92+off,44,101+off,66,114+off,45,105+off,4,94+off);
+      }
+      for(let j=0;j<5;j++){const x=9+j*7,y=96+j*2;l(fold,x,y,x+2,y+3,x+5,y+1)}
+    }
+    if(band||rider){
+      f(ink,30,78,43,74,85,110,67,110);f(leather,32,78,40,75,82,110,70,110);
+      for(let j=0;j<7;j++){
+        const x=39+j*5,y=77+j*4;
+        l(gold,x,y,x-5,y+6);l(rim,x+1,y,x-3,y+5);l(rust,x+2,y,x-2,y+6);q(ink,x-5,y+5,4,2);
+      }
+    }
+    f(band?wine:rider?ink:deep,38,64,59,63,85,65,97,80,84,97,54,83);
+    f(rider?cloth:red,39,65,59,69,87,73,75,77,52,73,81,87,94,79,84,92,54,80);
+    l(rider?edge:rust,42,66,56,70,80,73);
+  }
+  // Hair, jaw, ear, eye sockets and the narrow lit planes of cheekbone and nose.
+  f(ink,37,29,88,29,91,46,87,53,90,63,82,75,70,77,47,65,33,69,37,59,29,62,34,50);
+  f(hair,38,31,63,35,52,55,49,65,38,66,42,53,34,59);
+  f(grey,39,39,44,47,38,56,40,49,35,54);l(rim,36,40,34,50,31,56);
+  f(deep,50,32,88,34,88,49,84,55,86,63,81,71,72,73,57,65,50,53);
+  f(shade,56,37,87,36,86,45,83,53,85,62,80,69,69,68,60,59);
+  f(skin,58,47,74,45,70,53,66,55,62,55);
+  f(light,61,48,73,47,67,50,64,51);l(shade,61,46,66,47,71,46);
+  f(black,52,38,88,37,87,46,81,47,77,44,74,47,65,46,58,43);
+  l(deep,59,41,67,41,75,44);l(grey,61,41,67,41,72,43);
+  q('#bf865c',66,45,6);q(ink,69,45,2,2);q(paper,68,45);q(light,83,45,2);
+  f(skin,78,42,81,43,87,54,82,56,75,53);
+  f(light,79,44,82,46,87,53,84,54,81,52);
+  l(ink,75,53,79,55,81,55);q(deep,74,52,3,2);
+  f(shade,45,44,50,44,54,48,53,56,48,55,45,50);l(skin,46,48,47,45,50,45,52,49);q(deep,49,48,2,4);
+  f(hair,51,39,59,40,55,51,57,58,53,57);
+  if(rider){l(deep,64,48,69,53);l(skin,65,48,70,53)}
+  if(band||rider){
+    f(rider?ink:wine,49,51,64,55,86,53,90,61,84,82,63,73,52,63);
+    f(rider?fold:red,52,53,66,56,86,54,89,59,74,57,60,58,85,67,85,71,66,65,78,73,59,65);
+    l(rider?edge:'#de6940',56,54,66,56,85,54);
+    l(rider?cloth:rust,68,61,80,63,86,62);l(ink,74,74,84,78,86,69);
+    f(rider?fold:wine,39,53,47,57,31,66,17,66,24,62,11,61);
+  }else if(card){
+    f(skin,58,52,70,55,73,57,84,59,84,66,79,70,73,70,68,64);
+    f(shade,59,53,66,54,71,57,68,60,74,66,77,70,71,68);
+    f(hair,54,45,58,47,58,59,54,54);
+    l(black,65,57,68,59,76,56,80,57,83,56,87,58,90,56);
+    l(hair,65,57,67,60,74,58,78,57);l(deep,73,62,82,61,85,60);
+    q(light,77,63,5);f(black,75,68,83,67,79,74);
+  }else{
+    f(hair,53,52,62,59,72,64,84,64,88,60,85,70,81,mort?83:74,69,75,57,66);
+    f(grey,55,55,63,62,71,65,67,66,72,71,60,64);
+    f(skin,71,61,86,59,83,65,76,67);l(ink,72,62,82,61,85,62);
+    q(light,78,63,4);l(grey,74,70,78,72,83,69);
+    f(hair,63,60,72,54,80,56,84,55,90,62,81,59,74,59,65,63);
+    l(grey,67,59,73,55,79,56);l(black,69,61,76,58,81,59);
+    if(law){
+      f(grey,63,62,69,56,76,54,80,56,84,55,89,62,89,66,84,61,77,59,70,63,65,67);
+      l(paper,66,60,71,56,76,55);l(hair,69,62,74,58,80,58);
+      l(grey,55,52,57,59,66,67,76,72,83,71);l(grey,58,45,61,47,62,47);
+    }
+    if(mort){
+      f(grey,68,67,79,71,86,67,80,81,75,73,74,77);l(paper,72,69,80,72,83,69);
+      f(deep,58,49,68,54,65,59,61,56);l(shade,67,49,73,47);l(grey,50,47,54,56,58,59);
+    }
+    if(!i){f(leather,80,61,103,58,103,62,80,63);l(gold,83,61,102,59);q(red,102,59,2,3);q(rim,103,59,1,2)}
+  }
+  // Creased felt crown, hat band, brass buckle and upturned brim.
+  const left=band?3:card?23:14,right=band?129:card?110:120,top=mort?1:card?10:band?3:7;
+  const crown=mort?[39,3,85,2,83,32,42,32]:card?[43,12,78,10,84,13,86,32,39,32]:
+    [34,32,41,top+5,49,top,65,top+3,79,top,86,top+4,93,32];
+  f(ink,...crown);
+  f(felt,42,top+6,49,top+1,65,top+4,79,top+1,83,top+5,86,31,38,31);
+  if(card||mort)f(felt,41,top+2,83,top+1,82,29,43,28);
+  else if(band)f(glint,40,24,47,10,55,4,74,4,81,9,63,8,51,14,48,22);
+  else f(under,45,top+6,51,top+3,66,top+5,79,top+2,68,top+9,50,top+8,40,26,47,top+9);
+  f(glint,69,top+5,79,top+2,83,top+5,85,22,76,24,79,top+9);
+  l(rim,44,top+4,49,top+1,58,top+2);l(gold,68,top+4,79,top+1,82,top+2);
+  f(card?wine:black,38,22,66,25,88,22,90,30,62,34,36,29);
+  l(band?gold:grey,39,22,65,25,87,22);
+  q(gold,53,24,7,5);q(under,54,25,5,3);q(rim,53,24,6);q(rim,55,26,3);
+  const lift=band?20:rider?13:card||mort?2:law?6:8;
+  f(ink,left,30-lift,31,28,61,30,100,29,right,31-(lift>>1),right-4,36,89,42,54,40,23,36);
+  f(under,left+2,32-lift,38,30,83,32,right-3,32,right-8,35,86,39,48,37,24,34);
+  f(felt,left,29-lift,32,26,63,29,98,28,right,30-(lift>>1),right-3,32,84,35,41,32,22,31);
+  l(glint,left,29-lift,32,26,63,29,98,28,right,30-(lift>>1));
+  l(rim,left,29-lift,left+9,28-(lift>>1));l(glint,69,34,84,35,111-(card?9:0),32);
+  if(band){
+    l(rim,6,13,31,28,64,31,98,30,126,22);
+    for(let j=0;j<8;j++)q(under,35+9*j,29+(j>1?2:1),3,1);
+  }
+  if(mort){
+    f(black,39,18,85,17,85,26,41,25);l(grey,41,18,84,17);
+    q(grey,48,21,4,3);q(paper,49,21,2);
+  }
+  if(card){f(wine,39,20,84,20,84,27,41,26);q(gold,52,22,6,4);q(deep,53,23,4,2)}
+  if(rider)f(ink,44,35,119,27,116,33,93,43,55,39);
+}
+// Single-action revolvers. The barrel and cylinder are turned surfaces with separate highlights.
 function westPlate(cv,i){
-  const g=cv.getContext('2d'),[,S,H,s,w,b]=WEST_FINISHES[i],ink='#15141c';
-  const q=(c,x,y,u=1,v=1)=>{g.fillStyle=c;g.fillRect(x,y,u,v)};
-  const line=(c,x,y,X,Y,t=1)=>{const n=Math.max(Math.abs(x-X),Math.abs(y-Y),1);for(let j=0;j<=n;j++)q(c,Math.round(x+(X-x)*j/n),Math.round(y+(Y-y)*j/n),t,t)};
-  const stud=(x,y)=>{q(ink,x-1,y-1,3,3);q(S,x-1,y-1,2,1);q(H,x,y)};
-  // Hammer, blade sight, round barrel, ejector rod and barrel collar.
-  line(ink,17,4,26,12,4);line(H,17,4,26,12,2);q(S,16,4,5);q(s,16,6,6);
-  q(ink,41,10,48,9);q(s,42,11,46,7);q(H,42,11,45,4);q(S,42,11,45);q(S,67,12,14);
-  q(s,81,8,5,3);q(H,83,7,3);q(ink,85,9,2,2);
-  q(ink,48,18,33,4);q(s,47,18,33,3);q(H,49,18,30);q(ink,74,18,3,4);q(S,77,18,2);
-  q(ink,44,9,6,14);q(H,46,10,3,11);q(S,46,10,3,2);q(s,46,16,3,2);
-  // Guard and trigger.
-  line(s,23,28,29,34,2);q(s,29,34,10,2);line(s,39,34,43,29,2);q(H,30,35,9);
-  line(H,36,27,34,30,2);q(s,32,31,4);q(ink,39,27,4,2);
-  // S-curve on the backstrap. The heel of the stock flares out under the palm.
-  for(let j=0;j<28;j++){
-    const t=j/27,x=Math.round(19-13*t+1.5*Math.sin(6*t)),width=Math.round(11+5*Math.abs(2*t-1));
-    q(ink,x-1,20+j,width+2);q(s,x,20+j,width);q(b,x+1,20+j,width-2);
-    q(w,x+2,20+j,width-5);if(j%6<2&&j>9)q(b,x+4,20+j,2);
-    if(j<25)q(H,x,20+j);
+  const {q,l,f}=westEtch(cv),[,S,H,s,w,b]=WEST_FINISHES[i],ink='#121319',black='#242027',gold='#d5a85e',
+    copper=i===1,rose=i===2,nickel=i===3,ivory=i===4,royal=i===5,
+    bright=copper||royal?'#aeb1ae':S,mid=copper||royal?'#58616a':H,dark=copper||royal?'#2e3240':s,
+    wire=royal||rose||copper?gold:bright,bar=[199,187,179,207,190,212][i],dy=rose?3:0;
+  // Center different barrel lengths without changing the grip angle.
+  const g=cv.getContext('2d');g.save();g.translate(Math.round((211-bar)/2),0);
+  function screw(x,y,c=S){
+    q(ink,x-3,y-2,7,5);q(ink,x-2,y-3,5,7);q(s,x-2,y-2,5,5);
+    q(c,x-2,y-2,4,2);q(H,x-2,y,4,2);l(black,x-2,y+2,x+2,y-2);q(c,x-1,y+3,3);
   }
-  q(ink,5,47,18,2);q(H,6,47,16);
-  q(ink,19,14,28,14);q(ink,23,10,23,17);q(s,20,15,25,12);q(H,22,12,22,11);
-  q(S,23,11,22,2);q(H,20,25,24);q(ink,29,9,17,16);
-  q(ink,31,8,13,18);q(s,30,10,15,14);q(H,30,11,15,8);q(S,31,9,13,2);
-  for(const y of [12,17,22]){q(s,35,y,9,2);q(ink,36,y,8);q(H,35,y+2,9)}
-  q(S,30,12,2,6);q(S,43,10,1,3);stud(24,18);stud(22,24);stud(15,38);
-  if(i===2||i===5){
-    for(const x of [54,62,70]){line(H,x,15,x+2,13);line(H,x+2,13,x+5,15)}
+  function round(x,y,width,tones){
+    for(let j=0;j<tones.length;j++)q(tones[j],x,y+j,width);
   }
-  if(i===4){q(b,15,33,2,10);q(b,13,35,6,2)}
+  // Hammer spur and frame behind the grip.
+  f(ink,30,10,44,12,53,22,63,23,55,39,42,30,41,22,30,15);
+  f(dark,31,11,43,13,51,23,60,25,52,33,44,24,41,20,32,15);
+  l(bright,31,11,43,13,52,23,56,23);l(mid,33,14,42,16,48,23);
+  for(let x=32;x<=42;x+=3)q(ink,x,12+Math.floor((x-31)/6),1,2);
+  // Barrel, blade sight, front band and ejector housing.
+  f(ink,bar-17,23,bar-10,15,bar-5,15,bar-4,24);
+  f(mid,bar-15,23,bar-10,16,bar-6,16,bar-6,23);
+  l(bright,bar-16,22,bar-10,15,bar-6,15);
+  const barrel=ivory||nickel?[ink,bright,mid,mid,dark,mid,mid,mid,mid,dark,dark,dark,black,dark,mid,ink]:
+    [ink,dark,mid,bright,bright,mid,mid,mid,dark,dark,dark,black,black,dark,mid,ink];
+  round(101,22,bar-100,barrel);
+  q(dark,bar-2,23,2,14);q(ink,bar,22,1,16);q(bright,bar-2,24,1,4);
+  q(dark,105,25,7,11);q(bright,112,25,18);q(bright,bar-29,27,21);
+  if(royal||copper||ivory){
+    for(const x of [113,116,bar-6,bar-9])round(x,23,1,[s,H,S,S,H,H,H,H,s,s,s,s,H,H]);
+  }
+  if(royal||rose){
+    for(let x=122;x<bar-21;x+=12){
+      l(wire,x,33,x+4,30,x+9,33,x+12,33);q(wire,x+3,33,2);
+      if(royal){l(H,x+6,30,x+8,29,x+10,30);q(S,x+4,30,2)}
+    }
+  }
+  if(copper){
+    f(s,110,37,120,37,139,44,110,44);
+    l(S,110,37,119,37,132,42);l(H,111,41,118,41,127,43);
+  }
+  const end=Math.min(bar-7,179+dy);
+  round(101,38,end-100,[ink,dark,mid,bright,mid,dark,black,ink]);
+  q(ink,end-12,38,4,9);q(mid,end-11,40,2,5);
+  q(ink,end-6,37,6,12);q(dark,end-5,38,4,10);q(bright,end-5,39,3,3);
+  q(ink,101,19,10,31);round(102,20,7,[s,H,S,S,H,H,s,H,H,H,H,H,H,s,s,s,s,s,s,s,H,s,s,H,H,s,s,black,ink]);
+  l(S,109,22,109,31);q(ink,106,38,4,2);
+  // Guard with an open bow and curved trigger.
+  f(ink,77,54,85,54,79,63,79,67,83,70,77,69,74,65);
+  l(mid,79,55,76,63,77,67,81,69);l(bright,77,56,75,63,76,66);
+  for(const [j,c] of [ink,s,H,ink].entries()){
+    l(c,55+j,57,61+j,69-j,68,75-j,82,75-j,89-j,71-j,93-j,64,93-j,57);
+  }
+  l(S,65,71,69,73,80,73);l(H,90,66,90,61);
+  // Curved backstrap, grip panels and wood grain running along the butt.
+  const bird=rose||nickel;
+  for(let j=0;j<=57;j++){
+    const t=j/57,u=Math.max(0,(j-40)/17),y=43+j,
+      x=Math.round(36-24*t+5*Math.sin(6.28*t)+(bird?12*u*u:0)),
+      r=Math.round(66-16*t-7*Math.sin(3.14*t)-(bird?6*u*u:0));
+    q(ink,x-2,y,r-x+4);q(s,x,y,r-x);q(H,x,y,3);q(S,x,y);
+    q(b,x+3,y,r-x-5);q(ink,r-3,y,2);q(H,r-1,y);
+    if(j<4||j>54)continue;
+    const start=x+5+Math.max(0,12-j),stop=r-6;
+    for(let a=start;a<stop;a++){
+      const z=a-start,grain=Math.sin(.48*a+.22*y+Math.sin(.22*a+.15*y)*2)+Math.sin(.15*a+.16*y),
+        c=z===0||a===stop-1||j===54?b:z<3||j<8?ivory?'#fff1ce':rustTone(i):grain<(ivory?-1.72:-.78)?b:w;
+      q(c,a,y);
+    }
+  }
+  function rustTone(n){return ['#c97a40','#a75b34','#cb6543','#796054','#edd4a0','#855338'][n]}
+  const heel=bird?22:10;
+  const toe=bird?46:52;
+  q(ink,heel,100,toe-heel,2);q(H,heel+2,99,toe-4-heel);q(S,heel+4,99,9);
+  if(rose){
+    l('#cd955c',34,91,37,81,43,76);f(gold,36,85,31,82,30,78,36,81);
+    f(ink,35,69,41,65,47,67,51,72,46,78,38,77);
+    l('#df7453',37,70,41,67,46,68,48,72,44,76,40,74,40,71,44,70,44,72);
+  }else if(nickel){
+    for(let y=-7;y<=7;y++){const n=Math.round(Math.sqrt(50-y*y));q(y<0?S:H,40-n,72+y,2*n+1)}
+    l(s,43,68,38,68,37,71,43,73,42,76,37,76);q(s,40,67,1,11);
+  }else if(ivory){
+    f(dark,37,63,41,63,39,71,44,71,43,74,38,74,31,90,34,74,29,74,30,71,35,71);
+    l(gold,39,64,32,87);l(gold,31,72,42,72);
+  }else{
+    if(royal){
+      l(gold,41,55,36,68,23,83,20,94,42,94,42,82,53,58,41,55);
+      l(gold,28,88,32,84,35,86,39,82);q(S,32,87,2);
+    }
+    screw(36,75);
+  }
+  // Recoil shield, loading gate, toe of frame, pins.
+  f(ink,33,46,36,32,45,23,56,20,62,17,102,17,105,26,105,51,98,58,58,58,49,49);
+  f(s,35,44,39,32,48,23,61,22,63,19,101,19,103,49,96,56,59,56,50,47);
+  f(H,38,39,43,29,54,23,63,23,62,48,88,51,99,49,95,54,61,54,49,44,39,44);
+  f(S,39,36,45,26,53,23,61,23,51,26,43,33);
+  q(S,61,19,40,2);q(H,64,21,37,1);q(S,60,54,34);q(s,62,50,28,2);
+  l(ink,53,28,59,26,60,42,48,44,43,40);l(S,51,45,61,43);
+  screw(51,35);screw(57,48);screw(97,51);
+  if(royal||copper||ivory){l(s,63,52,67,49,73,52,78,50,82,52,89,49);q(S,67,51,2);q(S,87,52,2)}
+  // Curved cylinder flutes cut into the polished drum. Rear locking notches sit above the pin.
+  const C=royal||rose?H:mid,D=royal||rose?s:dark,A=royal||rose?S:bright;
+  q(ink,61,18,40,33);q(ink,63,16,36,37);
+  round(63,17,36,[D,C,A,A,C,C,C,D,C,C,A,A,A,C,C,C,C,C,D,D,D,D,D,black,black,black,black,D,D,D,D,C,C,D,ink]);
+  for(const [y,h] of [[20,4],[28,8],[42,5]]){
+    f(D,73,y+h/2|0,78,y,98,y,98,y+h,78,y+h);
+    l(ink,74,y+(h>>1),78,y,98,y);l(C,75,y+h-1,79,y+h,97,y+h);
+    q(y===28?A:C,79,y+h,18);q(ink,66,y+1,4,2);q(C,66,y+3,4);
+    if(royal)l(S,79,y+2,84,y+1,90,y+2,95,y+1);
+  }
+  q(D,63,20,1,29);q(A,64,24,1,12);q(black,98,21,1,26);q(A,97,26,1,4);
+  if(rose||royal){q(wire,65,18,1,30);q(wire,96,18,1,30)}
+  if(copper||nickel){
+    for(let y=20;y<50;y+=5){q(ink,70,y,2,2);q(A,71,y+2,2)}
+  }
+  if(nickel||ivory){
+    l(dark,116,30,120,28,124,30,120,32,116,30);q(bright,119,30,3);
+    q(dark,128,30,13);q(dark,143,30,5);
+  }
+  g.restore();
 }
 function westShop(pick,tab=0,trial=westSave.gear.slice()){
   const d=document.getElementById('op-dialog'),t=opText;
@@ -55532,14 +55817,15 @@ function westShop(pick,tab=0,trial=westSave.gear.slice()){
     (s.cash<o.price?t('Short by $','Còn thiếu $')+(o.price-s.cash):t('Price ','Giá ')+'$'+o.price)
     :t(o.en,o.vi)+' · '+progress(tab,n);
   d.innerHTML='<div class="op-head"><b>GUNSMITH</b><span class="west-gold">'+westWallet()+'</span><button id="op-close" class="btn">'+t('BACK','QUAY LẠI')+'</button></div>'+
-    '<section class="west-inspect"><div class="west-plate"><figure><canvas width="28" height="32" id="west-fit"></canvas><figcaption>'+title(0,trial[0])+'</figcaption></figure>'+
-    '<figure><canvas width="95" height="53" id="west-gun"></canvas><figcaption>'+title(1,trial[1])+'</figcaption></figure></div>'+
+    '<section class="west-inspect"><div class="west-plate"><figure><canvas width="130" height="110" id="west-fit"></canvas><figcaption>'+title(0,trial[0])+'</figcaption></figure>'+
+    '<figure><canvas width="222" height="110" id="west-gun"></canvas><figcaption>'+title(1,trial[1])+'</figcaption></figure></div>'+
     '<div class="op-list west-tabs">'+[t('OUTFITS','TRANG PHỤC'),t('REVOLVERS','SÚNG SÁU')].map((label,k)=>'<button data-tab="'+k+'" aria-pressed="'+(k===tab)+'" class="'+(k===tab?'active':'')+'"><b>'+label+'</b></button>').join('')+'</div>'+
     '<div class="op-list west-rack">'+WEST_ITEMS[tab].map((a,i)=>'<button class="'+(i===n?'active':'')+'" aria-pressed="'+(i===n)+'" data-trial="'+i+'"><canvas width="28" height="32"></canvas><span><b>'+title(tab,i)+'</b><small>'+progress(tab,i)+'</small></span></button>').join('')+'</div>'+
-    '<p class="west-tip">'+t('Win a duel for cash and 25 rep. Practice doesn’t count.','Thắng trận được thưởng tiền và 25 điểm danh tiếng. Tập bắn không tính.')+'</p></section>'+
+    '<p class="west-tip">'+(tab?t(...WEST_FINISHES[n].slice(6)):t('A duel pays cash and 25 reputation.','Thắng một trận, lĩnh tiền thưởng và 25 điểm danh tiếng.'))+'</p></section>'+
     '<div class="op-foot west-buy"><span role="status">'+desc+'</span><button class="btn primary" '+(on||!owned&&(!o.price||s.cash<o.price)?'disabled':'')+'>'+action+'</button></div>';
   d.querySelector('#west-fit').dataset.outfit=trial[0];
-  drawSkinPreview(d.querySelector('#west-fit'),westSlot(trial[0]));
+  d.querySelector('#west-gun').dataset.finish=trial[1];
+  westPortrait(d.querySelector('#west-fit'),trial[0]);
   westPlate(d.querySelector('#west-gun'),trial[1]);
   const back=()=>{funPanel('west',pick);d.querySelector('#west-shop').focus()};
   d.querySelector('#op-close').onclick=back;
@@ -55547,8 +55833,9 @@ function westShop(pick,tab=0,trial=westSave.gear.slice()){
   for(const b of d.querySelectorAll('[data-tab]'))b.onclick=()=>westShop(pick,+b.dataset.tab,trial);
   for(const b of d.querySelectorAll('[data-trial]')){
     const i=+b.dataset.trial,cv=b.querySelector('canvas');
-    if(tab)drawWeaponIcon(cv.getContext('2d'),'revolver',9,14,0,.08,1,westRevolver(i));
-    else drawSkinPreview(cv,westSlot(i));
+    cv.width=tab?222:130;cv.height=110;
+    if(tab)westPlate(cv,i);
+    else westPortrait(cv,i);
     b.onclick=()=>{AudioEngine.play(tab?'west_load':'west_spur');trial[tab]=i;westShop(pick,tab,trial)};
   }
   d.querySelector('.west-buy button').onclick=()=>{
